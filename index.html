@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上課工具箱 🦉</title>
+    <style>
+        /* 色彩設定：清爽溫和的配色 */
+        :root {
+            --mint-light: #D4F0E0;
+            --mint-main: #9BD4C3;
+            --choco-dark: #604D47;
+            --bg-cream: #F6E8D5;
+            --card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'LiHei Pro', '微軟正黑體', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--choco-dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            background-color: var(--mint-main);
+            width: 100%;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2em;
+            letter-spacing: 2px;
+        }
+
+        /* 搜尋列設計，方便未來工具變多時尋找 */
+        .search-container {
+            margin-top: 20px;
+        }
+
+        .search-container input {
+            padding: 10px 20px;
+            font-size: 1em;
+            border: 2px solid var(--choco-dark);
+            border-radius: 25px;
+            width: 80%;
+            max-width: 400px;
+            outline: none;
+            background-color: var(--card-bg);
+            color: var(--choco-dark);
+        }
+
+        /* 工具卡片網格佈局 */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            width: 90%;
+            max-width: 1000px;
+            padding: 40px 0;
+        }
+
+        /* 個別工具卡片 */
+        .tool-card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            text-decoration: none; /* 去除超連結底線 */
+            color: var(--choco-dark);
+            transition: all 0.2s ease;
+            border-bottom: 5px solid var(--mint-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            border-bottom: 5px solid var(--mint-main);
+            box-shadow: 0 8px 15px rgba(96, 77, 71, 0.1);
+        }
+
+        .tool-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .tool-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .tool-desc {
+            font-size: 0.9em;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>我的上課工具箱 🦉</h1>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="搜尋工具..." onkeyup="filterTools()">
+        </div>
+    </header>
+
+    <div class="tools-grid" id="toolsGrid">
+        <!-- 工具 1 -->
+        <a href="https://你的帳號.github.io/social-scoreboard/" class="tool-card">
+            <div class="tool-icon">📊</div>
+            <div class="tool-title">小組計分板</div>
+            <div class="tool-desc">紀錄各組加扣分，具備本機暫存功能，重新整理不消失。</div>
+        </a>
+
+        <!-- 工具 2 -->
+        <a href="https://你的帳號.github.io/science-randomizer/" class="tool-card">
+            <div class="tool-icon">🎲</div>
+            <div class="tool-title">隨機抽籤機</div>
+            <div class="tool-desc">輸入名單進行隨機抽籤，適合課堂問答與分配任務。</div>
+        </a>
+
+        <!-- 工具 3 -->
+        <a href="https://你的帳號.github.io/classroom-timer/" class="tool-card">
+            <div class="tool-icon">⏳</div>
+            <div class="tool-title">活動計時器</div>
+            <div class="tool-desc">大字體倒數計時器，時間到會發出提示音。</div>
+        </a>
+
+        <!-- 工具 4 (尚未開發的佔位符) -->
+        <a href="#" class="tool-card">
+            <div class="tool-icon">🛠️</div>
+            <div class="tool-title">工具建置中...</div>
+            <div class="tool-desc">未來開發的新工具可以放在這裡。</div>
+        </a>
+    </div>
+
+    <footer>
+        &copy; 2026 Classroom Toolbox
+    </footer>
+
+    <!-- 簡單的搜尋過濾功能 -->
+    <script>
+        function filterTools() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let cards = document.getElementsByClassName('tool-card');
+            
+            for (let i = 0; i < cards.length; i++) {
+                let title = cards[i].querySelector('.tool-title').innerText.toLowerCase();
+                let desc = cards[i].querySelector('.tool-desc').innerText.toLowerCase();
+                
+                if (title.includes(input) || desc.includes(input)) {
+                    cards[i].style.display = "flex";
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
