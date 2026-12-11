@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KateCademy 教室投影練習＋草莓抹茶抽籤筒</title>
+
+  <!-- Google Fonts：Noto Sans TC 確保教室投影中文字體清晰圓潤 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS（輔助排版網格與間距） -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 先載入全站變數檔，再載入主樣式檔 -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- ================= 1. 頂部波浪花邊控制列 ================= -->
+  <header class="scallop-header sticky top-0 z-30 px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 左側品牌貼紙與目前題庫狀態 -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <span class="tilted-sticker px-3 py-1 rounded-lg bg-[#f0b3bd] text-[#462c1f] font-black text-sm sm:text-base tracking-wider">
+          🍓 KateCademy
+        </span>
+        <button id="openBankBtn" type="button" class="retro-btn btn-cream px-3.5 py-1 rounded-full text-xs sm:text-sm flex items-center gap-1.5">
+          <span>📚</span>
+          <span id="currentBankLabel">代號：U3-DEMO（全部）</span>
+          <span class="text-[#7c5c4a] text-[10px]">▼</span>
+        </button>
+      </div>
+
+      <!-- 右側快捷工具 -->
+      <div class="flex items-center gap-2">
+        <button id="toggleSoundBtn" type="button" class="retro-btn btn-cream w-9 h-9 rounded-full flex items-center justify-center text-base" title="切換音效（預設靜音）">
+          🔇
+        </button>
+        <button id="exportNoteBtn" type="button" class="retro-btn btn-matcha px-3.5 py-1.5 rounded-full text-xs sm:text-sm" title="匯出本堂課紀錄">
+          💾 匯出紀錄
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 2. 主工作區（左 66% 題目與紀錄 ／ 右 34% 草莓抹茶抽籤筒） ================= -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-4 lg:px-5 pt-5 pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+    <!-- ==================== 左側：題目大框 ＋ 老師紀錄框 ==================== -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+
+      <!-- 2-1. 題目與選項大框 -->
+      <div class="retro-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <!-- 題號、章節貼紙與作答控制 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#462c1f]/20 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span id="qSectionTag" class="tilted-sticker px-3 py-0.5 rounded-md bg-[#b5c689] text-[#462c1f] font-black text-xs sm:text-sm">
+              3-1
+            </span>
+            <span id="qCounter" class="font-black text-base sm:text-lg tracking-wider text-[#462c1f]">
+              第 1 / 6 題
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="revealAnsBtn" type="button" class="retro-btn btn-matcha px-3.5 py-1.5 rounded-full text-xs sm:text-sm">
+              👁️ 揭示正解
+            </button>
+            <button id="prevQBtn" type="button" class="retro-btn btn-cream px-3 py-1.5 rounded-full text-xs sm:text-sm">
+              ◀ 上一題
+            </button>
+            <button id="nextQBtn" type="button" class="retro-btn btn-cream px-3 py-1.5 rounded-full text-xs sm:text-sm">
+              下一題 ▶
+            </button>
+          </div>
+        </div>
+
+        <!-- 題幹文字 -->
+        <div id="questionText" class="text-xl sm:text-2xl lg:text-[1.8rem] font-black leading-snug tracking-wide text-[#462c1f] min-h-[3.5rem]">
+          題目載入中...
+        </div>
+
+        <!-- 四個選項（由 js/main.js 動態渲染） -->
+        <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- 解析票券框（揭示正解後顯示） -->
+        <div id="explanationBox" class="hidden ticket-box px-4 py-3 text-sm sm:text-base font-bold text-[#462c1f] leading-relaxed"></div>
+      </div>
+
+      <!-- 2-2. 老師即時紀錄框（自動縮放字級、防誤觸切頁、本機暫存） -->
+      <div class="retro-card p-4 sm:p-5 flex-1 flex flex-col min-h-[210px] lg:min-h-[240px]">
+        <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b-2 border-dashed border-[#462c1f]/20">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="tilted-sticker px-2.5 py-0.5 rounded bg-[#f0b3bd] text-[#462c1f] font-black text-xs sm:text-sm">
+              ✏️ 課堂即時紀錄區
+            </span>
+            <span id="noteFocusHint" class="text-xs font-bold text-[#7c5c4a]">
+              打字時鎖定方向鍵（按 Esc 跳出）
+            </span>
+          </div>
+          <button id="clearNoteBtn" type="button" class="text-xs font-bold text-[#b84a5b] hover:underline px-2 py-1">
+            🗑️ 清空本題筆記
+          </button>
+        </div>
+        <div class="flex-1 relative">
+          <textarea
+            id="teacherNote"
+            placeholder="點這裡直接輸入學生回答、迷思重點或加分紀錄（字體會隨字數自動縮放，並自動暫存在瀏覽器）..."
+            style="font-size: 28px;"
+          ></textarea>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 右側：草莓抹茶手繪抽籤筒互動區 ==================== -->
+    <aside class="lg:col-span-4 retro-card p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden min-h-[460px]">
+
+      <!-- 上方：抽籤模式切換（座號 ／ 每組幾號 ／ 手動指定） -->
+      <div class="flex flex-col gap-2.5 z-10">
+        <div class="grid grid-cols-3 gap-1 bg-[#fbf3dc] p-1 rounded-xl border-2 border-[#462c1f]">
+          <button type="button" data-mode="seat" class="mode-tab py-1.5 rounded-lg text-xs sm:text-sm font-black bg-[#b5c689] text-[#462c1f] border border-[#462c1f]">
+            🎲 座號
+          </button>
+          <button type="button" data-mode="group" class="mode-tab py-1.5 rounded-lg text-xs sm:text-sm font-bold text-[#7c5c4a]">
+            👥 每組幾號
+          </button>
+          <button type="button" data-mode="manual" class="mode-tab py-1.5 rounded-lg text-xs sm:text-sm font-bold text-[#7c5c4a]">
+            👆 指定
+          </button>
+        </div>
+
+        <!-- 狀態資訊列 -->
+        <div class="flex items-center justify-between text-xs sm:text-sm font-bold px-1">
+          <span id="drawModeDesc" class="text-[#7c5c4a]">座號 1～28 號</span>
+          <span id="poolStatusBadge" class="px-2.5 py-0.5 rounded-full bg-[#fce8eb] border border-[#462c1f] text-[#462c1f]">
+            筒內剩餘：28 支
+          </span>
+        </div>
+      </div>
+
+      <!-- 中央舞台：SVG 草莓抹茶手繪籤筒（或手動指定面板） -->
+      <div class="flex-1 flex flex-col items-center justify-center relative my-2">
+
+        <!-- A. 手動指定模式介面 -->
+        <div id="manualPanel" class="hidden w-full flex flex-col items-center gap-4 px-2">
+          <div class="ticket-box w-full p-5 text-center bg-[#fce8eb]">
+            <div class="text-xs font-bold text-[#7c5c4a] mb-1">目前指定回答</div>
+            <div id="manualDisplay" class="text-3xl sm:text-4xl font-black text-[#462c1f] py-2">
+              尚未指定
+            </div>
+          </div>
+          <div class="w-full flex gap-2">
+            <input
+              id="manualInput"
+              type="text"
+              placeholder="例如：12 號、第 3 組 2 號..."
+              class="flex-1 px-3 py-2 rounded-xl border-2 border-[#462c1f] bg-white text-[#462c1f] placeholder-[#a68b7a] font-bold text-sm focus:outline-none focus:bg-[#fbf3dc]"
+            />
+            <button id="applyManualBtn" type="button" class="retro-btn btn-strawberry px-4 py-2 rounded-xl text-sm">
+              顯示
+            </button>
+          </div>
+          <!-- 快捷組別位按鈕 -->
+          <div class="w-full">
+            <div class="text-xs font-bold text-[#7c5c4a] mb-1.5">快速點選（每組座位）：</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" class="quick-manual retro-btn btn-cream py-1.5 rounded-lg text-xs" data-val="每組 1 號">每組 1 號</button>
+              <button type="button" class="quick-manual retro-btn btn-cream py-1.5 rounded-lg text-xs" data-val="每組 2 號">每組 2 號</button>
+              <button type="button" class="quick-manual retro-btn btn-cream py-1.5 rounded-lg text-xs" data-val="每組 3 號">每組 3 號</button>
+              <button type="button" class="quick-manual retro-btn btn-cream py-1.5 rounded-lg text-xs" data-val="每組 4 號">每組 4 號</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. 抽籤筒 SVG 舞台 -->
+        <div id="tubeStage" class="relative w-full flex flex-col items-center justify-center">
+          <div id="cupContainer" class="relative w-52 h-60 sm:w-56 sm:h-64 flex items-center justify-center transition-opacity duration-200">
+            <svg viewBox="0 0 220 260" class="w-full h-full overflow-visible" aria-label="草莓抹茶抽籤筒">
+              <!-- 底部溫潤可可陰影 -->
+              <ellipse cx="110" cy="242" rx="58" ry="10" fill="#462c1f" opacity="0.14" />
+
+              <!-- 筒口內側陰影 -->
+              <ellipse cx="110" cy="76" rx="58" ry="13" fill="#c97d8a" stroke="#462c1f" stroke-width="3" />
+
+              <!-- 彩色手作木籤群 -->
+              <g id="sticksGroup" class="stick-group">
+                <!-- 後排木籤 -->
+                <g transform="translate(68, 22) rotate(-14)">
+                  <rect x="0" y="0" width="14" height="82" rx="7" fill="#fbf3dc" stroke="#462c1f" stroke-width="2.5" />
+                  <path d="M0 7 a7 7 0 0 1 14 0 v16 h-14 z" fill="#b5c689" stroke="#462c1f" stroke-width="2.5" />
+                </g>
+                <g transform="translate(86, 16) rotate(-6)">
+                  <rect x="0" y="0" width="14" height="86" rx="7" fill="#fbf3dc" stroke="#462c1f" stroke-width="2.5" />
+                  <path d="M0 7 a7 7 0 0 1 14 0 v18 h-14 z" fill="#f6dc88" stroke="#462c1f" stroke-width="2.5" />
+                </g>
+                <g transform="translate(105, 14) rotate(2)">
+                  <rect x="0" y="0" width="14" height="88" rx="7" fill="#fbf3dc" stroke="#462c1f" stroke-width="2.5" />
+                  <path d="M0 7 a7 7 0 0 1 14 0 v18 h-14 z" fill="#f0b3bd" stroke="#462c1f" stroke-width="2.5" />
+                </g>
+                <g transform="translate(124, 18) rotate(8)">
+                  <rect x="0" y="0" width="14" height="84" rx="7" fill="#fbf3dc" stroke="#462c1f" stroke-width="2.5" />
+                  <path d="M0 7 a7 7 0 0 1 14 0 v18 h-14 z" fill="#9bc9b3" stroke="#462c1f" stroke-width="2.5" />
+                </g>
+                <g transform="translate(142, 24) rotate(15)">
+                  <rect x="0" y="0" width="14" height="80" rx="7" fill="#fbf3dc" stroke="#462c1f" stroke-width="2.5" />
+                  <path d="M0 7 a7 7 0 0 1 14 0 v16 h-14 z" fill="#d99a7e" stroke="#462c1f" stroke-width="2.5" />
+                </g>
+                <!-- 前排木籤 -->
+                <g transform="translate(76, 30) rotate(-9)">
+                  <rect x="0" y="0" width="14" height="75" rx="7" fill="#fffdf6" stroke="#462c1f" stroke-width="2.5" />
+                  <path d="M0 7 a7 7 0 0 1 14 0 v16 h-14 z" fill="#f0b3bd" stroke="#462c1f" stroke-width="2.5" />
+                </g>
+                <g transform="translate(97, 26) rotate(-2)">
+                  <rect x="0" y="0" width="14" height="78" rx="7" fill="#fffdf6" stroke="#462c1f" stroke-width="2.5" />
+                  <path d="M0 7 a7 7 0 0 1 14 0 v16 h-14 z" fill="#b5c689" stroke="#462c1f" stroke-width="2.5" />
+                </g>
+                <g transform="translate(118, 28) rotate(6)">
+                  <rect x="0" y="0" width="14" height="76" rx="7" fill="#fffdf6" stroke="#462c1f" stroke-width="2.5" />
+                  <path d="M0 7 a7 7 0 0 1 14 0 v16 h-14 z" fill="#f6dc88" stroke="#462c1f" stroke-width="2.5" />
+                </g>
+                <g transform="translate(135, 34) rotate(12)">
+                  <rect x="0" y="0" width="14" height="72" rx="7" fill="#fffdf6" stroke="#462c1f" stroke-width="2.5" />
+                  <path d="M0 7 a7 7 0 0 1 14 0 v15 h-14 z" fill="#b5c689" stroke="#462c1f" stroke-width="2.5" />
+                </g>
+              </g>
+
+              <!-- 草莓粉甜點杯身主體 -->
+              <path
+                d="M52 76 L68 232 C70 242 150 242 152 232 L168 76 C152 88 68 88 52 76 Z"
+                fill="#f0b3bd"
+                stroke="#462c1f"
+                stroke-width="3.2"
+                stroke-linejoin="round"
+              />
+              <!-- 筒身奶油波浪飾帶 -->
+              <path
+                d="M55 96 Q68 106 82 96 T110 96 T138 96 T165 96"
+                fill="none"
+                stroke="#fffdf6"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+              <!-- 中央復古抹茶貼紙圓徽 -->
+              <g transform="translate(110, 162) rotate(-6)">
+                <rect x="-28" y="-18" width="56" height="36" rx="8" fill="#b5c689" stroke="#462c1f" stroke-width="2.5" />
+                <text x="0" y="6" text-anchor="middle" font-size="14" font-weight="900" fill="#462c1f">LUCKY</text>
+              </g>
+              <!-- 左側奶油反光線 -->
+              <path
+                d="M68 118 L78 214"
+                stroke="#fffdf6"
+                stroke-width="3.5"
+                stroke-linecap="round"
+                opacity="0.65"
+              />
+            </svg>
+          </div>
+
+          <!-- 抽出單支木籤的特寫覆蓋層 -->
+          <div id="drawnOverlay" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-[#fffdf6]/95 backdrop-blur-[2px] z-20 rounded-xl">
+            <div id="drawnStickCard" class="pop-stick flex flex-col items-center">
+              <div class="relative flex flex-col items-center">
+                <div class="w-12 h-44 rounded-full bg-[#fbf3dc] border-[2.8px] border-[#462c1f] shadow-[4px_4px_0_#462c1f] overflow-hidden flex flex-col items-center justify-between pb-3">
+                  <div id="drawnStickTip" class="w-full h-8 bg-[#b5c689] border-b-[2.8px] border-[#462c1f]"></div>
+                  <span id="drawnStickMini" class="text-xs font-black text-[#462c1f] px-1 text-center leading-tight">20</span>
+                </div>
+              </div>
+              <div id="drawnResultBig" class="mt-3 text-3xl font-black text-[#462c1f] tracking-wider">20 號</div>
+              <div class="mt-4 flex items-center gap-3">
+                <button id="putBackBtn" type="button" class="retro-btn btn-cream px-5 py-2 rounded-full text-sm">放回</button>
+                <button id="takeOutBtn" type="button" class="retro-btn btn-strawberry px-5 py-2 rounded-full text-sm">抽出</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 已抽出名單小標籤列 -->
+          <div id="drawnHistoryWrap" class="w-full mt-2 px-1">
+            <div class="text-[11px] font-bold text-[#7c5c4a] mb-1">已抽出（不重複）：</div>
+            <div id="drawnHistoryList" class="flex flex-wrap gap-1.5 min-h-[24px] text-xs font-bold text-[#7c5c4a]">
+              <span class="opacity-65">尚無紀錄</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下方：功能按鈕列（左下重置 ＋ 右下設定／搖晃／抽籤） -->
+      <div id="tubeFooterControls" class="flex items-center justify-between pt-3 border-t-2 border-dashed border-[#462c1f]/20 z-10">
+        <button id="openResetModalBtn" type="button" class="retro-btn btn-cream w-11 h-11 rounded-full flex items-center justify-center text-lg" title="重置籤筒">
+          ↺
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="openDrawSettingsBtn" type="button" class="retro-btn bg-[#f6dc88] text-[#462c1f] w-12 h-12 rounded-full text-xs sm:text-sm flex items-center justify-center">
+            設定
+          </button>
+          <button id="shakeBtn" type="button" class="retro-btn btn-matcha w-12 h-12 rounded-full text-xs sm:text-sm flex items-center justify-center">
+            搖晃
+          </button>
+          <button id="drawBtn" type="button" class="retro-btn btn-strawberry w-14 h-14 rounded-full text-sm sm:text-base flex items-center justify-center">
+            抽籤
+          </button>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ================= 3. 彈窗 1：連接題庫（代號與條件篩選） ================= -->
+  <div id="bankModal" class="hidden fixed inset-0 z-50 bg-[#462c1f]/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="retro-card w-full max-w-md p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-black text-[#462c1f]">📚 載入題庫設定</h2>
+        <button type="button" class="close-modal text-xl font-black text-[#7c5c4a] hover:text-[#462c1f]">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-sm font-bold">
+        <div>
+          <label class="block mb-1 text-[#7c5c4a]">題庫代號（未來直接對應你的線上題庫）</label>
+          <input id="bankCodeInput" type="text" value="U3-DEMO" class="w-full px-3 py-2 rounded-xl border-2 border-[#462c1f] bg-[#fbf3dc] text-[#462c1f] font-bold focus:outline-none focus:bg-white" />
+        </div>
+
+        <div>
+          <label class="block mb-1 text-[#7c5c4a]">篩選章節條件</label>
+          <select id="bankSectionSelect" class="w-full px-3 py-2 rounded-xl border-2 border-[#462c1f] bg-[#fbf3dc] text-[#462c1f] font-bold focus:outline-none focus:bg-white">
+            <option value="ALL">全部章節（3-1 ～ 3-3 混合複習）</option>
+            <option value="3-1">只抓 3-1</option>
+            <option value="3-2">只抓 3-2</option>
+            <option value="3-3">只抓 3-3</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block mb-1 text-[#7c5c4a]">抓取題數上限</label>
+            <input id="bankLimitInput" type="number" min="1" max="50" value="10" class="w-full px-3 py-2 rounded-xl border-2 border-[#462c1f] bg-[#fbf3dc] text-[#462c1f] font-bold focus:outline-none focus:bg-white" />
+          </div>
+          <div class="flex items-end pb-2">
+            <label class="flex items-center gap-2 cursor-pointer text-[#462c1f]">
+              <input id="bankRandomCheck" type="checkbox" class="w-4 h-4 accent-[#b5c689]" />
+              <span>隨機打亂題序</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" class="close-modal retro-btn btn-cream px-4 py-2 rounded-full text-sm">取消</button>
+        <button id="applyBankBtn" type="button" class="retro-btn btn-matcha px-5 py-2 rounded-full text-sm">載入題目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 4. 彈窗 2：籤筒設定 ================= -->
+  <div id="drawSettingsModal" class="hidden fixed inset-0 z-50 bg-[#462c1f]/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="retro-card w-full max-w-sm p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-black text-[#462c1f]">⚙️ 籤筒名單設定</h2>
+        <button type="button" class="close-modal text-xl font-black text-[#7c5c4a] hover:text-[#462c1f]">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm font-bold text-[#462c1f]">
+        <div class="p-3 rounded-xl bg-[#fbf3dc] border-2 border-dashed border-[#462c1f]/40">
+          <div class="mb-2 text-[#7c5c4a]">🎲 座號模式（全班隨機）</div>
+          <div class="flex items-center gap-2">
+            <span>座號從 1 到</span>
+            <input id="maxSeatInput" type="number" min="2" max="60" value="28" class="w-20 px-2.5 py-1 rounded-lg border-2 border-[#462c1f] bg-white text-[#462c1f] text-center" />
+            <span>號</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#fce8eb] border-2 border-dashed border-[#462c1f]/40">
+          <div class="mb-2 text-[#7c5c4a]">👥 每組幾號模式</div>
+          <div class="flex items-center gap-2">
+            <span>每組人數：</span>
+            <input id="groupSeatsInput" type="number" min="2" max="10" value="4" class="w-20 px-2.5 py-1 rounded-lg border-2 border-[#462c1f] bg-white text-[#462c1f] text-center" />
+            <span>位（抽每組 1～N 號）</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" class="close-modal retro-btn btn-cream px-4 py-2 rounded-full text-sm">取消</button>
+        <button id="saveDrawSettingsBtn" type="button" class="retro-btn btn-matcha px-5 py-2 rounded-full text-sm">套用並重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5. 彈窗 3：重置籤筒確認 ================= -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 striped-backdrop flex items-center justify-center p-4">
+    <div class="retro-card w-full max-w-xs p-6 text-center">
+      <p class="text-lg font-black text-[#462c1f] mb-5">要重置籤筒嗎？</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" class="close-modal retro-btn btn-cream py-2.5 rounded-xl text-sm">取消</button>
+        <button id="confirmResetBtn" type="button" class="retro-btn btn-strawberry py-2.5 rounded-xl text-sm">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 6. 輕量提示吐司（取代 alert） ================= -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#462c1f] text-[#fbf3dc] px-5 py-2.5 rounded-full text-sm font-black shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <!-- 先載入純資料與設定檔，再載入主互動邏輯 -->
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
