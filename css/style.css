@@ -1,0 +1,200 @@
+/* =========================================================================
+上課工具箱｜版面配置、卡片互動與響應式樣式
+所有色彩與圓角皆引用自 css/variables.css
+========================================================================= */
+
+*,
+*::before,
+*::after {
+box-sizing: border-box;
+}
+
+body {
+font-family: var(--font-sans);
+background-color: var(--bg-cream);
+color: var(--choco-dark);
+margin: 0;
+padding: 0;
+min-height: 100vh; /* 確保內容少時 footer 也能穩穩貼在底部 */
+display: flex;
+flex-direction: column;
+align-items: center;
+}
+
+/* ================= 1. 頁首與搜尋列 ================= */
+.site-header {
+background-color: var(--mint-main);
+width: 100%;
+padding: 30px 20px;
+text-align: center;
+box-shadow: var(--shadow-header);
+}
+
+.site-header h1 {
+margin: 0;
+font-size: clamp(1.6rem, 4vw, 2.1rem);
+letter-spacing: 2px;
+}
+
+.search-container {
+margin-top: 20px;
+}
+
+.search-container input {
+padding: 10px 20px;
+font-size: 1rem;
+font-family: inherit;
+border: 2px solid var(--choco-dark);
+border-radius: var(--radius-pill);
+width: 85%;
+max-width: 400px;
+outline: none;
+background-color: var(--card-bg);
+color: var(--choco-dark);
+transition: box-shadow var(--transition-fast);
+}
+
+.search-container input:focus {
+box-shadow: 0 0 0 4px rgba(212, 240, 224, 0.7);
+}
+
+/* ================= 2. 主內容與工具卡片網格 ================= */
+.main-content {
+width: 90%;
+max-width: var(--max-width);
+padding: 40px 0;
+flex: 1;
+}
+
+.tools-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+gap: 20px;
+width: 100%;
+}
+
+/* 個別工具卡片 */
+.tool-card {
+position: relative;
+background-color: var(--card-bg);
+border-radius: var(--radius-card);
+padding: 28px 24px 24px;
+text-decoration: none;
+color: var(--choco-dark);
+transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+border-bottom: 5px solid var(--mint-light);
+display: flex;
+flex-direction: column;
+align-items: center;
+text-align: center;
+}
+
+.tool-card:hover {
+transform: translateY(-5px);
+border-bottom-color: var(--mint-main);
+box-shadow: var(--shadow-card-hover);
+}
+
+/* 尚未完成的「建置中」卡片微調樣式 */
+.tool-card.is-coming-soon {
+opacity: 0.78;
+border-bottom-style: dashed;
+}
+
+.tool-status-badge {
+position: absolute;
+top: 12px;
+right: 12px;
+font-size: 0.72rem;
+font-weight: bold;
+padding: 3px 10px;
+border-radius: var(--radius-pill);
+background-color: var(--badge-coming-bg);
+color: var(--badge-coming-text);
+}
+
+.tool-icon {
+font-size: 3em;
+margin-bottom: 14px;
+line-height: 1;
+}
+
+.tool-title {
+font-size: 1.28em;
+font-weight: bold;
+margin-bottom: 10px;
+}
+
+.tool-desc {
+font-size: 0.92em;
+opacity: 0.85;
+line-height: 1.55;
+/* 支援在 js/data.js 中直接使用 \n 換行 */
+white-space: pre-line;
+margin-bottom: 14px;
+}
+
+/* 底部小標籤列（方便搜尋與快速辨識用途） */
+.tool-tags {
+margin-top: auto;
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 6px;
+}
+
+.tool-tag {
+font-size: 0.75rem;
+padding: 2px 10px;
+border-radius: var(--radius-pill);
+background-color: var(--badge-bg);
+color: var(--choco-dark);
+opacity: 0.85;
+}
+
+/* ================= 3. 無搜尋結果狀態 ================= */
+.empty-state {
+text-align: center;
+padding: 48px 20px;
+opacity: 0.75;
+}
+
+.empty-icon {
+font-size: 2.5rem;
+margin-bottom: 8px;
+}
+
+.hidden {
+display: none !important;
+}
+
+/* ================= 4. 頁尾與輕量提示吐司 ================= */
+.site-footer {
+margin-top: auto;
+padding: 20px;
+font-size: 0.9em;
+opacity: 0.7;
+text-align: center;
+}
+
+.toast {
+position: fixed;
+bottom: 24px;
+left: 50%;
+transform: translateX(-50%) translateY(16px);
+background-color: var(--choco-dark);
+color: var(--card-bg);
+padding: 10px 22px;
+border-radius: var(--radius-pill);
+font-size: 0.9rem;
+font-weight: bold;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.25s ease, transform 0.25s ease;
+z-index: 100;
+}
+
+.toast.show {
+opacity: 1;
+transform: translateX(-50%) translateY(0);
+}
