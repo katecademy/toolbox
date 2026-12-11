@@ -45,7 +45,7 @@ const TOOLS_DATA = [
     id: 'classroom-point-gacha',
     icon: '🎁',
     title: '抽獎機',
-    desc: '紀錄各組加扣分，具備本機暫存功能，重新整理不消失。',
+    desc: '集滿15點可抽獎，具備本機暫存功能，重新整理不消失。',
     url: './tools/point_gacha/',
     tags: ['抽籤', '集點', '抽獎','積分'],
     status: 'ready'
