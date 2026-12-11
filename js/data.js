@@ -23,6 +23,15 @@ const TOOLBOX_CONFIG = {
    - status: 'ready'（已上線）或 'coming-soon'（建置中，會自動顯示標章）
    ========================================================================= */
 const TOOLS_DATA = [
+   {
+    id: 'classroom-projector',
+    icon: '🍓',
+    title: '考考人來襲',
+    desc: '題目投影｜文字輸入框｜抽籤系統',
+    url: './tools/projector/',
+    tags: ['投影', '題庫', '抽籤', '複習'],
+    status: 'ready'
+  }, 
   {
     id: 'social-scoreboard',
     icon: '📊',
@@ -30,7 +39,7 @@ const TOOLS_DATA = [
     desc: '紀錄各組加扣分，具備本機暫存功能，重新整理不消失。',
     url: 'https://你的帳號.github.io/social-scoreboard/',
     tags: ['計分', '小組', '競賽'],
-    status: 'ready'
+    status: '規劃中'
   },
   {
     id: 'science-randomizer',
@@ -39,7 +48,7 @@ const TOOLS_DATA = [
     desc: '輸入名單進行隨機抽籤，適合課堂問答與分配任務。',
     url: 'https://你的帳號.github.io/science-randomizer/',
     tags: ['抽籤', '點名', '互動'],
-    status: 'ready'
+    status: '規劃中'
   },
   {
     id: 'classroom-timer',
@@ -48,7 +57,7 @@ const TOOLS_DATA = [
     desc: '大字體倒數計時器，時間到會發出提示音。',
     url: 'https://你的帳號.github.io/classroom-timer/',
     tags: ['計時', '倒數', '控時'],
-    status: 'ready'
+    status: '規劃中'
   },
   {
     id: 'coming-soon-slot',
