@@ -1,0 +1,228 @@
+/* =========================================================================
+KateCademy 草莓抹茶風格｜版面樣式與抽籤筒動畫
+所有顏色皆引用自 css/variables.css
+========================================================================= */
+
+{
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+
+body {
+font-family: var(--font-sans);
+background-color: var(--cream-bg);
+/* 復古甜點店極淡紙張格紋底，溫潤不干擾投影閱讀 */
+background-image:
+linear-gradient(rgba(70, 44, 31, 0.04) 1px, transparent 1px),
+linear-gradient(90deg, rgba(70, 44, 31, 0.04) 1px, transparent 1px);
+background-size: 28px 28px;
+color: var(--cocoa);
+margin: 0;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* ================= 頂部草莓波浪花邊控制列 ================= */
+.scallop-header {
+background-color: var(--card-paper);
+border-bottom: var(--border-width) solid var(--cocoa);
+position: relative;
+}
+
+.scallop-header::after {
+content: "";
+position: absolute;
+left: 0;
+right: 0;
+bottom: -9px;
+height: 9px;
+background:
+radial-gradient(circle at 10px 0, var(--strawberry) 8px, transparent 8.5px) 0 0 / 20px 10px repeat-x;
+pointer-events: none;
+opacity: 0.92;
+}
+
+/* ================= 復古手作紙卡、票券與貼紙 ================= */
+.retro-card {
+background: var(--card-paper);
+border: var(--border-width) solid var(--cocoa);
+border-radius: var(--radius-card);
+box-shadow: var(--shadow-card);
+position: relative;
+}
+
+.ticket-box {
+background-color: var(--matcha-soft);
+border: 2px dashed var(--cocoa);
+border-radius: var(--radius-ticket);
+position: relative;
+}
+
+.tilted-sticker {
+display: inline-flex;
+align-items: center;
+border: 2px solid var(--cocoa);
+box-shadow: 2px 2px 0 var(--cocoa);
+transform: rotate(-2deg);
+transition: transform 0.15s ease;
+}
+
+.tilted-sticker:hover {
+transform: rotate(0deg);
+}
+
+/* ================= 復古甜點店按鈕 ================= */
+.retro-btn {
+border: 2px solid var(--cocoa);
+box-shadow: var(--shadow-btn);
+font-weight: 700;
+transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.14s ease;
+cursor: pointer;
+user-select: none;
+}
+
+.retro-btn:hover:not(:disabled) {
+transform: translateY(-1px);
+box-shadow: 0 4px 0 var(--cocoa);
+}
+
+.retro-btn:active:not(:disabled) {
+transform: translateY(2px);
+box-shadow: 0 1px 0 var(--cocoa);
+}
+
+.retro-btn:disabled {
+opacity: 0.42;
+cursor: not-allowed;
+box-shadow: none;
+}
+
+.btn-matcha {
+background-color: var(--matcha);
+color: var(--cocoa);
+}
+
+.btn-matcha:hover:not(:disabled) {
+background-color: var(--matcha-hover);
+}
+
+.btn-strawberry {
+background-color: var(--strawberry);
+color: var(--cocoa);
+}
+
+.btn-strawberry:hover:not(:disabled) {
+background-color: var(--strawberry-hover);
+}
+
+.btn-cream {
+background-color: var(--cream-bg);
+color: var(--cocoa);
+}
+
+.btn-cream:hover:not(:disabled) {
+background-color: var(--cream-hover);
+}
+
+/* ================= 題目選項卡片 ================= */
+.option-card {
+border: 2px solid var(--cocoa);
+border-radius: var(--radius-option);
+background: #ffffff;
+color: var(--cocoa);
+box-shadow: 2px 2px 0 rgba(70, 44, 31, 0.18);
+transition: all 0.14s ease;
+cursor: pointer;
+text-align: left;
+}
+
+.option-card:hover {
+background: var(--strawberry-soft);
+transform: translateX(3px);
+box-shadow: 3px 3px 0 var(--cocoa);
+}
+
+.option-card.is-selected {
+background: var(--select-yellow);
+box-shadow: 3px 3px 0 var(--cocoa);
+}
+
+.option-card.is-correct {
+background: var(--matcha) !important;
+border-color: var(--cocoa) !important;
+box-shadow: 3px 3px 0 var(--cocoa) !important;
+}
+
+.option-card.is-wrong {
+background: var(--strawberry-soft) !important;
+border-style: dashed !important;
+opacity: 0.65;
+}
+
+/* ================= 籤筒搖晃與彈出動畫 ================= */
+@keyframes cupShake {
+0%, 100% { transform: rotate(0deg) translate(0, 0); }
+15% { transform: rotate(-9deg) translate(-4px, -2px); }
+30% { transform: rotate(8deg) translate(4px, 1px); }
+45% { transform: rotate(-7deg) translate(-3px, -3px); }
+60% { transform: rotate(7deg) translate(3px, 2px); }
+75% { transform: rotate(-4deg) translate(-2px, -1px); }
+90% { transform: rotate(3deg) translate(2px, 0); }
+}
+
+@keyframes stickJump {
+0%, 100% { transform: translateY(0); }
+35% { transform: translateY(-14px); }
+70% { transform: translateY(-5px); }
+}
+
+.shaking {
+animation: cupShake 0.45s ease-in-out infinite;
+transform-origin: center bottom;
+}
+
+.shaking .stick-group {
+animation: stickJump 0.22s ease-in-out infinite alternate;
+}
+
+@keyframes popStick {
+0% { transform: translateY(60px) scale(0.75); opacity: 0; }
+65% { transform: translateY(-8px) scale(1.03); opacity: 1; }
+100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.pop-stick {
+animation: popStick 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ================= 重置彈窗斜紋背景 ================= */
+.striped-backdrop {
+background-color: rgba(70, 44, 31, 0.45);
+background-image: repeating-linear-gradient(
+-45deg,
+rgba(251, 243, 220, 0.16) 0px,
+rgba(251, 243, 220, 0.16) 14px,
+transparent 14px,
+transparent 28px
+);
+backdrop-filter: blur(2px);
+}
+
+/* ================= 老師自動縮放紀錄框 ================= */
+#teacherNote {
+width: 100%;
+height: 100%;
+resize: none;
+border: none;
+outline: none;
+background: transparent;
+color: var(--cocoa);
+font-family: inherit;
+font-weight: 700;
+line-height: 1.45;
+}
+
+#teacherNote::placeholder {
+color: var(--cocoa-placeholder);
+font-weight: 500;
+}
