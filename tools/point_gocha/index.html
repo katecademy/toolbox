@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ 歡樂扭蛋機 ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Fredoka One', sans-serif;
+            /* Pop-art polka dot background */
+            background-color: #fde047;
+            background-image: radial-gradient(#facc15 20%, transparent 20%);
+            background-size: 40px 40px;
+            overflow: hidden;
+        }
+
+        /* Neo-brutalism shadow utility */
+        .pop-shadow {
+            box-shadow: 6px 6px 0px 0px #000000;
+        }
+        .pop-shadow-sm {
+            box-shadow: 4px 4px 0px 0px #000000;
+        }
+        .pop-shadow:active {
+            box-shadow: 2px 2px 0px 0px #000000;
+            transform: translate(4px, 4px);
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-5px) rotate(-2deg); }
+            50% { transform: translateX(5px) rotate(2deg); }
+            75% { transform: translateX(-5px) rotate(-2deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out infinite;
+        }
+
+        @keyframes dropAndBounce {
+            0% { transform: translateY(-50px) scale(0.5); opacity: 0; }
+            20% { transform: translateY(0) scale(1); opacity: 1; }
+            40% { transform: translateY(120px) scale(1); }
+            60% { transform: translateY(80px) scale(1); }
+            80% { transform: translateY(120px) scale(1); }
+            100% { transform: translateY(120px) scale(1); }
+        }
+        .animate-drop {
+            animation: dropAndBounce 1.2s cubic-bezier(0.28, 0.84, 0.42, 1) forwards;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-fast {
+            animation: spin 0.4s linear infinite;
+        }
+
+        /* Confetti Particles */
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 20px;
+            background-color: #f00;
+            opacity: 0;
+            animation: fall 3s ease-in-out infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Capsule Base Styling */
+        .capsule {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 4px solid #000;
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        .capsule-top {
+            width: 100%;
+            height: 50%;
+            background-color: var(--capsule-color, #ef4444);
+            border-bottom: 2px solid #000;
+        }
+        .capsule-bottom {
+            width: 100%;
+            height: 50%;
+            background-color: #f8fafc;
+            border-top: 2px solid #000;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center relative">
+
+    <!-- Teacher Settings Button (Top Right) -->
+    <button onclick="toggleSettings()" class="absolute top-4 right-4 bg-gray-100 border-4 border-black p-2 rounded-full pop-shadow-sm z-20 hover:bg-gray-200 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+    </button>
+
+    <!-- Title -->
+    <h1 class="text-4xl md:text-5xl font-black text-gray-900 mb-8 text-center drop-shadow-md">
+        抽抽樂
+    </h1>
+
+    <!-- Gacha Machine -->
+    <div id="machine-container" class="relative z-10 flex flex-col items-center">
+        <!-- Dome (Glass part) -->
+        <div class="w-64 h-64 md:w-80 md:h-80 bg-cyan-100 border-4 border-black rounded-t-[100px] overflow-hidden relative shadow-[inset_0_-20px_0_rgba(0,0,0,0.1)]">
+            <!-- Glare effect -->
+            <div class="absolute top-4 left-4 w-12 h-24 bg-white/40 rounded-full rotate-45 z-20 pointer-events-none"></div>
+            
+            <!-- Container for background balls -->
+            <div id="balls-container" class="absolute bottom-0 w-full h-full flex flex-wrap-reverse justify-center items-end p-2 gap-1 z-10">
+                <!-- Balls generated by JS -->
+            </div>
+        </div>
+
+        <!-- Machine Body -->
+        <div class="w-72 h-48 md:w-88 md:h-56 bg-pink-500 border-4 border-black border-t-0 rounded-b-3xl relative pop-shadow flex flex-col items-center pt-6">
+            <!-- Price/Label -->
+            <div class="bg-white border-2 border-black rounded-full px-4 py-1 font-bold text-sm mb-4">
+                試試手氣！
+            </div>
+            
+            <!-- Mechanism -->
+            <div class="flex space-x-8 items-center">
+                <!-- Knob -->
+                <div id="knob" class="w-16 h-16 bg-yellow-400 border-4 border-black rounded-full flex items-center justify-center relative cursor-pointer shadow-inner">
+                    <div class="w-2 h-10 bg-black rounded-full"></div>
+                </div>
+
+                <!-- Chute Base -->
+                <div class="w-20 h-20 bg-gray-800 border-4 border-black rounded-xl relative shadow-inner">
+                    <div class="absolute inset-0 bg-black/40 rounded-lg"></div>
+                    <!-- The dropping capsule will appear here -->
+                    <div id="active-capsule" class="capsule absolute left-1/2 -ml-[30px] hidden z-30">
+                        <div class="capsule-top" id="active-capsule-top"></div>
+                        <div class="capsule-bottom"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Draw Button -->
+    <button id="draw-btn" onclick="startDraw()" class="mt-12 bg-lime-400 text-black font-black text-2xl px-12 py-4 rounded-full border-4 border-black pop-shadow transition-transform z-10">
+        抽獎！
+    </button>
+
+    <!-- Error Message Box -->
+    <div id="msg-box" class="fixed top-10 bg-white border-4 border-black px-6 py-3 rounded-xl font-bold text-red-600 pop-shadow-sm transition-transform duration-300 transform -translate-y-48 z-50">
+        提示訊息
+    </div>
+
+    <!-- Teacher Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-40 backdrop-blur-sm">
+        <div class="bg-white w-11/12 max-w-lg border-4 border-black rounded-3xl p-6 pop-shadow">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-black text-purple-600">⚙️ 老師專屬後台</h2>
+                <button onclick="toggleSettings()" class="text-black hover:text-gray-600">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <p class="text-gray-600 font-bold mb-2">設定獎池 (一行一個獎項)：</p>
+            <p class="text-sm text-gray-500 mb-4">系統會在所有選項中「平分機率」隨機抽出，扭蛋顏色為純隨機，防止學生作弊。</p>
+            <textarea id="prize-input" class="w-full h-48 border-4 border-black rounded-xl p-3 font-bold text-lg focus:outline-none focus:ring-4 focus:ring-purple-300 resize-none"></textarea>
+            <button onclick="saveSettings()" class="mt-4 w-full bg-purple-500 text-white font-black text-xl py-3 rounded-xl border-4 border-black pop-shadow-sm">
+                儲存設定
+            </button>
+        </div>
+    </div>
+
+    <!-- Prize Reveal Modal -->
+    <div id="prize-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        <div class="bg-white border-4 border-black rounded-[40px] p-8 md:p-12 text-center pop-shadow max-w-sm md:max-w-md mx-4 transform scale-90 transition-transform duration-300 relative" id="prize-card">
+            <!-- Decorative stars -->
+            <div class="absolute -top-6 -left-6 text-5xl">✨</div>
+            <div class="absolute -bottom-6 -right-6 text-5xl">🎉</div>
+            
+            <h3 class="text-xl md:text-2xl font-bold text-gray-500 mb-2">恭喜獲得！</h3>
+            <div id="prize-text" class="text-4xl md:text-5xl font-black text-red-500 mb-8 break-words leading-tight" style="-webkit-text-stroke: 1px #000; text-shadow: 2px 2px 0 #000;">
+                獎品名稱
+            </div>
+            <button onclick="closePrizeModal()" class="bg-cyan-400 text-black font-black text-xl px-8 py-3 rounded-full border-4 border-black pop-shadow-sm w-full">
+                太棒了！收下獎勵
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- State ---
+        let prizes = [];
+        const defaultPrizes = [
+            "今日作業減半",
+            "上課指定點播一首歌",
+            "下課提早3分鐘",
+            "免當值日生一次",
+            "獲得老師的一個讚👍",
+            "榮譽卡蓋一格"
+        ];
+        
+        // Pop-art vibrant colors for capsules (purely visual, completely detached from logic)
+        const capsuleColors = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
+
+        // --- Initialization ---
+        window.onload = () => {
+            loadSettings();
+            generateStaticBalls();
+        };
+
+        function showMessage(text) {
+            const msgBox = document.getElementById('msg-box');
+            msgBox.innerText = text;
+            msgBox.classList.remove('-translate-y-48');
+            msgBox.classList.add('translate-y-0');
+            setTimeout(() => {
+                msgBox.classList.remove('translate-y-0');
+                msgBox.classList.add('-translate-y-48');
+            }, 3000);
+        }
+
+        // --- Settings Management ---
+        function loadSettings() {
+            const saved = localStorage.getItem('gachaPrizes');
+            if (saved) {
+                prizes = saved.split('\n').map(p => p.trim()).filter(p => p !== '');
+                if (prizes.length === 0) prizes = [...defaultPrizes]; // fallback if empty string saved
+            } else {
+                prizes = [...defaultPrizes];
+            }
+            document.getElementById('prize-input').value = prizes.join('\n');
+        }
+
+        function saveSettings() {
+            const input = document.getElementById('prize-input').value;
+            const newPrizes = input.split('\n').map(p => p.trim()).filter(p => p !== '');
+            
+            if (newPrizes.length === 0) {
+                showMessage('獎池不能為空！已恢復預設值。');
+                prizes = [...defaultPrizes];
+                document.getElementById('prize-input').value = prizes.join('\n');
+            } else {
+                prizes = newPrizes;
+                localStorage.setItem('gachaPrizes', prizes.join('\n'));
+                showMessage('設定已儲存！');
+            }
+            toggleSettings();
+        }
+
+        function toggleSettings() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+            // Reset textarea to current active prizes when opening
+            if(!modal.classList.contains('hidden')) {
+                document.getElementById('prize-input').value = prizes.join('\n');
+            }
+        }
+
+        // --- Visuals: Static Balls ---
+        function generateStaticBalls() {
+            const container = document.getElementById('balls-container');
+            container.innerHTML = '';
+            // Generate about 20-30 balls to fill the dome
+            for(let i=0; i<25; i++) {
+                const color = capsuleColors[Math.floor(Math.random() * capsuleColors.length)];
+                const size = 35 + Math.random() * 10; // 35-45px
+                const rotation = Math.random() * 360;
+                
+                const ball = document.createElement('div');
+                ball.className = 'border-2 border-black rounded-full overflow-hidden relative shadow-sm';
+                ball.style.width = `${size}px`;
+                ball.style.height = `${size}px`;
+                ball.style.transform = `rotate(${rotation}deg)`;
+                
+                ball.innerHTML = `
+                    <div style="width: 100%; height: 50%; background-color: ${color}; border-bottom: 2px solid black;"></div>
+                    <div style="width: 100%; height: 50%; background-color: white;"></div>
+                `;
+                container.appendChild(ball);
+            }
+        }
+
+        // --- Draw Logic ---
+        let isDrawing = false;
+
+        function startDraw() {
+            if (isDrawing) return;
+            if (prizes.length === 0) {
+                showMessage('獎池空空的，請先到後台設定喔！');
+                return;
+            }
+
+            isDrawing = true;
+            const drawBtn = document.getElementById('draw-btn');
+            const machine = document.getElementById('machine-container');
+            const knob = document.getElementById('knob');
+            const activeCapsule = document.getElementById('active-capsule');
+            const activeCapsuleTop = document.getElementById('active-capsule-top');
+
+            // 1. Logic: Select Prize and Random Color (100% independent)
+            const selectedPrize = prizes[Math.floor(Math.random() * prizes.length)];
+            const randomColor = capsuleColors[Math.floor(Math.random() * capsuleColors.length)];
+
+            // Disable button
+            drawBtn.style.opacity = '0.5';
+            drawBtn.style.cursor = 'not-allowed';
+
+            // 2. Animation: Turn Knob & Shake Machine
+            knob.classList.add('animate-spin-fast');
+            machine.classList.add('animate-shake');
+
+            setTimeout(() => {
+                knob.classList.remove('animate-spin-fast');
+                machine.classList.remove('animate-shake');
+                
+                // 3. Animation: Drop Capsule
+                activeCapsuleTop.style.backgroundColor = randomColor;
+                activeCapsule.classList.remove('hidden');
+                
+                // Force reflow to restart animation
+                void activeCapsule.offsetWidth;
+                activeCapsule.classList.add('animate-drop');
+
+                // 4. Wait for drop animation to finish, then show modal
+                setTimeout(() => {
+                    showPrizeModal(selectedPrize);
+                }, 1200);
+
+            }, 800); // Shake duration
+        }
+
+        // --- Prize Reveal & Confetti ---
+        function showPrizeModal(prizeName) {
+            const modal = document.getElementById('prize-modal');
+            const prizeText = document.getElementById('prize-text');
+            const card = document.getElementById('prize-card');
+            
+            prizeText.innerText = prizeName;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // Pop in animation
+            setTimeout(() => {
+                card.classList.remove('scale-90');
+                card.classList.add('scale-100');
+                fireConfetti();
+            }, 10);
+        }
+
+        function closePrizeModal() {
+            const modal = document.getElementById('prize-modal');
+            const card = document.getElementById('prize-card');
+            const activeCapsule = document.getElementById('active-capsule');
+            const drawBtn = document.getElementById('draw-btn');
+
+            card.classList.remove('scale-100');
+            card.classList.add('scale-90');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                
+                // Reset Gacha elements
+                activeCapsule.classList.add('hidden');
+                activeCapsule.classList.remove('animate-drop');
+                drawBtn.style.opacity = '1';
+                drawBtn.style.cursor = 'pointer';
+                isDrawing = false;
+                
+                // Clear confetti
+                document.getElementById('confetti-container').innerHTML = '';
+            }, 300);
+        }
+
+        // Custom CSS Confetti Generator
+        function fireConfetti() {
+            const container = document.getElementById('confetti-container');
+            container.innerHTML = '';
+            
+            const confettiColors = ['#fde047', '#f9a826', '#ef4444', '#a855f7', '#06b6d4', '#84cc16'];
+            
+            for (let i = 0; i < 80; i++) {
+                const conf = document.createElement('div');
+                conf.classList.add('confetti-piece');
+                
+                // Randomize properties
+                const color = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                const left = Math.random() * 100; // 0 to 100 vw
+                const delay = Math.random() * 0.5; // 0 to 0.5s delay
+                const duration = 2 + Math.random() * 2; // 2 to 4s fall time
+                
+                conf.style.backgroundColor = color;
+                conf.style.left = `${left}%`;
+                conf.style.animationDelay = `${delay}s`;
+                conf.style.animationDuration = `${duration}s`;
+                
+                // Random shapes (mix of rects and circles)
+                if (Math.random() > 0.5) {
+                    conf.style.borderRadius = '50%';
+                    conf.style.width = '12px';
+                    conf.style.height = '12px';
+                }
+                
+                container.appendChild(conf);
+            }
+        }
+    </script>
+</body>
+</html>
