@@ -5,7 +5,7 @@
    ========================================================================= */
 
 const TOOLBOX_CONFIG = {
-  title: '我的上課工具箱 🦉',
+  title: 'KAYTOOLBOX',
   searchPlaceholder: '搜尋工具名稱、說明或標籤...',
   footerText: '© 2026 Classroom Toolbox',
   openLinksInNewTab: true // 設為 true 時，點擊工具卡片會自動另開分頁
