@@ -1,0 +1,29 @@
+/* =========================================================================
+上課工具箱｜全站色彩、字體與間距總控台
+日後想換配色（例如換成草莓抹茶或清爽蘇打），只需要改這個檔案！
+========================================================================= */
+
+:root {
+/* 1. 色彩設定：清爽溫和的薄荷奶油可可配色 */
+--mint-light: #D4F0E0;
+--mint-main: #9BD4C3;
+--choco-dark: #604D47;
+--bg-cream: #F6E8D5;
+--card-bg: #FFFFFF;
+
+/* 輔助標籤與陰影色 */
+--badge-bg: #F3ECE2;
+--badge-coming-bg: #FCE8D5;
+--badge-coming-text: #9C5A3C;
+--shadow-header: 0 4px 6px rgba(0, 0, 0, 0.05);
+--shadow-card-hover: 0 8px 15px rgba(96, 77, 71, 0.12);
+
+/* 2. 字體設定 */
+--font-sans: 'Helvetica Neue', Arial, 'LiHei Pro', '微軟正黑體', 'Noto Sans TC', sans-serif;
+
+/* 3. 版面尺寸與圓角 */
+--max-width: 1000px;
+--radius-card: 15px;
+--radius-pill: 999px;
+--transition-fast: 0.2s ease;
+}
