@@ -1,0 +1,37 @@
+/* =========================================================================
+KateCademy 草莓抹茶風格｜全站配色、字體與圓角總控台
+日後想微調色系或換色，只需要改這個檔案！
+========================================================================= */
+
+:root {
+/* 1. 主色票（復古甜點店：奶白＋抹茶綠＋草莓粉＋深可可棕） */
+--cream-bg: #fbf3dc;
+--cream-hover: #f6ead0;
+--card-paper: #fffdf6;
+
+--matcha: #b5c689;
+--matcha-hover: #c3d39a;
+--matcha-soft: #e6eed1;
+
+--strawberry: #f0b3bd;
+--strawberry-hover: #f5c3cb;
+--strawberry-soft: #fce8eb;
+
+--cocoa: #462c1f;
+--cocoa-muted: #7c5c4a;
+--cocoa-placeholder: #a68b7a;
+
+--butter: #f6dc88;
+--select-yellow: #fdf2c6;
+
+/* 2. 字體設定 */
+--font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+
+/* 3. 邊框、圓角與硬陰影 */
+--border-width: 2.5px;
+--radius-card: 14px;
+--radius-option: 12px;
+--radius-ticket: 10px;
+--shadow-card: 4px 4px 0 var(--cocoa);
+--shadow-btn: 0 3px 0 var(--cocoa);
+}
