@@ -24,6 +24,15 @@ const TOOLBOX_CONFIG = {
    ========================================================================= */
 const TOOLS_DATA = [
    {
+    id: 'precipitation_types',
+    icon: '☔️',
+    title: '降雨製造機',
+    desc: '三種主要降水類型互動動畫。',
+    url: './tools/geography/precipitation_types/',
+    tags: ['動畫', '模擬', '互動','地理'],
+    status: 'ready'
+  },
+   {
     id: 'classroom-projector',
     icon: '📽️',
     title: '考考人來襲',
