@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>降雨實驗室：三種主要降水類型互動動畫 | KateCademy</title>
+  <style>
+    :root {
+      --bg-cream: #FAF6F0;
+      --card-bg: #FFFDF9;
+      --mint-main: #9BD4C3;
+      --mint-dark: #5BA893;
+      --mint-soft: #D4F0E0;
+      --mint-pale: #EDF8F2;
+      --text-main: #4A3B36;
+      --text-soft: #604D47;
+      --text-muted: #8C7A73;
+      --coral: #FF9B9B;
+      --coral-deep: #E56B6B;
+      --coral-soft: #FFF0F0;
+      --amber: #F5B041;
+      --amber-soft: #FEF5E7;
+      --sky-blue: #4FA8E0;
+      --border: #E8DFD3;
+      --shadow: 0 8px 24px rgba(74, 59, 54, 0.07);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(rgba(155, 212, 195, 0.22) 1.5px, transparent 0);
+      background-size: 26px 26px;
+      color: var(--text-main);
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+    }
+
+    /* 頂部標題列 */
+    .topbar {
+      background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      background: var(--mint-soft);
+      color: #2B6B5A;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--mint-main);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+    }
+
+    @media (min-width: 640px) {
+      .app-title {
+        font-size: 1.38rem;
+      }
+    }
+
+    .sound-btn {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      color: var(--text-soft);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      border-color: var(--mint-main);
+      background: var(--mint-pale);
+    }
+
+    .sound-btn.active {
+      background: var(--mint-soft);
+      border-color: var(--mint-dark);
+      color: #23594A;
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* 分頁導覽列 */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 680px) {
+      .nav-tabs {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.22s ease;
+      box-shadow: 0 3px 8px rgba(74, 59, 54, 0.04);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--mint-main);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: var(--mint-soft);
+      border-color: var(--mint-dark);
+      color: #225446;
+      box-shadow: 0 6px 16px rgba(91, 168, 147, 0.22);
+    }
+
+    .tab-btn[data-tab="quiz"].active {
+      background: var(--coral-soft);
+      border-color: var(--coral-deep);
+      color: #8F2D2D;
+      box-shadow: 0 6px 16px rgba(229, 107, 107, 0.2);
+    }
+
+    /* 實驗舞台卡片 */
+    .stage-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    /* 動態步驟進度標籤 */
+    .step-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .step-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: #F3EDE4;
+      color: var(--text-muted);
+      border: 1.5px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .step-pill.active {
+      background: var(--mint-soft);
+      color: #1F5747;
+      border-color: var(--mint-dark);
+      transform: scale(1.04);
+      box-shadow: 0 3px 10px rgba(91, 168, 147, 0.22);
+    }
+
+    .step-pill.hot-active {
+      background: var(--coral-soft);
+      color: #962E2E;
+      border-color: var(--coral-deep);
+      transform: scale(1.04);
+    }
+
+    .step-arrow {
+      color: #C7B9AA;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+
+    /* Canvas 容器 */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 280px;
+      max-height: 480px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid #DFD4C5;
+      background: #87CEEB;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 下方雙欄：控制面板 + 原理說明 */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .bottom-grid {
+        grid-template-columns: 1fr 1.15fr;
+        align-items: start;
+      }
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 滑桿與控制項 */
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-soft);
+    }
+
+    .value-badge {
+      background: var(--mint-pale);
+      color: #246352;
+      border: 1px solid var(--mint-main);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #EAE0D2;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--mint-dark);
+      border: 3px solid #FFFDF9;
+      box-shadow: 0 2px 8px rgba(74, 59, 54, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--mint-dark);
+      border: 3px solid #FFFDF9;
+      box-shadow: 0 2px 8px rgba(74, 59, 54, 0.25);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      flex: 1 1 auto;
+      background: #F8F3EB;
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-pill);
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover {
+      background: var(--mint-pale);
+      border-color: var(--mint-main);
+    }
+
+    .preset-btn.primary {
+      background: var(--mint-dark);
+      border-color: var(--mint-dark);
+      color: #fff;
+    }
+
+    .preset-btn.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    /* 原理與例子卡片 */
+    .info-highlight {
+      background: var(--mint-pale);
+      border-left: 4px solid var(--mint-dark);
+      padding: 12px 14px;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 12px;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .example-box {
+      background: var(--amber-soft);
+      border: 1.5px solid #F5D7A4;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.93rem;
+    }
+
+    .example-box strong {
+      color: #9C5A0B;
+    }
+
+    /* 摺疊補充區 */
+    .details-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: #FCF9F4;
+    }
+
+    .details-box summary {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .details-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .details-box summary::after {
+      content: "＋ 展開";
+      font-size: 0.8rem;
+      color: var(--mint-dark);
+    }
+
+    .details-box[open] summary::after {
+      content: "－ 收合";
+    }
+
+    .details-content {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+
+    /* 測驗介面 */
+    .quiz-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    .quiz-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .quiz-progress-bar {
+      flex: 1;
+      height: 10px;
+      background: #EDE4D8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mint-main), var(--mint-dark));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .quiz-question {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 18px;
+      background: #FAF6F0;
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 540px) {
+      .quiz-options {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .quiz-opt-btn {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--mint-dark);
+      background: var(--mint-pale);
+      transform: translateY(-2px);
+    }
+
+    .quiz-opt-btn.correct {
+      background: var(--mint-soft);
+      border-color: var(--mint-dark);
+      color: #1E5445;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: var(--coral-soft);
+      border-color: var(--coral-deep);
+      color: #8F2D2D;
+    }
+
+    .quiz-opt-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .quiz-feedback.ok {
+      background: var(--mint-pale);
+      border: 1.5px solid var(--mint-main);
+      color: #1E5445;
+    }
+
+    .quiz-feedback.no {
+      background: var(--coral-soft);
+      border: 1.5px solid var(--coral);
+      color: #8F2D2D;
+    }
+
+    .quiz-next-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--mint-dark);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: filter 0.2s;
+    }
+
+    .quiz-next-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .quiz-result-box {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .score-badge {
+      display: inline-block;
+      background: var(--mint-soft);
+      border: 2px solid var(--mint-dark);
+      color: #1F5747;
+      font-size: 1.25rem;
+      font-weight: 900;
+      padding: 8px 22px;
+      border-radius: var(--radius-pill);
+      margin: 10px 0 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-badge">KateCademy 自學小玩具</span>
+        <h1 class="app-title">降雨實驗室：三種主要降水類型互動動畫</h1>
+      </div>
+      <button id="soundToggleBtn" class="sound-btn" type="button" title="開啟或關閉雨聲與雷聲環境音效">
+        <span id="soundIcon">🔇</span>
+        <span id="soundLabel">音效：關</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 4 個主要分頁 -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="convection" type="button">☀️ 對流雨</button>
+      <button class="tab-btn" data-tab="orographic" type="button">⛰️ 地形雨</button>
+      <button class="tab-btn" data-tab="frontal" type="button">🌬️ 鋒面雨</button>
+      <button class="tab-btn" data-tab="quiz" type="button">🎯 生活現象測驗</button>
+    </nav>
+
+    <!-- 實驗動畫區（前三頁共用 Canvas 舞台） -->
+    <section id="labSection">
+      <div class="stage-card">
+        <!-- 動態步驟亮燈條 -->
+        <div id="stepStrip" class="step-strip"></div>
+
+        <!-- 高解析度互動畫布 -->
+        <div class="canvas-wrap">
+          <canvas id="rainCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <!-- 左欄：互動控制面板 -->
+        <div class="panel-card">
+          <h2 class="panel-title">🎛️ 實驗控制面板</h2>
+
+          <!-- 對流雨控制 -->
+          <div id="ctrl-convection">
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>☀️ 日照強度／地表溫度</span>
+                <span id="val-temp" class="value-badge">32°C</span>
+              </div>
+              <input id="slider-temp" type="range" min="20" max="38" step="0.5" value="32">
+            </div>
+            <div class="btn-row">
+              <button class="preset-btn" type="button" onclick="setConvectionTemp(24)">🌤️ 早晨微溫 (24°C)</button>
+              <button class="preset-btn" type="button" onclick="setConvectionTemp(32)">☀️ 正午暴曬 (32°C)</button>
+              <button class="preset-btn" type="button" onclick="setConvectionTemp(37)">⛈️ 午後大雷雨 (37°C)</button>
+            </div>
+          </div>
+
+          <!-- 地形雨控制 -->
+          <div id="ctrl-orographic" class="hidden">
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>🌊 海風水氣強度</span>
+                <span id="val-moisture" class="value-badge">80%</span>
+              </div>
+              <input id="slider-moisture" type="range" min="0" max="100" step="1" value="80">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>⛰️ 山脈高度</span>
+                <span id="val-mountain" class="value-badge">高聳山脈 (75%)</span>
+              </div>
+              <input id="slider-mountain" type="range" min="15" max="100" step="1" value="75">
+            </div>
+            <div class="btn-row">
+              <button id="oroPlayBtn" class="preset-btn primary" type="button" onclick="toggleOroPlay()">⏸️ 暫停觀察</button>
+              <button class="preset-btn" type="button" onclick="setOroPreset(85, 85)">🌧️ 迎風大雨</button>
+              <button class="preset-btn" type="button" onclick="setOroPreset(35, 25)">🌤️ 低矮丘陵</button>
+            </div>
+          </div>
+
+          <!-- 鋒面雨控制 -->
+          <div id="ctrl-frontal" class="hidden">
+            <div class="control-group">
+              <div class="control-label-row">
+                <span>🌬️ 氣團相遇進度（可手動拖拉細看）</span>
+                <span id="val-front" class="value-badge">0%</span>
+              </div>
+              <input id="slider-front" type="range" min="0" max="100" step="0.5" value="0">
+            </div>
+            <div class="btn-row">
+              <button id="frontPlayBtn" class="preset-btn primary" type="button" onclick="toggleFrontPlay()">⏸️ 暫停動畫</button>
+              <button class="preset-btn" type="button" onclick="resetFront()">🔄 重新開始</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右欄：原理重點與台灣例子 -->
+        <div class="panel-card">
+          <h2 id="infoTitle" class="panel-title">📖 原理重點＆台灣生活例子</h2>
+          <div id="infoSummary" class="info-highlight"></div>
+          <div id="infoExample" class="example-box"></div>
+          <details class="details-box">
+            <summary>👩‍🏫 老師／進階小補充</summary>
+            <div id="infoAdvanced" class="details-content"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 頁：生活現象測驗 -->
+    <section id="quizSection" class="hidden">
+      <div class="quiz-card" id="quizContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 狀態與設定資料
+    // =========================================================================
+    const state = {
+      tab: 'convection', // convection | orographic | frontal | quiz
+      time: 0,
+      soundEnabled: false,
+
+      // 對流雨狀態
+      temp: 32,
+      lightningAlpha: 0,
+      lightningTimer: 0,
+      lightningPath: [],
+
+      // 地形雨狀態
+      moisture: 80,
+      mountainHeight: 75,
+      oroPlaying: true,
+      oroPhase: 0,
+
+      // 鋒面雨狀態
+      frontProgress: 0,
+      frontPlaying: true
+    };
+
+    // 教學文字內容
+    const INFO_CONTENT = {
+      convection: {
+        steps: ['1. 地表受熱', '2. 暖空氣上升', '3. 冷卻凝結', '4. 降下大雨'],
+        summary: '太陽把地面曬得非常燙，靠近地面的空氣受熱變輕、快速往高空衝。水氣到了高空遇冷凝結成高聳的「積雨雲」，最後降下又急又大的雨。',
+        example: '<strong>🇹🇼 台灣生活例子：</strong>夏天下午常見的<strong>「西北雨」</strong>（午後雷陣雨）！特色是範圍小、雨勢急、常伴隨閃電打雷，但來得快、去得也快。赤道地區幾乎天天都會下對流雨喔！',
+        advanced: '氣流垂直對流非常旺盛時，雲頂可發展到對流層頂形成「砧狀積雨雲」。若上升氣流極強，水滴反覆被帶到高空結冰，甚至可能降下冰雹。'
+      },
+      orographic: {
+        steps: ['1. 海洋水氣吹入', '2. 迎風坡抬升', '3. 迎風坡降雨', '4. 背風坡乾燥'],
+        summary: '從海面吹來的潮濕空氣撞到高大山脈時，被迫沿著山坡往上爬升，越高越冷就凝結下雨。翻過山頂後水氣變少，空氣往下沉反而變暖、變乾燥。',
+        example: '<strong>🇹🇼 台灣生活例子：</strong>冬天東北季風吹來，讓<strong>「雨港基隆」與宜蘭</strong>（迎風坡）常常陰雨綿綿；翻過中央山脈到了西南部（背風坡），卻常常是晴朗溫暖的好天氣！',
+        advanced: '背風坡因水氣已流失、加上空氣下沉絕熱增溫，容易形成「雨影區」。在台灣台東地區，有時過山氣流下沉增溫劇烈，還會形成乾燥炙熱的「焚風」。'
+      },
+      frontal: {
+        steps: ['1. 冷暖氣團接近', '2. 暖空氣被迫抬升', '3. 鋒面成雲', '4. 持續性降雨'],
+        summary: '當「又冷又重」的冷氣團，遇上「較輕、水氣多」的暖氣團時，冷空氣會像楔子一樣鑽到下方，把暖空氣往上抬升，在兩者交界處（鋒面）形成大片雲層並下雨。',
+        example: '<strong>🇹🇼 台灣生活例子：</strong>每年 5～6 月的<strong>「梅雨季」</strong>！冷暖氣團勢力相當、停在台灣上空形成「滯留鋒」，常常連續下好幾天綿綿細雨，衣服都曬不乾。',
+        advanced: '依移動特性可分為冷鋒（雨勢較急、範圍較窄）、暖鋒（雨勢和緩、範圍廣）與滯留鋒（梅雨季主力，降水時間長、範圍廣）。'
+      }
+    };
+
+    // 5 題台灣與生活情境測驗
+    const QUIZ_DATA = [
+      {
+        q: '夏天下午兩點原本大太陽，突然烏雲密布、打雷下起傾盆大雨，半小時後又放晴了。這最可能是哪一種雨？',
+        ans: '對流雨',
+        explain: '這就是台灣夏天最典型的「西北雨」！地面受熱讓熱空氣快速上升成積雨雲，來得快、去得也快。'
+      },
+      {
+        q: '冬天東北季風吹來，基隆和宜蘭常常陰雨綿綿，但翻過山到西南部卻常常出大太陽。這主要是哪一種雨造成的？',
+        ans: '地形雨',
+        explain: '潮濕海風撞上山脈在「迎風坡（基隆、宜蘭）」降雨，翻過山到「背風坡（西南部）」就變得晴朗乾燥囉！'
+      },
+      {
+        q: '每年五月媽媽常抱怨衣服曬不乾，因為窗外連續好幾天都在下綿綿細雨。這是哪一種降水類型？',
+        ans: '鋒面雨',
+        explain: '台灣 5～6 月的「梅雨季」是冷暖氣團勢力相當形成的滯留鋒，屬於典型的鋒面雨。'
+      },
+      {
+        q: '爬山時發現山的一面樹木茂密又潮濕，翻過山頂到另一面卻覺得空氣變乾燥、太陽很大。這和哪一種雨最有關？',
+        ans: '地形雨',
+        explain: '山脈擋住水氣，讓迎風坡多雨潮濕、植物茂密；背風坡少雨乾燥，這是地形雨最明顯的特色！'
+      },
+      {
+        q: '兩股溫度不同的空氣（一冷一暖）相遇，比較輕的暖空氣被推到高空冷卻下雨。請問這是哪一種雨？',
+        ans: '鋒面雨',
+        explain: '冷氣團較重在下方、暖氣團較輕被抬升，在兩者交界處（鋒面）成雲致雨，就是鋒面雨！'
+      }
+    ];
+
+    const quizState = {
+      index: 0,
+      score: 0,
+      answered: false
+    };
+
+    // =========================================================================
+    // 2. Web Audio API 簡易環境音效（預設靜音，零外部音檔）
+    // =========================================================================
+    let audioCtx = null;
+    let rainGain = null;
+    let rainFilter = null;
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioCtx = new AudioContextClass();
+
+      // 產生白噪音緩衝模擬柔和雨聲
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      rainFilter = audioCtx.createBiquadFilter();
+      rainFilter.type = 'bandpass';
+      rainFilter.frequency.value = 950;
+      rainFilter.Q.value = 0.7;
+
+      rainGain = audioCtx.createGain();
+      rainGain.gain.value = 0;
+
+      noise.connect(rainFilter);
+      rainFilter.connect(rainGain);
+      rainGain.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    function updateRainSound(intensity) {
+      if (!audioCtx || !rainGain) return;
+      const target = state.soundEnabled ? Math.min(0.14, intensity * 0.14) : 0;
+      rainGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.15);
+    }
+
+    function playThunderSound() {
+      if (!state.soundEnabled || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(75, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(28, audioCtx.currentTime + 0.65);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 160;
+
+      gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.7);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.72);
+    }
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) {
+        initAudio();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+      const btn = document.getElementById('soundToggleBtn');
+      btn.classList.toggle('active', state.soundEnabled);
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = state.soundEnabled ? '音效：開' : '音效：關';
+      if (!state.soundEnabled) updateRainSound(0);
+    });
+
+    // =========================================================================
+    // 3. Canvas 初始化與粒子系統
+    // =========================================================================
+    const canvas = document.getElementById('rainCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 800;
+    let H = 450;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = rect.width;
+      H = rect.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // 預先建立雨滴與粒子陣列
+    const rainDrops = Array.from({ length: 130 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      speed: 0.7 + Math.random() * 0.7,
+      len: 10 + Math.random() * 10
+    }));
+
+    const vaporDots = Array.from({ length: 42 }, () => ({
+      x: 0.15 + Math.random() * 0.7,
+      y: Math.random(),
+      offset: Math.random() * Math.PI * 2,
+      speed: 0.35 + Math.random() * 0.4
+    }));
+
+    const oroParticles = Array.from({ length: 50 }, (_, i) => ({
+      t: i / 50,
+      lane: (Math.random() - 0.5) * 0.14
+    }));
+
+    // 顏色插值小工具
+    function lerp(a, b, t) {
+      return a + (b - a) * Math.max(0, Math.min(1, t));
+    }
+
+    function lerpColor(c1, c2, t) {
+      const r = Math.round(lerp(c1[0], c2[0], t));
+      const g = Math.round(lerp(c1[1], c2[1], t));
+      const b = Math.round(lerp(c1[2], c2[2], t));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    // 繪製圓角標籤（確保在任何背景上都清晰好讀）
+    function drawLabel(text, x, y, bgColor = 'rgba(255,253,249,0.9)', textColor = '#4A3B36') {
+      ctx.save();
+      const fontSize = Math.max(11, Math.min(14, W * 0.017));
+      ctx.font = `700 ${fontSize}px "PingFang TC", "Microsoft JhengHei", sans-serif`;
+      const padX = 10;
+      const padY = 5;
+      const metrics = ctx.measureText(text);
+      const boxW = metrics.width + padX * 2;
+      const boxH = fontSize + padY * 2;
+
+      // 防止標籤超出畫布邊界
+      const clampedX = Math.max(boxW / 2 + 8, Math.min(W - boxW / 2 - 8, x));
+      const clampedY = Math.max(boxH / 2 + 8, Math.min(H - boxH / 2 - 8, y));
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(clampedX - boxW / 2, clampedY - boxH / 2, boxW, boxH, 999);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(74, 59, 54, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, clampedX, clampedY + 0.5);
+      ctx.restore();
+    }
+
+    // 繪製可愛澎湃雲朵
+    function drawCloud(cx, cy, scale, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.arc(-26, 8, 22, 0, Math.PI * 2);
+      ctx.arc(28, 8, 23, 0, Math.PI * 2);
+      ctx.arc(-12, -16, 22, 0, Math.PI * 2);
+      ctx.arc(14, -14, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 繪製波浪上升箭頭
+    function drawWavyArrow(x, yStart, yEnd, phase, color, alpha) {
+      if (yStart <= yEnd + 10) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      const steps = 18;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const y = lerp(yStart, yEnd, t);
+        const wave = Math.sin(t * Math.PI * 3 - phase) * 5;
+        if (i === 0) ctx.moveTo(x + wave, y);
+        else ctx.lineTo(x + wave, y);
+      }
+      ctx.stroke();
+
+      // 箭頭頂部
+      const tipX = x + Math.sin(Math.PI * 3 - phase) * 5;
+      ctx.beginPath();
+      ctx.moveTo(tipX, yEnd - 4);
+      ctx.lineTo(tipX - 6, yEnd + 6);
+      ctx.lineTo(tipX + 6, yEnd + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 4. 分頁 1：對流雨繪製
+    // =========================================================================
+    function drawConvection(dt) {
+      const tNorm = (state.temp - 20) / 18; // 0 ~ 1
+      const isRaining = state.temp >= 33;
+      const rainStrength = isRaining ? Math.min(1, (state.temp - 32.5) / 5) : 0;
+
+      // 更新步驟亮燈
+      let activeStep = 0;
+      if (state.temp >= 33) activeStep = 3;
+      else if (state.temp >= 29) activeStep = 2;
+      else if (state.temp >= 25) activeStep = 1;
+      highlightStep(activeStep, isRaining);
+
+      updateRainSound(rainStrength);
+
+      // 1. 天空漸層（晴朗藍 -> 悶熱淡藍 -> 雷雨深灰藍）
+      const skyTop = tNorm < 0.65
+        ? lerpColor([104, 189, 240], [125, 165, 200], tNorm / 0.65)
+        : lerpColor([125, 165, 200], [66, 84, 108], (tNorm - 0.65) / 0.35);
+      const skyBot = tNorm < 0.65
+        ? lerpColor([208, 240, 255], [225, 224, 210], tNorm / 0.65)
+        : lerpColor([225, 224, 210], [116, 134, 152], (tNorm - 0.65) / 0.35);
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, skyTop);
+      skyGrad.addColorStop(1, skyBot);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 閃電微亮背景
+      if (state.lightningAlpha > 0) {
+        ctx.fillStyle = `rgba(255, 252, 220, ${state.lightningAlpha * 0.35})`;
+        ctx.fillRect(0, 0, W, H);
+        state.lightningAlpha = Math.max(0, state.lightningAlpha - dt * 2.8);
+      }
+
+      // 2. 太陽與旋轉光芒
+      const sunX = W * 0.14;
+      const sunY = H * 0.18;
+      const sunR = Math.min(W, H) * 0.068;
+      ctx.save();
+      ctx.translate(sunX, sunY);
+      ctx.rotate(state.time * (0.25 + tNorm * 0.5));
+      const rayCount = 12;
+      ctx.strokeStyle = `rgba(255, 212, 92, ${0.55 + tNorm * 0.45})`;
+      ctx.lineWidth = 3;
+      for (let i = 0; i < rayCount; i++) {
+        const ang = (i / rayCount) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang) * (sunR + 6), Math.sin(ang) * (sunR + 6));
+        ctx.lineTo(Math.cos(ang) * (sunR + 14 + tNorm * 10), Math.sin(ang) * (sunR + 14 + tNorm * 10));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = lerpColor([255, 218, 102], [255, 140, 66], tNorm);
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 凝結高度虛線
+      const condY = H * 0.42;
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, condY);
+      ctx.lineTo(W, condY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. 地表與熱浪
+      const groundY = H * 0.82;
+      ctx.fillStyle = lerpColor([124, 189, 134], [156, 173, 104], tNorm);
+      ctx.fillRect(0, groundY, W, H - groundY);
+      ctx.fillStyle = '#5D9E6B';
+      ctx.fillRect(0, groundY, W, 6);
+
+      // 裝飾小房子與樹
+      ctx.fillStyle = '#E8A87C';
+      ctx.fillRect(W * 0.12, groundY - 26, 30, 26);
+      ctx.fillStyle = '#C96A5B';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.12 - 5, groundY - 26);
+      ctx.lineTo(W * 0.12 + 15, groundY - 42);
+      ctx.lineTo(W * 0.12 + 35, groundY - 26);
+      ctx.fill();
+
+      // 地表熱氣波紋
+      if (state.temp >= 26) {
+        const heatAlpha = Math.min(0.65, (state.temp - 25) / 13);
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 115, 75, ${heatAlpha})`;
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          const hx = W * (0.28 + i * 0.14);
+          ctx.beginPath();
+          for (let k = 0; k <= 12; k++) {
+            const yy = groundY - 4 - k * 2.5;
+            const xx = hx + Math.sin(state.time * 6 + k * 0.7 + i) * 4;
+            if (k === 0) ctx.moveTo(xx, yy);
+            else ctx.lineTo(xx, yy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 4. 上升熱空氣箭頭與水氣粒子
+      const riseHeight = lerp(H * 0.14, H * 0.44, tNorm);
+      const arrowCols = [0.34, 0.5, 0.66];
+      arrowCols.forEach((ratio, idx) => {
+        drawWavyArrow(
+          W * ratio,
+          groundY - 12,
+          groundY - 12 - riseHeight,
+          state.time * (3 + tNorm * 5) + idx,
+          tNorm > 0.6 ? '#FF6B57' : '#FFA057',
+          0.35 + tNorm * 0.6
+        );
+      });
+
+      vaporDots.forEach(dot => {
+        dot.y -= dt * (0.08 + tNorm * 0.32) * dot.speed;
+        if (dot.y < 0.34) dot.y = 0.81;
+        const px = dot.x * W + Math.sin(state.time * 3 + dot.offset) * 8;
+        const py = dot.y * H;
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.35 + tNorm * 0.45})`;
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 5. 大雨與閃電（在雲層下方繪製）
+      if (isRaining) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(200, 232, 255, ${0.55 + rainStrength * 0.4})`;
+        ctx.lineWidth = 2;
+        const count = Math.floor(40 + rainStrength * 85);
+        for (let i = 0; i < count; i++) {
+          const drop = rainDrops[i];
+          drop.y += dt * (0.9 + rainStrength * 0.7) * drop.speed;
+          if (drop.y > 0.82) {
+            drop.y = 0.36;
+            drop.x = 0.24 + Math.random() * 0.52;
+          }
+          const rx = drop.x * W;
+          const ry = drop.y * H;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 4, ry + drop.len);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 定期觸發閃電
+        state.lightningTimer -= dt;
+        if (state.lightningTimer <= 0) {
+          state.lightningTimer = 1.6 + Math.random() * 2.2;
+          state.lightningAlpha = 1;
+          const startX = W * (0.38 + Math.random() * 0.24);
+          state.lightningPath = [
+            [startX, H * 0.36],
+            [startX - 14, H * 0.50],
+            [startX + 10, H * 0.58],
+            [startX - 18, H * 0.78]
+          ];
+          playThunderSound();
+        }
+
+        if (state.lightningAlpha > 0.15 && state.lightningPath.length > 0) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 245, 130, ${state.lightningAlpha})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          state.lightningPath.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt[0], pt[1]);
+            else ctx.lineTo(pt[0], pt[1]);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 6. 積雲 -> 巨大積雨雲
+      if (state.temp >= 23) {
+        const cloudGrow = Math.min(1, (state.temp - 23) / 14);
+        const cloudColor = lerpColor([255, 255, 255], [78, 92, 112], Math.max(0, (cloudGrow - 0.35) / 0.65));
+        const baseScale = lerp(0.65, 1.55, cloudGrow) * (W / 760);
+
+        // 垂直向上發展的積雨雲頂部
+        if (cloudGrow > 0.45) {
+          const topScale = lerp(0.5, 1.35, (cloudGrow - 0.45) / 0.55) * (W / 760);
+          drawCloud(W * 0.5, H * 0.21, topScale, lerpColor([245, 248, 252], [118, 132, 150], cloudGrow));
+        }
+        drawCloud(W * 0.42, H * 0.33, baseScale * 0.9, cloudColor);
+        drawCloud(W * 0.58, H * 0.33, baseScale * 0.9, cloudColor);
+        drawCloud(W * 0.50, H * 0.31, baseScale * 1.1, cloudColor);
+      }
+
+      // 7. 清晰畫布標註
+      drawLabel('地表受熱', W * 0.5, groundY + (H - groundY) * 0.52);
+      if (state.temp >= 25) {
+        drawLabel('熱空氣快速上升', W * 0.78, H * 0.63, 'rgba(255,240,235,0.92)', '#A83828');
+      }
+      if (state.temp >= 29) {
+        drawLabel(isRaining ? '遇冷凝結成積雨雲（降下雷陣雨）' : '高空遇冷凝結成雲', W * 0.5, H * 0.11);
+      }
+    }
+
+    // =========================================================================
+    // 5. 分頁 2：地形雨繪製
+    // =========================================================================
+    function getMountainY(xNorm, peakH) {
+      // 山脈中心在 xNorm = 0.52，寬度約 0.22
+      const base = H * 0.82;
+      const dist = (xNorm - 0.52) / 0.21;
+      const bell = Math.exp(-dist * dist * 1.45);
+      return base - peakH * bell;
+    }
+
+    function drawOrographic(dt) {
+      if (state.oroPlaying) {
+        state.oroPhase += dt * (0.16 + (state.moisture / 100) * 0.22);
+      }
+
+      const mNorm = state.moisture / 100;
+      const hNorm = state.mountainHeight / 100;
+      const rainScore = mNorm * hNorm;
+      const isRaining = rainScore > 0.32;
+
+      // 更新步驟亮燈
+      let activeStep = 0;
+      if (isRaining) activeStep = 3;
+      else if (mNorm > 0.25 && hNorm > 0.35) activeStep = 1;
+      highlightStep(activeStep, false);
+      updateRainSound(isRaining ? (rainScore - 0.3) * 1.4 : 0);
+
+      // 1. 天空（左側較濕潤、右側背風坡晴朗）
+      const skyGrad = ctx.createLinearGradient(0, 0, W, 0);
+      skyGrad.addColorStop(0, isRaining ? '#88B4D4' : '#8FD1F5');
+      skyGrad.addColorStop(0.55, isRaining ? '#A8CBE0' : '#B8E4FA');
+      skyGrad.addColorStop(1, '#BCE6FF');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 右側背風坡太陽
+      const sunX = W * 0.86;
+      const sunY = H * 0.18;
+      ctx.fillStyle = '#FFD166';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, Math.min(W, H) * 0.062, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. 左側海洋與波浪
+      const baseY = H * 0.82;
+      const oceanEnd = W * 0.27;
+      ctx.fillStyle = '#3B9AD9';
+      ctx.fillRect(0, baseY, oceanEnd, H - baseY);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 2;
+      for (let row = 0; row < 2; row++) {
+        ctx.beginPath();
+        for (let x = 0; x <= oceanEnd; x += 10) {
+          const wy = baseY + 12 + row * 16 + Math.sin(x * 0.06 + state.time * 4 + row) * 3;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+
+      // 3. 動態山脈（迎風坡翠綠、背風坡隨雨影效應變乾黃）
+      const peakH = lerp(H * 0.15, H * 0.54, hNorm);
+
+      // 迎風坡（左半邊）
+      ctx.beginPath();
+      ctx.moveTo(oceanEnd - 10, H);
+      ctx.lineTo(oceanEnd - 10, baseY);
+      for (let i = 26; i <= 52; i++) {
+        const xn = i / 100;
+        ctx.lineTo(xn * W, getMountainY(xn, peakH));
+      }
+      ctx.lineTo(0.52 * W, H);
+      ctx.closePath();
+      ctx.fillStyle = lerpColor([120, 178, 122], [72, 152, 92], mNorm);
+      ctx.fill();
+
+      // 背風坡（右半邊）
+      ctx.beginPath();
+      ctx.moveTo(0.52 * W, H);
+      for (let i = 52; i <= 100; i++) {
+        const xn = i / 100;
+        ctx.lineTo(xn * W, getMountainY(xn, peakH));
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fillStyle = lerpColor([140, 184, 124], [204, 172, 108], Math.min(1, rainScore * 1.25));
+      ctx.fill();
+
+      // 4. 迎風坡降雨
+      if (isRaining) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(186, 226, 255, 0.85)';
+        ctx.lineWidth = 2;
+        const count = Math.floor(25 + rainScore * 65);
+        for (let i = 0; i < count; i++) {
+          const drop = rainDrops[i];
+          if (state.oroPlaying) {
+            drop.y += dt * 0.9 * drop.speed;
+          }
+          const rxNorm = 0.25 + (drop.x * 0.25); // 集中在迎風坡 0.25 ~ 0.50
+          const groundLimit = getMountainY(rxNorm, peakH) / H;
+          if (drop.y > groundLimit || drop.y < 0.28) {
+            drop.y = Math.max(0.22, (getMountainY(0.45, peakH) / H) - 0.16);
+          }
+          const rx = rxNorm * W;
+          const ry = drop.y * H;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx + 2, ry + 10);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 5. 氣流粒子（左藍濕冷 -> 翻過山頂變橘暖乾燥）
+      if (mNorm > 0.05) {
+        oroParticles.forEach(p => {
+          const t = (p.t + state.oroPhase) % 1;
+          const xn = lerp(0.04, 0.96, t);
+          const mY = getMountainY(xn, peakH);
+          const py = mY - 26 - p.lane * H;
+
+          // 顏色轉變：0~0.52 為海洋藍，0.55~1 為乾燥暖橘
+          const color = xn < 0.52
+            ? 'rgba(56, 146, 214, 0.88)'
+            : lerpColor([56, 146, 214], [235, 132, 52], Math.min(1, (xn - 0.52) / 0.18));
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(xn * W, py, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 6. 迎風坡積雲
+      if (rainScore > 0.18) {
+        const cScale = lerp(0.55, 1.25, rainScore) * (W / 760);
+        const cColor = isRaining ? '#6E8399' : '#FFFFFF';
+        const peakY = getMountainY(0.52, peakH);
+        drawCloud(W * 0.36, peakY - 12, cScale * 0.88, cColor);
+        drawCloud(W * 0.46, peakY - 26, cScale, cColor);
+      }
+
+      // 7. 清晰標註
+      drawLabel('海洋水氣', W * 0.13, baseY + (H - baseY) * 0.5, 'rgba(235,247,255,0.92)', '#1F5C8A');
+      drawLabel('迎風坡（被迫抬升、多雨）', W * 0.31, H * 0.14, 'rgba(230,248,238,0.94)', '#1E5B45');
+      drawLabel('背風坡（下沉增溫、乾燥少雨）', W * 0.77, H * 0.42, 'rgba(255,244,224,0.94)', '#8F5110');
+    }
+
+    // =========================================================================
+    // 6. 分頁 3：鋒面雨繪製
+    // =========================================================================
+    function drawFrontal(dt) {
+      if (state.frontPlaying) {
+        state.frontProgress += dt * 14;
+        if (state.frontProgress > 100) state.frontProgress = 0;
+        document.getElementById('slider-front').value = state.frontProgress;
+        document.getElementById('val-front').textContent = `${Math.round(state.frontProgress)}%`;
+      }
+
+      const p = state.frontProgress / 100; // 0 ~ 1
+      const isColliding = p > 0.28;
+      const isRaining = p > 0.48;
+
+      // 更新步驟亮燈
+      let activeStep = 0;
+      if (p > 0.55) activeStep = 3;
+      else if (p > 0.38) activeStep = 2;
+      else if (p > 0.22) activeStep = 1;
+      highlightStep(activeStep, false);
+      updateRainSound(isRaining ? Math.min(1, (p - 0.45) * 1.8) : 0);
+
+      // 1. 天空與地面
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, isRaining ? '#88A4BD' : '#A9D6F5');
+      skyGrad.addColorStop(1, '#E6F2FA');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const groundY = H * 0.82;
+      ctx.fillStyle = '#9BC496';
+      ctx.fillRect(0, groundY, W, H - groundY);
+
+      // 2. 冷氣團（左側藍色楔形，較重貼近地面前進）
+      const coldFrontTipX = lerp(W * 0.22, W * 0.66, p);
+      const coldTopX = coldFrontTipX - W * 0.26;
+      const coldTopY = H * 0.46;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(coldFrontTipX, groundY);
+      ctx.quadraticCurveTo(coldFrontTipX - W * 0.08, H * 0.54, Math.max(0, coldTopX), coldTopY);
+      ctx.lineTo(0, coldTopY);
+      ctx.closePath();
+      const coldGrad = ctx.createLinearGradient(0, coldTopY, coldFrontTipX, groundY);
+      coldGrad.addColorStop(0, 'rgba(72, 149, 217, 0.72)');
+      coldGrad.addColorStop(1, 'rgba(46, 118, 189, 0.88)');
+      ctx.fillStyle = coldGrad;
+      ctx.fill();
+      ctx.strokeStyle = '#2465A3';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. 暖氣團（右側珊瑚紅，遇到冷氣團被往上抬升）
+      const warmLeftX = lerp(W * 0.76, W * 0.52, Math.min(1, p / 0.45));
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(W, groundY);
+      ctx.lineTo(Math.max(coldFrontTipX, warmLeftX), groundY);
+      if (isColliding) {
+        // 沿著冷氣團斜坡往上抬升到高空
+        const liftFactor = Math.min(1, (p - 0.28) / 0.5);
+        const liftedX = lerp(coldFrontTipX, coldFrontTipX - W * 0.34, liftFactor);
+        const liftedY = lerp(H * 0.62, H * 0.26, liftFactor);
+        ctx.quadraticCurveTo(coldFrontTipX - W * 0.05, H * 0.48, liftedX, liftedY);
+        ctx.lineTo(W, liftedY + 25);
+      } else {
+        ctx.lineTo(warmLeftX, H * 0.46);
+        ctx.lineTo(W, H * 0.46);
+      }
+      ctx.closePath();
+      const warmGrad = ctx.createLinearGradient(W, groundY, coldFrontTipX, H * 0.25);
+      warmGrad.addColorStop(0, 'rgba(255, 134, 114, 0.72)');
+      warmGrad.addColorStop(1, 'rgba(255, 166, 128, 0.52)');
+      ctx.fillStyle = warmGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // 暖空氣被抬升的動態箭頭
+      if (isColliding) {
+        const liftFactor = Math.min(1, (p - 0.28) / 0.45);
+        ctx.save();
+        ctx.strokeStyle = '#E04F3E';
+        ctx.fillStyle = '#E04F3E';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        const ax1 = coldFrontTipX + 24;
+        const ay1 = groundY - 26;
+        const ax2 = coldFrontTipX - W * 0.16 * liftFactor;
+        const ay2 = lerp(H * 0.6, H * 0.34, liftFactor);
+        ctx.moveTo(ax1, ay1);
+        ctx.quadraticCurveTo(coldFrontTipX, H * 0.55, ax2, ay2);
+        ctx.stroke();
+
+        // 箭頭端
+        ctx.beginPath();
+        ctx.arc(ax2, ay2, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 4. 綿綿細雨（持續、範圍廣）
+      if (isRaining) {
+        const rainAlpha = Math.min(1, (p - 0.48) / 0.25);
+        ctx.save();
+        ctx.strokeStyle = `rgba(195, 228, 255, ${rainAlpha * 0.85})`;
+        ctx.lineWidth = 1.8;
+        for (let i = 0; i < 85; i++) {
+          const drop = rainDrops[i];
+          if (state.frontPlaying) {
+            drop.y += dt * 0.65 * drop.speed;
+          }
+          if (drop.y > 0.82 || drop.y < 0.30) drop.y = 0.30;
+          const rx = (0.16 + drop.x * 0.56) * W;
+          const ry = drop.y * H;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 2, ry + 9);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 5. 鋒面寬廣層狀雲
+      if (p > 0.35) {
+        const cAlpha = Math.min(1, (p - 0.35) / 0.25);
+        ctx.save();
+        ctx.globalAlpha = cAlpha;
+        const cScale = 0.95 * (W / 760);
+        const cColor = isRaining ? '#7A8E9E' : '#F4F8FC';
+        drawCloud(coldFrontTipX - W * 0.22, H * 0.27, cScale, cColor);
+        drawCloud(coldFrontTipX - W * 0.08, H * 0.25, cScale * 1.1, cColor);
+        drawCloud(coldFrontTipX + W * 0.08, H * 0.27, cScale, cColor);
+        ctx.restore();
+      }
+
+      // 6. 標註
+      drawLabel('冷氣團（較重、在下方）', Math.max(W * 0.16, coldFrontTipX * 0.46), H * 0.68, 'rgba(230,244,255,0.94)', '#1E5485');
+      drawLabel('暖氣團（較輕、水氣多）', Math.min(W * 0.83, Math.max(coldFrontTipX + W * 0.18, W * 0.72)), H * 0.68, 'rgba(255,238,234,0.94)', '#9E3125');
+      if (isColliding) {
+        drawLabel('鋒面交界處（暖空氣被抬升成雲）', coldFrontTipX - W * 0.05, H * 0.13);
+      }
+    }
+
+    // =========================================================================
+    // 7. 主動畫迴圈
+    // =========================================================================
+    let lastTs = performance.now();
+    function animate(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      state.time += dt;
+
+      if (state.tab === 'convection') {
+        drawConvection(dt);
+      } else if (state.tab === 'orographic') {
+        drawOrographic(dt);
+      } else if (state.tab === 'frontal') {
+        drawFrontal(dt);
+      } else {
+        updateRainSound(0);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // 8. UI 互動與分頁切換
+    // =========================================================================
+    function renderSteps(tab) {
+      const strip = document.getElementById('stepStrip');
+      const steps = INFO_CONTENT[tab].steps;
+      strip.innerHTML = steps.map((s, idx) => `
+        <span class="step-pill" id="step-pill-${idx}">${s}</span>
+        ${idx < steps.length - 1 ? '<span class="step-arrow">➔</span>' : ''}
+      `).join('');
+    }
+
+    function highlightStep(activeIdx, isHot) {
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`step-pill-${i}`);
+        if (!el) continue;
+        el.classList.remove('active', 'hot-active');
+        if (i === activeIdx) {
+          el.classList.add(isHot ? 'hot-active' : 'active');
+        }
+      }
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      const isQuiz = tab === 'quiz';
+      document.getElementById('labSection').classList.toggle('hidden', isQuiz);
+      document.getElementById('quizSection').classList.toggle('hidden', !isQuiz);
+
+      if (isQuiz) {
+        updateRainSound(0);
+        renderQuiz();
+        return;
+      }
+
+      // 切換控制項
+      document.getElementById('ctrl-convection').classList.toggle('hidden', tab !== 'convection');
+      document.getElementById('ctrl-orographic').classList.toggle('hidden', tab !== 'orographic');
+      document.getElementById('ctrl-frontal').classList.toggle('hidden', tab !== 'frontal');
+
+      // 更新說明文字
+      const info = INFO_CONTENT[tab];
+      document.getElementById('infoSummary').textContent = info.summary;
+      document.getElementById('infoExample').innerHTML = info.example;
+      document.getElementById('infoAdvanced').textContent = info.advanced;
+
+      renderSteps(tab);
+      resizeCanvas();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // 對流雨控制綁定
+    document.getElementById('slider-temp').addEventListener('input', e => {
+      state.temp = parseFloat(e.target.value);
+      document.getElementById('val-temp').textContent = `${state.temp.toFixed(state.temp % 1 === 0 ? 0 : 1)}°C`;
+    });
+
+    function setConvectionTemp(val) {
+      state.temp = val;
+      document.getElementById('slider-temp').value = val;
+      document.getElementById('val-temp').textContent = `${val}°C`;
+    }
+
+    // 地形雨控制綁定
+    document.getElementById('slider-moisture').addEventListener('input', e => {
+      state.moisture = parseInt(e.target.value, 10);
+      document.getElementById('val-moisture').textContent = `${state.moisture}%`;
+    });
+
+    document.getElementById('slider-mountain').addEventListener('input', e => {
+      state.mountainHeight = parseInt(e.target.value, 10);
+      const desc = state.mountainHeight < 40 ? '低丘陵' : state.mountainHeight < 70 ? '中型山脈' : '高聳山脈';
+      document.getElementById('val-mountain').textContent = `${desc} (${state.mountainHeight}%)`;
+    });
+
+    function toggleOroPlay() {
+      state.oroPlaying = !state.oroPlaying;
+      document.getElementById('oroPlayBtn').textContent = state.oroPlaying ? '⏸️ 暫停觀察' : '▶️ 繼續吹風';
+    }
+
+    function setOroPreset(m, h) {
+      state.moisture = m;
+      state.mountainHeight = h;
+      document.getElementById('slider-moisture').value = m;
+      document.getElementById('slider-mountain').value = h;
+      document.getElementById('val-moisture').textContent = `${m}%`;
+      const desc = h < 40 ? '低丘陵' : h < 70 ? '中型山脈' : '高聳山脈';
+      document.getElementById('val-mountain').textContent = `${desc} (${h}%)`;
+    }
+
+    // 鋒面雨控制綁定
+    document.getElementById('slider-front').addEventListener('input', e => {
+      state.frontProgress = parseFloat(e.target.value);
+      state.frontPlaying = false;
+      document.getElementById('frontPlayBtn').textContent = '▶️ 自動播放';
+      document.getElementById('val-front').textContent = `${Math.round(state.frontProgress)}%`;
+    });
+
+    function toggleFrontPlay() {
+      state.frontPlaying = !state.frontPlaying;
+      document.getElementById('frontPlayBtn').textContent = state.frontPlaying ? '⏸️ 暫停動畫' : '▶️ 自動播放';
+    }
+
+    function resetFront() {
+      state.frontProgress = 0;
+      state.frontPlaying = true;
+      document.getElementById('slider-front').value = 0;
+      document.getElementById('val-front').textContent = '0%';
+      document.getElementById('frontPlayBtn').textContent = '⏸️ 暫停動畫';
+    }
+
+    // =========================================================================
+    // 9. 生活現象測驗邏輯
+    // =========================================================================
+    function renderQuiz() {
+      const box = document.getElementById('quizContainer');
+      if (quizState.index >= QUIZ_DATA.length) {
+        const badge = quizState.score === 5
+          ? '🌈 終極氣象大師'
+          : quizState.score >= 3
+            ? '⛅ 氣象觀察員'
+            : '🌱 降雨小新手（再玩一次更熟練！）';
+
+        box.innerHTML = `
+          <div class="quiz-result-box">
+            <h2 style="margin:0 0 6px;font-size:1.5rem;">測驗完成！</h2>
+            <div class="score-badge">${badge}</div>
+            <p style="font-size:1.08rem;font-weight:700;margin:0 0 18px;">
+              你答對了 <span style="color:var(--mint-dark);font-size:1.35rem;">${quizState.score}</span> / ${QUIZ_DATA.length} 題
+            </p>
+            <button class="quiz-next-btn" type="button" onclick="restartQuiz()">🔄 再玩一次</button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = QUIZ_DATA[quizState.index];
+      const pct = ((quizState.index) / QUIZ_DATA.length) * 100;
+      const options = [
+        { label: '對流雨', icon: '☀️' },
+        { label: '地形雨', icon: '⛰️' },
+        { label: '鋒面雨', icon: '🌬️' }
+      ];
+
+      box.innerHTML = `
+        <div class="quiz-progress-wrap">
+          <span style="font-weight:800;font-size:0.9rem;color:var(--text-soft);">第 ${quizState.index + 1} / ${QUIZ_DATA.length} 題</span>
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+        <div class="quiz-question">${item.q}</div>
+        <div class="quiz-options">
+          ${options.map(opt => `
+            <button class="quiz-opt-btn" type="button" onclick="answerQuiz('${opt.label}', this)">
+              <span style="font-size:1.5rem;">${opt.icon}</span>
+              <span>${opt.label}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="quizFeedbackArea"></div>
+      `;
+    }
+
+    function answerQuiz(choice, btnEl) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+      const item = QUIZ_DATA[quizState.index];
+      const isRight = choice === item.ans;
+      if (isRight) quizState.score++;
+
+      document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+        b.disabled = true;
+        if (b.textContent.includes(item.ans)) b.classList.add('correct');
+      });
+      if (!isRight) btnEl.classList.add('wrong');
+
+      const fb = document.getElementById('quizFeedbackArea');
+      fb.innerHTML = `
+        <div class="quiz-feedback ${isRight ? 'ok' : 'no'}">
+          <strong>${isRight ? '🎉 答對了！' : `💡 差一點點！正確答案是「${item.ans}」`}</strong><br>
+          ${item.explain}
+        </div>
+        <button class="quiz-next-btn" type="button" onclick="nextQuizQuestion()">
+          ${quizState.index < QUIZ_DATA.length - 1 ? '下一題 ➔' : '看我的氣象稱號 ➔'}
+        </button>
+      `;
+    }
+
+    function nextQuizQuestion() {
+      quizState.index++;
+      quizState.answered = false;
+      renderQuiz();
+    }
+
+    function restartQuiz() {
+      quizState.index = 0;
+      quizState.score = 0;
+      quizState.answered = false;
+      renderQuiz();
+    }
+
+    // 啟動初始化
+    window.onload = () => {
+      switchTab('convection');
+      resizeCanvas();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
