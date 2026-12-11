@@ -25,39 +25,21 @@ const TOOLBOX_CONFIG = {
 const TOOLS_DATA = [
    {
     id: 'classroom-projector',
-    icon: '🍓',
+    icon: '📽️',
     title: '考考人來襲',
-    desc: '題目投影｜文字輸入框｜抽籤系統',
+    desc: '全班一起練習題目｜老師可以打字｜可以抽人回答',
     url: './tools/projector/',
     tags: ['投影', '題庫', '抽籤', '複習'],
     status: 'ready'
   }, 
   {
-    id: 'social-scoreboard',
-    icon: '📊',
-    title: '小組計分板',
+    id: 'classroom-point-gacha',
+    icon: '🎁',
+    title: '抽獎機',
     desc: '紀錄各組加扣分，具備本機暫存功能，重新整理不消失。',
-    url: 'https://你的帳號.github.io/social-scoreboard/',
-    tags: ['計分', '小組', '競賽'],
-    status: '規劃中'
-  },
-  {
-    id: 'science-randomizer',
-    icon: '🎲',
-    title: '隨機抽籤機',
-    desc: '輸入名單進行隨機抽籤，適合課堂問答與分配任務。',
-    url: 'https://你的帳號.github.io/science-randomizer/',
-    tags: ['抽籤', '點名', '互動'],
-    status: '規劃中'
-  },
-  {
-    id: 'classroom-timer',
-    icon: '⏳',
-    title: '活動計時器',
-    desc: '大字體倒數計時器，時間到會發出提示音。',
-    url: 'https://你的帳號.github.io/classroom-timer/',
-    tags: ['計時', '倒數', '控時'],
-    status: '規劃中'
+    url: './tools/point_gacha/',
+    tags: ['抽籤', '集點', '抽獎','積分'],
+    status: 'ready'
   },
   {
     id: 'coming-soon-slot',
