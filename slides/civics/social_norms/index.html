@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4-1 社會規範｜課堂互動簡報</title>
+<!-- 載入 Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- 載入字體：Noto Sans TC 與 Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+--bg-cream: #FAF6F0;
+--slide-bg: #FFFDF9;
+--ink-main: #3D302A;
+--ink-soft: #6E5C53;
+--mint-main: #52AD8F;
+--mint-dark: #3B8A70;
+--mint-soft: #E6F7F1;
+--border-warm: #E8DFD3;
+}
+
+* {
+box-sizing: border-box;
+font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+margin: 0;
+background-color: var(--bg-cream);
+background-image: radial-gradient(rgba(82, 173, 143, 0.16) 1.5px, transparent 0);
+background-size: 28px 28px;
+color: var(--ink-main);
+overflow: hidden; /* 簡報模式防止外層捲動 */
+height: 100dvh;
+display: flex;
+flex-direction: column;
+}
+
+/* 簡報主舞台 */
+.presentation-stage {
+flex: 1;
+min-height: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 14px 16px 8px;
+}
+
+/* 單張投影片卡片：大螢幕維持舒適寬比例，小螢幕自動滿版 */
+.slide-card {
+width: 100%;
+max-width: 1280px;
+height: 100%;
+background: var(--slide-bg);
+border: 2px solid var(--border-warm);
+border-radius: 26px;
+box-shadow: 0 14px 40px rgba(61, 48, 42, 0.08);
+display: none;
+flex-direction: column;
+padding: 24px 28px;
+position: relative;
+overflow-y: auto;
+overflow-x: hidden;
+}
+
+@media (min-width: 768px) {
+.slide-card {
+padding: 32px 44px;
+}
+}
+
+.slide-card.active {
+display: flex;
+animation: slideFade 0.28s ease-out;
+}
+
+@keyframes slideFade {
+from { opacity: 0; transform: translateY(6px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* 自動縮放超大課堂紀錄輸入框容器（約占投影片三分之二高度） */
+.auto-box-wrapper {
+flex: 1 1 66%;
+min-height: 260px;
+display: flex;
+flex-direction: column;
+border-radius: 22px;
+border: 2.5px dashed #C7D9D2;
+background: #FFFFFF;
+position: relative;
+transition: border-color 0.2s ease, box-shadow 0.2s ease;
+overflow: hidden;
+}
+
+.auto-box-wrapper:focus-within {
+border-style: solid;
+border-color: var(--mint-main);
+box-shadow: 0 0 0 4px rgba(82, 173, 143, 0.14);
+}
+
+.auto-fit-textarea {
+width: 100%;
+flex: 1;
+min-height: 0;
+border: none;
+outline: none;
+resize: none;
+background: transparent;
+padding: 20px 26px;
+color: var(--ink-main);
+font-weight: 700;
+line-height: 1.28;
+word-break: break-word;
+overflow-wrap: break-word;
+}
+
+.auto-fit-textarea::placeholder {
+color: #B8AAA0;
+font-weight: 500;
+}
+
+/* 範例卡片（支援逐題遮罩與點選高亮） */
+.example-card {
+transition: all 0.2s ease;
+user-select: none;
+}
+
+.example-card:hover {
+transform: translateY(-2px);
+}
+
+.example-card.is-hidden-answer .example-text {
+opacity: 0;
+filter: blur(8px);
+transform: scale(0.96);
+}
+
+.example-card.is-hidden-answer::after {
+content: '點擊揭示範例 👀';
+position: absolute;
+inset: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 0.9rem;
+font-weight: 700;
+color: #8C7A70;
+background: rgba(250, 246, 240, 0.72);
+border-radius: 14px;
+}
+
+.example-card.is-highlighted {
+box-shadow: 0 0 0 3px #F5B041;
+background-color: #FFFBF0 !important;
+}
+
+/* 柔和自訂捲軸 */
+.slide-card::-webkit-scrollbar,
+.auto-fit-textarea::-webkit-scrollbar {
+width: 6px;
+}
+.slide-card::-webkit-scrollbar-thumb,
+.auto-fit-textarea::-webkit-scrollbar-thumb {
+background: #D8CCC0;
+border-radius: 999px;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 簡報主舞台 ==================== -->
+<main id="presentationStage" class="presentation-stage">
+
+<!-- Page 0：封面頁 -->
+<section class="slide-card active justify-center items-center text-center" data-page="0" data-title="封面：4-1 社會規範">
+<div class="absolute top-6 left-8 hidden sm:flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E6F7F1] border border-[#9BD4C3] text-[#2F755F] font-bold text-sm">
+<span>📚</span> 國小六年級社會科｜課堂互動簡報
+</div>
+<div class="absolute top-6 right-8 hidden sm:block text-sm font-bold text-[#9C8B80]">
+Page 0
+</div>
+
+<div class="max-w-3xl mx-auto flex flex-col items-center">
+<div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-[#E6F7F1] to-[#FEF5E7] border-2 border-[#9BD4C3] flex items-center justify-center text-5xl sm:text-6xl shadow-sm mb-6">
+⚖️
+</div>
+<div class="text-lg sm:text-2xl font-extrabold tracking-widest text-[#52AD8F] mb-2">
+UNIT 4-1
+</div>
+<h1 class="text-5xl sm:text-7xl font-black text-[#3D302A] tracking-tight mb-6">
+4-1 社會規範
+</h1>
+<p class="text-base sm:text-xl text-[#6E5C53] font-medium max-w-xl leading-relaxed mb-10">
+風俗習慣 · 宗教信仰 · 道德倫理 · 法律規定<br>
+從日常生活出發，認識維持社會秩序的四股力量
+</p>
+
+<button type="button" onclick="goToPage(1)" class="px-8 py-4 rounded-full bg-[#52AD8F] hover:bg-[#3B8A70] text-white font-black text-lg sm:text-xl shadow-lg shadow-[#52AD8F]/25 transition transform hover:-translate-y-0.5 cursor-pointer flex items-center gap-3">
+<span>開始上課</span>
+<span>➔</span>
+</button>
+</div>
+</section>
+
+<!-- Page 1：日常要遵守的規範有哪些（含自動縮放超大輸入框） -->
+<section class="slide-card" data-page="1" data-title="日常要遵守的規範有哪些">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+<div class="flex items-center gap-3">
+<span class="px-3.5 py-1 rounded-full bg-[#E6F7F1] text-[#2F755F] font-extrabold text-sm">Page 1 · 暖身討論</span>
+<span class="text-xs sm:text-sm text-[#8C7A70] font-bold">💡 老師可直接在此記錄學生發表的答案</span>
+</div>
+</div>
+
+<h2 class="text-3xl sm:text-5xl font-black text-[#3D302A] mb-4 leading-tight">
+日常要遵守的規範有哪些？
+</h2>
+
+<!-- 占三分之二頁以上的超大自動縮放輸入框 -->
+<div class="auto-box-wrapper" data-note-container="page1">
+<div class="flex items-center justify-between px-4 py-2 bg-[#FAF6F0] border-b border-[#E8DFD3] text-xs font-bold text-[#7A685F]">
+<div class="flex items-center gap-2">
+<span>📝 課堂即時紀錄板</span>
+<span class="font-size-badge px-2 py-0.5 rounded-full bg-white border border-[#E8DFD3] text-[#52AD8F]">字級 --px</span>
+<span class="save-status text-[#52AD8F] opacity-0 transition-opacity">已自動儲存</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button type="button" onclick="toggleAlign('page1')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#E6F7F1] border border-[#E8DFD3] text-[#5C4B43] cursor-pointer transition" title="切換置中或靠左對齊">
+↔️ 對齊
+</button>
+<button type="button" onclick="requestClearSingle('page1')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FDF0F0] border border-[#E8DFD3] text-[#C85A5A] cursor-pointer transition">
+🗑️ 清空本頁
+</button>
+</div>
+</div>
+<textarea
+id="note-page1"
+data-note-key="page1"
+class="auto-fit-textarea text-center"
+placeholder="點擊這裡輸入學生說的日常規範...&#10;例如：排隊、等紅燈、寫功課、不插隊&#10;（文字會自動放大至最適合全班觀看的尺寸）"
+></textarea>
+</div>
+</section>
+
+<!-- Page 2：社會規範分成四大類 -->
+<section class="slide-card justify-between" data-page="2" data-title="社會規範分成四大類">
+<div>
+<span class="inline-block px-3.5 py-1 rounded-full bg-[#E6F7F1] text-[#2F755F] font-extrabold text-sm mb-3">Page 2 · 核心架構</span>
+<h2 class="text-3xl sm:text-5xl font-black text-[#3D302A] mb-2">
+社會規範分成四大類
+</h2>
+<p class="text-base sm:text-lg text-[#7A685F] font-medium">
+點擊下方任一張分類卡片，可直接跳至該分類的討論頁
+</p>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 my-auto py-6">
+<!-- 風俗習慣 -->
+<button type="button" onclick="goToPage(6)" class="group text-left bg-[#E8F6F1] hover:bg-[#D7EFE6] border-2 border-[#9BD4C3] rounded-3xl p-6 sm:p-7 flex flex-col justify-between min-h-[210px] sm:min-h-[280px] transition transform hover:-translate-y-1.5 shadow-sm cursor-pointer">
+<div class="w-16 h-16 rounded-2xl bg-white/90 flex items-center justify-center text-4xl shadow-sm">
+🏮
+</div>
+<div>
+<div class="text-xs font-extrabold text-[#2F755F] tracking-widest mb-1">CATEGORY 01</div>
+<h3 class="text-2xl sm:text-3xl font-black text-[#225446] mb-2">風俗習慣</h3>
+<p class="text-sm text-[#3F6E5F] font-medium">環境與文化長期累積的習俗禮儀</p>
+</div>
+</button>
+
+<!-- 宗教信仰 -->
+<button type="button" onclick="goToPage(5)" class="group text-left bg-[#FEF7E6] hover:bg-[#FDECC8] border-2 border-[#F0CA78] rounded-3xl p-6 sm:p-7 flex flex-col justify-between min-h-[210px] sm:min-h-[280px] transition transform hover:-translate-y-1.5 shadow-sm cursor-pointer">
+<div class="w-16 h-16 rounded-2xl bg-white/90 flex items-center justify-center text-4xl shadow-sm">
+🙏
+</div>
+<div>
+<div class="text-xs font-extrabold text-[#9A6814] tracking-widest mb-1">CATEGORY 02</div>
+<h3 class="text-2xl sm:text-3xl font-black text-[#784E0A] mb-2">宗教信仰</h3>
+<p class="text-sm text-[#8A611C] font-medium">依信仰與虔誠度而異，憑自律遵守</p>
+</div>
+</button>
+
+<!-- 道德倫理 -->
+<button type="button" onclick="goToPage(4)" class="group text-left bg-[#FDF0F0] hover:bg-[#FAE0E0] border-2 border-[#EBA8AB] rounded-3xl p-6 sm:p-7 flex flex-col justify-between min-h-[210px] sm:min-h-[280px] transition transform hover:-translate-y-1.5 shadow-sm cursor-pointer">
+<div class="w-16 h-16 rounded-2xl bg-white/90 flex items-center justify-center text-4xl shadow-sm">
+💖
+</div>
+<div>
+<div class="text-xs font-extrabold text-[#A83E44] tracking-widest mb-1">CATEGORY 03</div>
+<h3 class="text-2xl sm:text-3xl font-black text-[#822B30] mb-2">道德倫理</h3>
+<p class="text-sm text-[#944247] font-medium">公序良俗，依靠良心與社會輿論</p>
+</div>
+</button>
+
+<!-- 法律規定 -->
+<button type="button" onclick="goToPage(3)" class="group text-left bg-[#EAF2FA] hover:bg-[#DAE8F7] border-2 border-[#9AC0E6] rounded-3xl p-6 sm:p-7 flex flex-col justify-between min-h-[210px] sm:min-h-[280px] transition transform hover:-translate-y-1.5 shadow-sm cursor-pointer">
+<div class="w-16 h-16 rounded-2xl bg-white/90 flex items-center justify-center text-4xl shadow-sm">
+⚖️
+</div>
+<div>
+<div class="text-xs font-extrabold text-[#2B5C8F] tracking-widest mb-1">CATEGORY 04</div>
+<h3 class="text-2xl sm:text-3xl font-black text-[#1E446B] mb-2">法律規定</h3>
+<p class="text-sm text-[#355E87] font-medium">國家立法機關制定，具強制力</p>
+</div>
+</button>
+</div>
+
+<div class="text-center text-sm sm:text-base font-bold text-[#6E5C53] bg-[#FAF6F0] py-3 px-4 rounded-2xl border border-[#E8DFD3]">
+風俗習慣 ｜ 宗教信仰 ｜ 道德倫理 ｜ 法律規定
+</div>
+</section>
+
+<!-- Page 3：法律規定（定義 + 自動縮放超大輸入框） -->
+<section class="slide-card" data-page="3" data-title="法律規定（課堂紀錄）">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+<span class="px-3.5 py-1 rounded-full bg-[#EAF2FA] text-[#1E446B] border border-[#9AC0E6] font-extrabold text-sm">
+Page 3 · 四大社會規範（一）
+</span>
+<button type="button" onclick="goToPage(7)" class="text-xs sm:text-sm font-bold text-[#2B5C8F] hover:underline cursor-pointer">
+看 10 個法律例子 ➔
+</button>
+</div>
+
+<div class="mb-4">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl sm:text-4xl">⚖️</span>
+<h2 class="text-3xl sm:text-4xl font-black text-[#1E446B]">法律規定</h2>
+</div>
+<div class="bg-[#EAF2FA] border-l-4 border-[#3B6EA5] px-4 py-2.5 rounded-r-xl text-base sm:text-xl font-bold text-[#1E446B]">
+國家的立法機關規定，有強制力，不一定符合所有人對規範的期待
+</div>
+</div>
+
+<div class="auto-box-wrapper" data-note-container="page3" style="border-color: #9AC0E6;">
+<div class="flex items-center justify-between px-4 py-2 bg-[#F2F7FC] border-b border-[#D5E4F3] text-xs font-bold text-[#355E87]">
+<div class="flex items-center gap-2">
+<span>📝 學生舉例：有哪些「法律規定」？</span>
+<span class="font-size-badge px-2 py-0.5 rounded-full bg-white border border-[#C6DCF2] text-[#2B5C8F]">字級 --px</span>
+<span class="save-status text-[#2B5C8F] opacity-0 transition-opacity">已自動儲存</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button type="button" onclick="toggleAlign('page3')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EAF2FA] border border-[#C6DCF2] text-[#1E446B] cursor-pointer">↔️ 對齊</button>
+<button type="button" onclick="requestClearSingle('page3')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FDF0F0] border border-[#C6DCF2] text-[#C85A5A] cursor-pointer">🗑️ 清空</button>
+</div>
+</div>
+<textarea
+id="note-page3"
+data-note-key="page3"
+class="auto-fit-textarea text-center"
+placeholder="點擊輸入學生提到的法律規定例子..."
+></textarea>
+</div>
+</section>
+
+<!-- Page 4：道德倫理（定義 + 自動縮放超大輸入框） -->
+<section class="slide-card" data-page="4" data-title="道德倫理（課堂紀錄）">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+<span class="px-3.5 py-1 rounded-full bg-[#FDF0F0] text-[#822B30] border border-[#EBA8AB] font-extrabold text-sm">
+Page 4 · 四大社會規範（二）
+</span>
+<button type="button" onclick="goToPage(8)" class="text-xs sm:text-sm font-bold text-[#A83E44] hover:underline cursor-pointer">
+看 10 個道德例子 ➔
+</button>
+</div>
+
+<div class="mb-4">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl sm:text-4xl">💖</span>
+<h2 class="text-3xl sm:text-4xl font-black text-[#822B30]">道德倫理</h2>
+</div>
+<div class="bg-[#FDF0F0] border-l-4 border-[#D6686E] px-4 py-2.5 rounded-r-xl text-base sm:text-xl font-bold text-[#822B30]">
+公序良俗 ｜ 良心、社會輿論（的譴責）
+</div>
+</div>
+
+<div class="auto-box-wrapper" data-note-container="page4" style="border-color: #EBA8AB;">
+<div class="flex items-center justify-between px-4 py-2 bg-[#FEF6F6] border-b border-[#F5D6D7] text-xs font-bold text-[#944247]">
+<div class="flex items-center gap-2">
+<span>📝 學生舉例：有哪些「道德倫理」？</span>
+<span class="font-size-badge px-2 py-0.5 rounded-full bg-white border border-[#F0C2C4] text-[#A83E44]">字級 --px</span>
+<span class="save-status text-[#A83E44] opacity-0 transition-opacity">已自動儲存</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button type="button" onclick="toggleAlign('page4')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FDF0F0] border border-[#F0C2C4] text-[#822B30] cursor-pointer">↔️ 對齊</button>
+<button type="button" onclick="requestClearSingle('page4')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FCE3E3] border border-[#F0C2C4] text-[#C85A5A] cursor-pointer">🗑️ 清空</button>
+</div>
+</div>
+<textarea
+id="note-page4"
+data-note-key="page4"
+class="auto-fit-textarea text-center"
+placeholder="點擊輸入學生提到的道德倫理例子..."
+></textarea>
+</div>
+</section>
+
+<!-- Page 5：宗教信仰（定義 + 自動縮放超大輸入框） -->
+<section class="slide-card" data-page="5" data-title="宗教信仰（課堂紀錄）">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+<span class="px-3.5 py-1 rounded-full bg-[#FEF7E6] text-[#784E0A] border border-[#F0CA78] font-extrabold text-sm">
+Page 5 · 四大社會規範（三）
+</span>
+<button type="button" onclick="goToPage(9)" class="text-xs sm:text-sm font-bold text-[#9A6814] hover:underline cursor-pointer">
+看 10 個宗教例子 ➔
+</button>
+</div>
+
+<div class="mb-4">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl sm:text-4xl">🙏</span>
+<h2 class="text-3xl sm:text-4xl font-black text-[#784E0A]">宗教信仰</h2>
+</div>
+<div class="bg-[#FEF7E6] border-l-4 border-[#D69B2E] px-4 py-2.5 rounded-r-xl text-base sm:text-xl font-bold text-[#784E0A]">
+依照宗教不同與虔誠程度有所區別，基本上僅憑自律
+</div>
+</div>
+
+<div class="auto-box-wrapper" data-note-container="page5" style="border-color: #F0CA78;">
+<div class="flex items-center justify-between px-4 py-2 bg-[#FFFBF0] border-b border-[#F5E0B0] text-xs font-bold text-[#8A611C]">
+<div class="flex items-center gap-2">
+<span>📝 學生舉例：有哪些「宗教信仰」規範？</span>
+<span class="font-size-badge px-2 py-0.5 rounded-full bg-white border border-[#F0D599] text-[#9A6814]">字級 --px</span>
+<span class="save-status text-[#9A6814] opacity-0 transition-opacity">已自動儲存</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button type="button" onclick="toggleAlign('page5')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FEF7E6] border border-[#F0D599] text-[#784E0A] cursor-pointer">↔️ 對齊</button>
+<button type="button" onclick="requestClearSingle('page5')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FDF0F0] border border-[#F0D599] text-[#C85A5A] cursor-pointer">🗑️ 清空</button>
+</div>
+</div>
+<textarea
+id="note-page5"
+data-note-key="page5"
+class="auto-fit-textarea text-center"
+placeholder="點擊輸入學生提到的宗教信仰例子..."
+></textarea>
+</div>
+</section>
+
+<!-- Page 6：風俗習慣（定義 + 自動縮放超大輸入框） -->
+<section class="slide-card" data-page="6" data-title="風俗習慣（課堂紀錄）">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+<span class="px-3.5 py-1 rounded-full bg-[#E8F6F1] text-[#225446] border border-[#9BD4C3] font-extrabold text-sm">
+Page 6 · 四大社會規範（四）
+</span>
+<button type="button" onclick="goToPage(10)" class="text-xs sm:text-sm font-bold text-[#2F755F] hover:underline cursor-pointer">
+看 10 個風俗例子 ➔
+</button>
+</div>
+
+<div class="mb-4">
+<div class="flex items-center gap-3 mb-2">
+<span class="text-3xl sm:text-4xl">🏮</span>
+<h2 class="text-3xl sm:text-4xl font-black text-[#225446]">風俗習慣</h2>
+</div>
+<div class="bg-[#E8F6F1] border-l-4 border-[#52AD8F] px-4 py-2.5 rounded-r-xl text-base sm:text-xl font-bold text-[#225446]">
+受自然環境與在地文化影響，長期累積下來的習慣、規定或禮儀
+</div>
+</div>
+
+<div class="auto-box-wrapper" data-note-container="page6" style="border-color: #9BD4C3;">
+<div class="flex items-center justify-between px-4 py-2 bg-[#F1FAF6] border-b border-[#CBE8DC] text-xs font-bold text-[#356B59]">
+<div class="flex items-center gap-2">
+<span>📝 學生舉例：有哪些「風俗習慣」？</span>
+<span class="font-size-badge px-2 py-0.5 rounded-full bg-white border border-[#B5DEC9] text-[#2F755F]">字級 --px</span>
+<span class="save-status text-[#2F755F] opacity-0 transition-opacity">已自動儲存</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button type="button" onclick="toggleAlign('page6')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#E8F6F1] border border-[#B5DEC9] text-[#225446] cursor-pointer">↔️ 對齊</button>
+<button type="button" onclick="requestClearSingle('page6')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FDF0F0] border border-[#B5DEC9] text-[#C85A5A] cursor-pointer">🗑️ 清空</button>
+</div>
+</div>
+<textarea
+id="note-page6"
+data-note-key="page6"
+class="auto-fit-textarea text-center"
+placeholder="點擊輸入學生提到的風俗習慣例子..."
+></textarea>
+</div>
+</section>
+
+<!-- Page 7：法律規定 10 個例子 -->
+<section class="slide-card" data-page="7" data-title="範例圖鑑：法律規定 10 例">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+<div class="flex items-center gap-3">
+<span class="px-3.5 py-1 rounded-full bg-[#EAF2FA] text-[#1E446B] border border-[#9AC0E6] font-extrabold text-sm">Page 7 · 範例圖鑑 1/4</span>
+<h2 class="text-2xl sm:text-4xl font-black text-[#1E446B]">⚖️ 法律規定：10 個生活例子</h2>
+</div>
+<button type="button" onclick="toggleMaskAll(7)" class="mask-toggle-btn px-3.5 py-1.5 rounded-full bg-[#EAF2FA] hover:bg-[#D5E6F7] border border-[#9AC0E6] text-[#1E446B] text-xs sm:text-sm font-bold cursor-pointer">
+🙈 隱藏（逐個揭示）
+</button>
+</div>
+<div id="grid-page7" class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 content-center"></div>
+<div class="mt-3 text-xs text-[#8C7A70] text-right font-medium">💡 提示：點擊任一卡片可切換「金框高亮強調」</div>
+</section>
+
+<!-- Page 8：道德倫理 10 個例子 -->
+<section class="slide-card" data-page="8" data-title="範例圖鑑：道德倫理 10 例">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+<div class="flex items-center gap-3">
+<span class="px-3.5 py-1 rounded-full bg-[#FDF0F0] text-[#822B30] border border-[#EBA8AB] font-extrabold text-sm">Page 8 · 範例圖鑑 2/4</span>
+<h2 class="text-2xl sm:text-4xl font-black text-[#822B30]">💖 道德倫理：10 個生活例子</h2>
+</div>
+<button type="button" onclick="toggleMaskAll(8)" class="mask-toggle-btn px-3.5 py-1.5 rounded-full bg-[#FDF0F0] hover:bg-[#F9DADA] border border-[#EBA8AB] text-[#822B30] text-xs sm:text-sm font-bold cursor-pointer">
+🙈 隱藏（逐個揭示）
+</button>
+</div>
+<div id="grid-page8" class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 content-center"></div>
+<div class="mt-3 text-xs text-[#8C7A70] text-right font-medium">💡 提示：點擊任一卡片可切換「金框高亮強調」</div>
+</section>
+
+<!-- Page 9：宗教信仰 10 個例子 -->
+<section class="slide-card" data-page="9" data-title="範例圖鑑：宗教信仰 10 例">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+<div class="flex items-center gap-3">
+<span class="px-3.5 py-1 rounded-full bg-[#FEF7E6] text-[#784E0A] border border-[#F0CA78] font-extrabold text-sm">Page 9 · 範例圖鑑 3/4</span>
+<h2 class="text-2xl sm:text-4xl font-black text-[#784E0A]">🙏 宗教信仰：10 個生活例子</h2>
+</div>
+<button type="button" onclick="toggleMaskAll(9)" class="mask-toggle-btn px-3.5 py-1.5 rounded-full bg-[#FEF7E6] hover:bg-[#FCEAC2] border border-[#F0CA78] text-[#784E0A] text-xs sm:text-sm font-bold cursor-pointer">
+🙈 隱藏（逐個揭示）
+</button>
+</div>
+<div id="grid-page9" class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 content-center"></div>
+<div class="mt-3 text-xs text-[#8C7A70] text-right font-medium">💡 提示：點擊任一卡片可切換「金框高亮強調」</div>
+</section>
+
+<!-- Page 10：風俗習慣 10 個例子 -->
+<section class="slide-card" data-page="10" data-title="範例圖鑑：風俗習慣 10 例">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+<div class="flex items-center gap-3">
+<span class="px-3.5 py-1 rounded-full bg-[#E8F6F1] text-[#225446] border border-[#9BD4C3] font-extrabold text-sm">Page 10 · 範例圖鑑 4/4</span>
+<h2 class="text-2xl sm:text-4xl font-black text-[#225446]">🏮 風俗習慣：10 個生活例子</h2>
+</div>
+<button type="button" onclick="toggleMaskAll(10)" class="mask-toggle-btn px-3.5 py-1.5 rounded-full bg-[#E8F6F1] hover:bg-[#D2EDE3] border border-[#9BD4C3] text-[#225446] text-xs sm:text-sm font-bold cursor-pointer">
+🙈 隱藏（逐個揭示）
+</button>
+</div>
+<div id="grid-page10" class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 content-center"></div>
+<div class="mt-3 text-xs text-[#8C7A70] text-right font-medium">💡 提示：點擊任一卡片可切換「金框高亮強調」</div>
+</section>
+
+<!-- Page 11：法律規定給予我們權利與義務（各 10 個） -->
+<section class="slide-card" data-page="11" data-title="法律的權利與義務（各 10 例）">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+<div>
+<span class="inline-block px-3 py-0.5 rounded-full bg-[#EAF2FA] text-[#1E446B] border border-[#9AC0E6] font-extrabold text-xs sm:text-sm mb-1">
+Page 11 · 法律的核心精神
+</span>
+<h2 class="text-2xl sm:text-3xl font-black text-[#3D302A]">
+法律規定給予我們「權利」與「義務」
+</h2>
+</div>
+<button type="button" onclick="toggleMaskAll(11)" class="mask-toggle-btn px-3.5 py-1.5 rounded-full bg-[#FAF6F0] hover:bg-[#EFE7DC] border border-[#D8CBB8] text-[#4A3B32] text-xs sm:text-sm font-bold cursor-pointer">
+🙈 隱藏（逐個揭示）
+</button>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0">
+<!-- 左欄：權利 10 例 -->
+<div class="bg-[#EDF8F3] border-2 border-[#9BD4C3] rounded-2xl p-4 flex flex-col">
+<div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#BFE4D6]">
+<h3 class="text-lg sm:text-xl font-black text-[#1E5947]">🌟 法律保障的「權利」（10例）</h3>
+<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#2F755F]">我能享有的保障</span>
+</div>
+<div id="list-rights" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 flex-1 content-between"></div>
+</div>
+
+<!-- 右欄：義務 10 例 -->
+<div class="bg-[#FDF3EC] border-2 border-[#EDC2A2] rounded-2xl p-4 flex flex-col">
+<div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#F2D5BE]">
+<h3 class="text-lg sm:text-xl font-black text-[#8F4A17]">📋 法律要求的「義務」（10例）</h3>
+<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#A3571E]">我應履行的責任</span>
+</div>
+<div id="list-duties" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 flex-1 content-between"></div>
+</div>
+</div>
+</section>
+
+</main>
+
+<!-- ==================== 底部精簡簡報控制列 ==================== -->
+<footer class="px-4 py-2.5 bg-white/90 backdrop-blur border-t border-[#E8DFD3] z-30">
+<div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+<!-- 左：目錄與工具 -->
+<div class="flex items-center gap-2">
+<button type="button" onclick="openOverviewModal()" class="px-3 py-2 rounded-xl bg-[#FAF6F0] hover:bg-[#EFE7DC] border border-[#E8DFD3] text-[#4A3B32] font-bold text-xs sm:text-sm cursor-pointer flex items-center gap-1.5 transition">
+<span>📑</span>
+<span class="hidden sm:inline">頁面目錄</span>
+</button>
+<button type="button" onclick="exportAllNotes()" class="px-3 py-2 rounded-xl bg-[#FAF6F0] hover:bg-[#E6F7F1] border border-[#E8DFD3] text-[#2F755F] font-bold text-xs sm:text-sm cursor-pointer flex items-center gap-1.5 transition" title="將 5 頁輸入框的學生答案匯出成文字檔">
+<span>💾</span>
+<span class="hidden md:inline">匯出課堂紀錄</span>
+</button>
+</div>
+
+<!-- 中：上一頁 / 頁碼 / 下一頁 -->
+<div class="flex items-center gap-2 sm:gap-4">
+<button id="btnPrev" type="button" onclick="prevPage()" class="px-4 py-2 rounded-xl bg-[#FAF6F0] hover:bg-[#E6F7F1] border border-[#E8DFD3] text-[#3D302A] font-extrabold text-sm disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition">
+◀ 上一頁
+</button>
+<div class="text-sm sm:text-base font-black text-[#3D302A] tabular-nums min-w-[92px] text-center">
+Page <span id="currentPageNum" class="text-[#52AD8F]">0</span> <span class="text-[#A8988E] font-bold">/ 11</span>
+</div>
+<button id="btnNext" type="button" onclick="nextPage()" class="px-4 py-2 rounded-xl bg-[#52AD8F] hover:bg-[#3B8A70] text-white font-extrabold text-sm disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition">
+下一頁 ▶
+</button>
+</div>
+
+<!-- 右：全部清除與全螢幕 -->
+<div class="flex items-center gap-2">
+<button type="button" onclick="requestClearAll()" class="px-3 py-2 rounded-xl bg-[#FAF6F0] hover:bg-[#FDF0F0] border border-[#E8DFD3] text-[#B84A4A] font-bold text-xs sm:text-sm cursor-pointer transition" title="換班上課時一鍵清空所有輸入框">
+🧹 <span class="hidden md:inline">換班清空</span>
+</button>
+<button id="btnFullscreen" type="button" onclick="toggleFullscreen()" class="px-3 py-2 rounded-xl bg-[#FAF6F0] hover:bg-[#EFE7DC] border border-[#E8DFD3] text-[#4A3B32] font-bold text-xs sm:text-sm cursor-pointer transition" title="切換全螢幕投影">
+⛶ <span class="hidden sm:inline">全螢幕</span>
+</button>
+</div>
+</div>
+</footer>
+
+<!-- ==================== 頁面目錄快速跳轉彈窗 ==================== -->
+<div id="overviewModal" class="hidden fixed inset-0 z-50 bg-[#3D302A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+<div class="bg-[#FFFDF9] border-2 border-[#E8DFD3] rounded-3xl max-w-2xl w-full p-6 shadow-2xl max-h-[85vh] flex flex-col">
+<div class="flex items-center justify-between pb-3 mb-4 border-b border-[#E8DFD3]">
+<h3 class="text-xl font-black text-[#3D302A]">📑 簡報頁面目錄（共 12 頁）</h3>
+<button type="button" onclick="closeOverviewModal()" class="w-9 h-9 rounded-full bg-[#FAF6F0] hover:bg-[#EFE7DC] text-[#5C4B43] font-black cursor-pointer">✕</button>
+</div>
+<div id="overviewGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1"></div>
+</div>
+</div>
+
+<!-- ==================== 自訂確認彈窗（取代原生 alert/confirm） ==================== -->
+<div id="confirmModal" class="hidden fixed inset-0 z-50 bg-[#3D302A]/45 backdrop-blur-sm flex items-center justify-center p-4">
+<div class="bg-[#FFFDF9] border-2 border-[#E8DFD3] rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
+<div id="confirmIcon" class="text-4xl mb-2">🧹</div>
+<h3 id="confirmTitle" class="text-xl font-black text-[#3D302A] mb-2">確認清除？</h3>
+<p id="confirmMessage" class="text-sm text-[#6E5C53] mb-6 leading-relaxed"></p>
+<div class="flex gap-3">
+<button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-[#FAF6F0] hover:bg-[#EFE7DC] border border-[#E8DFD3] text-[#4A3B32] font-bold cursor-pointer">
+先不要
+</button>
+<button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#D6686E] hover:bg-[#BF5258] text-white font-bold cursor-pointer">
+確定清除
+</button>
+</div>
+</div>
+</div>
+
+<!-- ==================== 輕量吐司提示 ==================== -->
+<div id="toastMsg" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#3D302A] text-white text-sm font-bold shadow-lg"></div>
+
+<script>
+// =========================================================================
+// 1. 簡報資料：四大分類各 10 個生活例子 + 權利與義務各 10 個例子
+// =========================================================================
+const EXAMPLES_DATA = {
+7: {
+badgeBg: 'bg-[#3B6EA5]',
+cardBg: 'bg-[#F2F7FC] border-[#C5DCF2]',
+items: [
+'騎乘機車須配戴安全帽，行經路口遵守紅綠燈號誌',
+'汽機車行經斑馬線時，必須停讓行人優先通過',
+'店家依法不得販售菸品、酒類給未滿法定年齡的兒少',
+'大眾運輸、博物館與遊樂園應依「年齡」提供兒少優待票',
+'不可偷竊、搶奪或故意破壞他人的財物與公物',
+'垃圾不落地，並依照規定做好垃圾分類與資源回收',
+'不可在網路上公然侮辱、造謠抹黑或任意散布他人個資',
+'尊重智慧財產權，不可盜版抄襲或非法散布他人創作',
+'操作遙控無人機須遵守禁航區與限高法規，避免危害安全',
+'發電廠與工廠須遵守環保法規，不可超標排放廢氣與廢水'
+]
+},
+8: {
+badgeBg: 'bg-[#D6686E]',
+cardBg: 'bg-[#FEF6F6] border-[#F2CCCC]',
+items: [
+'搭乘公車或捷運時，主動讓座給孕婦、長輩或行動不便者',
+'在電影院、圖書館或表演廳內保持安靜，不影響他人',
+'購買東西或搭乘交通工具時依序排隊，不插隊推擠',
+'咳嗽或打噴嚏時主動掩蓋口鼻，展現公德心與體貼',
+'撿到他人的錢包或遺失物時，拾金不昧並交給師長或警方',
+'與人相處保持誠實守信，不刻意欺騙或說謊推卸責任',
+'尊重不同族群的飲食與文化習慣，不隨意嘲笑他人',
+'在白線停車時留意不擋住鄰居大門出入口，體諒他人方便',
+'不在災害現場嬉笑擺拍，對受災民眾抱持同理心',
+'使用完公園、廁所或教室後隨手整理，維持環境整潔'
+]
+},
+9: {
+badgeBg: 'bg-[#C48B28]',
+cardBg: 'bg-[#FFFBF0] border-[#F2DCAB]',
+items: [
+'進入廟宇、教堂或清真寺參觀時，遵守服裝規定與莊重禮儀',
+'部分佛教或道教信徒於農曆初一、十五茹素（吃素）祈福',
+'伊斯蘭教徒遵守教義不吃豬肉，並於齋戒月白天禁食自省',
+'基督教徒在用餐前進行謝飯禱告，週日前往教堂參加禮拜',
+'道教與民間信仰信徒參與媽祖遶境、建醮或點光明燈祈安',
+'受到「舉頭三尺有神明」提醒，在無人看見時仍保持自律',
+'宗教團體以勸人為善理念號召志工投入救災與關懷弱勢',
+'不同宗教各有祭拜神明與祖先的方式，須彼此尊重禁忌',
+'依循「愛人如己」、「慈悲為懷」教義包容他人、減少衝突',
+'因應現代科技發展，信徒透過線上法會或虛擬點燈虔誠祈願'
+]
+},
+10: {
+badgeBg: 'bg-[#449A7E]',
+cardBg: 'bg-[#F0FAF6] border-[#BFE5D5]',
+items: [
+'農曆除夕全家人圍爐吃年夜飯，長輩發放壓歲錢祝福晚輩',
+'端午節吃粽子、划龍舟，並在門口懸掛艾草與菖蒲避邪',
+'中秋節與親友團聚賞月、吃月餅與柚子，聯繫家族感情',
+'清明節返鄉掃墓祭祖，表達對祖先的慎終追遠與感恩',
+'元宵節提燈籠、猜燈謎、吃元宵，慶祝春節的尾聲',
+'冬至全家人一起搓湯圓、吃湯圓，象徵團圓與添歲',
+'參加親友婚禮時依習俗包雙數紅包祝賀，表達誠摯祝福',
+'出席喪禮時穿著素雅莊重服裝，對往生者與家屬表達哀悼',
+'臺灣各原住民族依季節舉辦豐年祭、小米祭與青少年成年禮',
+'受文化與環境影響形成的飲食習慣（如印度傳統以右手抓食）'
+]
+}
+};
+
+const RIGHTS_ITEMS = [
+'受教育權：每個孩子都有權接受國民教育、學習知識',
+'言論與表意自由：能自由表達看法，兒少意見也應被傾聽',
+'生命與安全權：身體不受暴力傷害，享有安全成長的環境',
+'兒少福利優惠權：依年齡享有大眾運輸、博物館等票價優惠',
+'財產保障權：合法擁有的金錢與物品受法律保護，不被侵占',
+'隱私與肖像權：個人資料與照片不可遭他人未經同意公開濫用',
+'健康醫療照護權：享有全民健保與妥善醫療照顧的權益',
+'選舉與參政權：年滿法定年齡可參與投票，表達公民意志',
+'宗教與遷徙自由：可自由選擇信仰、居住地點與正當職業',
+'訴訟救濟權：權益遭受不公侵害時，可依法向法院尋求公道'
+];
+
+const DUTIES_ITEMS = [
+'受國民教育義務：學齡兒童須依法完成九年國民義務教育',
+'依法納稅義務：有法定所得或消費時，誠實繳稅支持公共建設',
+'依法服兵役義務：符合法定條件之國民須盡保衛國家之責',
+'遵守交通法規：依規定停紅燈、走斑馬線、禮讓行人保安全',
+'遵守環保規定：做好垃圾分類、不亂丟廢棄物，共同維護環境',
+'尊重他人生命與名譽：不可暴力霸凌、公然侮辱或造謠傷害他人',
+'不侵害他人財產：不可偷竊、詐騙或故意毀損公物與私人物品',
+'尊重智慧財產權：不非法複製、盜用或散布他人的書籍與作品',
+'遵守公共安全與防疫規範：配合消防安全與法定傳染病防治',
+'家庭撫養與保護義務：父母須依法照顧並保護未成年子女成長'
+];
+
+// =========================================================================
+// 2. 狀態管理與本機儲存
+// =========================================================================
+const TOTAL_PAGES = 12; // Page 0 ~ Page 11
+const STORAGE_PREFIX = 'kate_slide_4_1_note_';
+const ALIGN_PREFIX = 'kate_slide_4_1_align_';
+const NOTE_KEYS = ['page1', 'page3', 'page4', 'page5', 'page6'];
+
+let currentPage = 0;
+let pendingConfirmAction = null;
+const maskedPages = {}; // 記錄 7~11 頁是否處於「遮罩逐個揭示」模式
+
+// =========================================================================
+// 3. 動態渲染範例圖鑑（Page 7~10）與權利義務（Page 11）
+// =========================================================================
+function renderExamplePages() {
+[7, 8, 9, 10].forEach(pageNum => {
+const cfg = EXAMPLES_DATA[pageNum];
+const grid = document.getElementById(`grid-page${pageNum}`);
+if (!grid) return;
+
+grid.innerHTML = cfg.items.map((text, idx) => `
+<div
+onclick="handleCardClick(this)"
+class="example-card relative flex items-center gap-3 px-4 py-3 rounded-2xl border-2 ${cfg.cardBg} cursor-pointer"
+>
+<span class="w-8 h-8 shrink-0 rounded-full ${cfg.badgeBg} text-white font-black text-sm flex items-center justify-center shadow-sm">
+${idx + 1}
+</span>
+<span class="example-text text-base sm:text-lg font-bold text-[#3D302A] leading-snug transition-all duration-300">
+${text}
+</span>
+</div>
+`).join('');
+});
+
+// 渲染 Page 11 權利與義務
+const rightsEl = document.getElementById('list-rights');
+const dutiesEl = document.getElementById('list-duties');
+
+rightsEl.innerHTML = RIGHTS_ITEMS.map((text, idx) => {
+const [head, body] = text.split('：');
+return `
+<div onclick="handleCardClick(this)" class="example-card relative flex items-start gap-2.5 px-3 py-1.5 rounded-xl bg-white/90 border border-[#C6E6D9] cursor-pointer">
+<span class="w-6 h-6 mt-0.5 shrink-0 rounded-full bg-[#449A7E] text-white font-black text-xs flex items-center justify-center">${idx + 1}</span>
+<span class="example-text text-sm sm:text-[15px] text-[#3D302A] leading-snug transition-all duration-300">
+<strong class="text-[#1E5947]">${head}：</strong>${body}
+</span>
+</div>
+`;
+}).join('');
+
+dutiesEl.innerHTML = DUTIES_ITEMS.map((text, idx) => {
+const [head, body] = text.split('：');
+return `
+<div onclick="handleCardClick(this)" class="example-card relative flex items-start gap-2.5 px-3 py-1.5 rounded-xl bg-white/90 border border-[#F0D1B8] cursor-pointer">
+<span class="w-6 h-6 mt-0.5 shrink-0 rounded-full bg-[#D98245] text-white font-black text-xs flex items-center justify-center">${idx + 1}</span>
+<span class="example-text text-sm sm:text-[15px] text-[#3D302A] leading-snug transition-all duration-300">
+<strong class="text-[#8F4A17]">${head}：</strong>${body}
+</span>
+</div>
+`;
+}).join('');
+}
+
+// 點擊範例卡片：若被遮罩則先揭示；若已顯示則切換高亮框
+function handleCardClick(cardEl) {
+if (cardEl.classList.contains('is-hidden-answer')) {
+cardEl.classList.remove('is-hidden-answer');
+} else {
+cardEl.classList.toggle('is-highlighted');
+}
+}
+
+// 切換整頁範例「全部隱藏 / 全部顯示」
+function toggleMaskAll(pageNum) {
+const slide = document.querySelector(`.slide-card[data-page="${pageNum}"]`);
+if (!slide) return;
+const cards = slide.querySelectorAll('.example-card');
+const btn = slide.querySelector('.mask-toggle-btn');
+
+maskedPages[pageNum] = !maskedPages[pageNum];
+const shouldHide = maskedPages[pageNum];
+
+cards.forEach(c => {
+c.classList.toggle('is-hidden-answer', shouldHide);
+if (shouldHide) c.classList.remove('is-highlighted');
+});
+
+if (btn) {
+btn.textContent = shouldHide ? '👀 全部顯示' : '🙈 隱藏（逐個揭示）';
+}
+}
+
+// =========================================================================
+// 4. 核心功能：超大文字輸入框「自動適應最大顯示字型」演算法（二分搜尋）
+// =========================================================================
+function autoFitTextarea(textarea) {
+if (!textarea) return;
+
+// 確認元素目前為可見狀態，否則 clientHeight 會是 0
+const availH = textarea.clientHeight;
+const availW = textarea.clientWidth;
+if (availH <= 10 || availW <= 10) return;
+
+const wrapper = textarea.closest('.auto-box-wrapper');
+const badge = wrapper ? wrapper.querySelector('.font-size-badge') : null;
+
+// 若內容為空，設定清楚舒適的提示字級
+if (!textarea.value.trim()) {
+const placeholderSize = Math.max(22, Math.min(34, Math.floor(availH * 0.085)));
+textarea.style.fontSize = `${placeholderSize}px`;
+textarea.style.overflowY = 'hidden';
+if (badge) badge.textContent = `待輸入`;
+return;
+}
+
+// 測量期間先隱藏捲軸，避免捲軸寬度干擾判斷
+textarea.style.overflowY = 'hidden';
+
+const minFont = 18;
+// 最大字級上限隨框框高度動態決定（避免單一字大到不自然）
+const maxFont = Math.max(48, Math.min(132, Math.floor(availH * 0.42)));
+
+let low = minFont;
+let high = maxFont;
+let best = minFont;
+
+// 二分搜尋找出「不超出框框高度與寬度」的最大字級（僅需約 7 次迭代，零延遲）
+while (low <= high) {
+const mid = Math.floor((low + high) / 2);
+textarea.style.fontSize = `${mid}px`;
+
+const fitsHeight = textarea.scrollHeight <= textarea.clientHeight + 2;
+const fitsWidth = textarea.scrollWidth <= textarea.clientWidth + 2;
+
+if (fitsHeight && fitsWidth) {
+best = mid;
+low = mid + 1; // 嘗試更大
+} else {
+high = mid - 1; // 太大了，縮小
+}
+}
+
+textarea.style.fontSize = `${best}px`;
+
+// 若縮到最小字級仍然超出（輸入超多文字時），開放捲動確保老師看得到全部內容
+if (textarea.scrollHeight > textarea.clientHeight + 2) {
+textarea.style.overflowY = 'auto';
+} else {
+textarea.style.overflowY = 'hidden';
+}
+
+if (badge) {
+badge.textContent = `字級 ${best}px`;
+}
+}
+
+// 初始化所有輸入框的自動儲存、對齊還原與字體縮放監聽
+function initAutoFitBoxes() {
+NOTE_KEYS.forEach(key => {
+const ta = document.getElementById(`note-${key}`);
+if (!ta) return;
+
+// 讀取先前儲存的文字與對齊設定
+try {
+const savedText = localStorage.getItem(STORAGE_PREFIX + key);
+if (savedText !== null) ta.value = savedText;
+
+const savedAlign = localStorage.getItem(ALIGN_PREFIX + key);
+if (savedAlign === 'left') {
+ta.classList.remove('text-center');
+ta.classList.add('text-left');
+}
+} catch (e) {
+// 忽略部分隱私模式下 localStorage 限制
+}
+
+let saveTimer = null;
+const wrapper = ta.closest('.auto-box-wrapper');
+const statusEl = wrapper ? wrapper.querySelector('.save-status') : null;
+
+ta.addEventListener('input', () => {
+autoFitTextarea(ta);
+
+// 即時存檔並顯示柔和提示
+try {
+localStorage.setItem(STORAGE_PREFIX + key, ta.value);
+} catch (e) {}
+
+if (statusEl) {
+statusEl.style.opacity = '1';
+clearTimeout(saveTimer);
+saveTimer = setTimeout(() => {
+statusEl.style.opacity = '0';
+}, 1200);
+}
+});
+});
+
+// 視窗縮放或切換全螢幕時重新計算當前頁面的輸入框字級
+window.addEventListener('resize', () => {
+fitCurrentSlideTextarea();
+});
+}
+
+function fitCurrentSlideTextarea() {
+const activeSlide = document.querySelector(`.slide-card[data-page="${currentPage}"]`);
+if (!activeSlide) return;
+const ta = activeSlide.querySelector('.auto-fit-textarea');
+if (ta) {
+// 等版面完成繪製後再量測尺寸
+requestAnimationFrame(() => autoFitTextarea(ta));
+}
+}
+
+// 切換輸入框對齊方式（置中 / 靠左）
+function toggleAlign(key) {
+const ta = document.getElementById(`note-${key}`);
+if (!ta) return;
+const isCentered = ta.classList.contains('text-center');
+ta.classList.toggle('text-center', !isCentered);
+ta.classList.toggle('text-left', isCentered);
+try {
+localStorage.setItem(ALIGN_PREFIX + key, isCentered ? 'left' : 'center');
+} catch (e) {}
+autoFitTextarea(ta);
+ta.focus();
+}
+
+// =========================================================================
+// 5. 清除與匯出課堂紀錄
+// =========================================================================
+function openConfirmModal({ icon, title, message, onConfirm }) {
+document.getElementById('confirmIcon').textContent = icon || '🧹';
+document.getElementById('confirmTitle').textContent = title;
+document.getElementById('confirmMessage').textContent = message;
+pendingConfirmAction = onConfirm;
+document.getElementById('confirmModal').classList.remove('hidden');
+}
+
+function closeConfirmModal() {
+document.getElementById('confirmModal').classList.add('hidden');
+pendingConfirmAction = null;
+}
+
+document.getElementById('confirmOkBtn').addEventListener('click', () => {
+if (typeof pendingConfirmAction === 'function') {
+pendingConfirmAction();
+}
+closeConfirmModal();
+});
+
+function requestClearSingle(key) {
+const ta = document.getElementById(`note-${key}`);
+if (!ta || !ta.value.trim()) {
+showToast('本頁紀錄框目前已經是空的囉！');
+return;
+}
+openConfirmModal({
+icon: '🗑️',
+title: '清空這一頁的學生紀錄？',
+message: '清空後這頁輸入框裡的文字會被移除，方便重新記錄。',
+onConfirm: () => {
+ta.value = '';
+try { localStorage.removeItem(STORAGE_PREFIX + key); } catch (e) {}
+autoFitTextarea(ta);
+showToast('已清空本頁紀錄');
+}
+});
+}
+
+function requestClearAll() {
+openConfirmModal({
+icon: '🧹',
+title: '換班清空全部 5 頁紀錄？',
+message: '這會清除 Page 1、3、4、5、6 所有輸入框內的文字，讓下一個班級從空白開始討論。',
+onConfirm: () => {
+NOTE_KEYS.forEach(key => {
+const ta = document.getElementById(`note-${key}`);
+if (ta) {
+ta.value = '';
+autoFitTextarea(ta);
+}
+try { localStorage.removeItem(STORAGE_PREFIX + key); } catch (e) {}
+});
+showToast('✨ 全部 5 頁課堂紀錄已清空，準備好迎接下一個班級！');
+}
+});
+}
+
+// 匯出 5 頁課堂學生回答成 .txt 檔案（方便課後存檔或貼進 Notion 復盤）
+function exportAllNotes() {
+const titles = {
+page1: '【Page 1：日常要遵守的規範有哪些】',
+page3: '【Page 3：法律規定（學生舉例）】',
+page4: '【Page 4：道德倫理（學生舉例）】',
+page5: '【Page 5：宗教信仰（學生舉例）】',
+page6: '【Page 6：風俗習慣（學生舉例）】'
+};
+
+const lines = [
+`4-1 社會規範｜課堂討論紀錄`,
+`匯出時間：${new Date().toLocaleString('zh-TW')}`,
+'========================================\n'
+];
+
+let hasAny = false;
+NOTE_KEYS.forEach(key => {
+const ta = document.getElementById(`note-${key}`);
+const val = ta ? ta.value.trim() : '';
+if (val) hasAny = true;
+lines.push(titles[key]);
+lines.push(val || '（尚未記錄）');
+lines.push('');
+});
+
+if (!hasAny) {
+showToast('目前 5 頁紀錄框都還是空白的喔！');
+return;
+}
+
+try {
+const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = `4-1社會規範_課堂紀錄.txt`;
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+showToast('💾 已下載課堂討論紀錄 (.txt)');
+} catch (e) {
+showToast('匯出失敗，請直接複製輸入框文字');
+}
+}
+
+// =========================================================================
+// 6. 簡報換頁、目錄跳轉、鍵盤與觸控手勢
+// =========================================================================
+function goToPage(pageIdx) {
+if (pageIdx < 0 || pageIdx >= TOTAL_PAGES) return;
+currentPage = pageIdx;
+
+document.querySelectorAll('.slide-card').forEach(slide => {
+const p = Number(slide.dataset.page);
+slide.classList.toggle('active', p === currentPage);
+});
+
+document.getElementById('currentPageNum').textContent = currentPage;
+document.getElementById('btnPrev').disabled = currentPage === 0;
+document.getElementById('btnNext').disabled = currentPage === TOTAL_PAGES - 1;
+
+fitCurrentSlideTextarea();
+closeOverviewModal();
+}
+
+function prevPage() {
+goToPage(currentPage - 1);
+}
+
+function nextPage() {
+goToPage(currentPage + 1);
+}
+
+// 渲染目錄清單
+function openOverviewModal() {
+const grid = document.getElementById('overviewGrid');
+const slides = Array.from(document.querySelectorAll('.slide-card'));
+grid.innerHTML = slides.map(s => {
+const p = Number(s.dataset.page);
+const title = s.dataset.title || `Page ${p}`;
+const isCurrent = p === currentPage;
+const hasInput = s.querySelector('.auto-fit-textarea');
+const noteCount = hasInput && hasInput.value.trim() ? '✏️ 已紀錄' : '';
+
+return `
+<button type="button" onclick="goToPage(${p})"
+class="text-left px-4 py-3 rounded-2xl border-2 transition cursor-pointer flex items-center justify-between gap-2 ${
+isCurrent
+? 'bg-[#E6F7F1] border-[#52AD8F] text-[#1E5947]'
+: 'bg-[#FAF6F0] hover:bg-white border-[#E8DFD3] text-[#3D302A]'
+}">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="px-2 py-0.5 rounded-lg text-xs font-black ${isCurrent ? 'bg-[#52AD8F] text-white' : 'bg-white text-[#7A685F] border border-[#E8DFD3]'}">
+P${p}
+</span>
+<span class="font-bold text-sm truncate">${title}</span>
+</div>
+${noteCount ? `<span class="text-[11px] font-bold text-[#3B8A70] shrink-0">${noteCount}</span>` : ''}
+</button>
+`;
+}).join('');
+
+document.getElementById('overviewModal').classList.remove('hidden');
+}
+
+function closeOverviewModal() {
+document.getElementById('overviewModal').classList.add('hidden');
+}
+
+// 鍵盤換頁控制（在輸入框打字時自動停用，防止誤跳頁）
+document.addEventListener('keydown', e => {
+const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+if (activeTag === 'textarea' || activeTag === 'input') {
+// 按 Esc 可快速離開輸入框，恢復鍵盤換頁
+if (e.key === 'Escape') {
+document.activeElement.blur();
+}
+return;
+}
+
+if (e.key === 'Escape') {
+closeOverviewModal();
+closeConfirmModal();
+return;
+}
+
+if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+e.preventDefault();
+nextPage();
+} else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+e.preventDefault();
+prevPage();
+}
+});
+
+// 平板／手機左右滑動換頁（在輸入框內滑動則不觸發）
+let touchStartX = 0;
+let touchStartY = 0;
+const stageEl = document.getElementById('presentationStage');
+
+stageEl.addEventListener('touchstart', e => {
+if (e.target.closest('textarea')) return;
+touchStartX = e.changedTouches[0].clientX;
+touchStartY = e.changedTouches[0].clientY;
+}, { passive: true });
+
+stageEl.addEventListener('touchend', e => {
+if (e.target.closest('textarea')) return;
+const dx = e.changedTouches[0].clientX - touchStartX;
+const dy = e.changedTouches[0].clientY - touchStartY;
+if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+if (dx < 0) nextPage();
+else prevPage();
+}
+}, { passive: true });
+
+// 全螢幕切換
+function toggleFullscreen() {
+try {
+if (!document.fullscreenElement) {
+document.documentElement.requestFullscreen();
+} else {
+document.exitFullscreen();
+}
+} catch (e) {
+showToast('目前瀏覽器預覽框限制全螢幕，另開視窗即可使用！');
+}
+}
+
+// 吐司提示小工具
+let toastTimer = null;
+function showToast(msg) {
+const el = document.getElementById('toastMsg');
+el.textContent = msg;
+el.classList.remove('hidden');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+}
+
+// =========================================================================
+// 7. 啟動初始化
+// =========================================================================
+window.addEventListener('DOMContentLoaded', () => {
+renderExamplePages();
+initAutoFitBoxes();
+goToPage(0);
+});
+</script>
+</body>
+</html>
