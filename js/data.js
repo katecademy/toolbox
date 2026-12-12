@@ -33,6 +33,15 @@ const TOOLS_DATA = [
     status: 'ready'
   },
    {
+    id: 'social_norms_slides',
+    icon: '⚖️',
+    title: '簡報｜社會規範',
+    desc: '說明待新增',
+    url: './slides/civics/social_norms/',
+    tags: ['簡報', '公民'],
+    status: 'ready'
+  },
+   {
     id: 'classroom-projector',
     icon: '📽️',
     title: '考考人來襲',
