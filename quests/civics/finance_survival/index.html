@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>小小理財生存戰：社會毒打體驗版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #52ad8f;
+      --primary-dark: #3f9176;
+      --primary-light: #e6f7f1;
+      --bg: #f6fbf9;
+      --card: #ffffff;
+      --text: #4a3b32;
+      --muted: #8c7b72;
+      --danger: #e07a82;
+      --danger-light: #fdf2f3;
+      --border: #d8ebe4;
+      --warn: #e5a93c;
+      --warn-light: #fef8eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding-bottom: 40px;
+    }
+
+    .bg-mint-primary { background-color: var(--primary); }
+    .bg-mint-dark { background-color: var(--primary-dark); }
+    .bg-mint-light { background-color: var(--primary-light); }
+    .text-cocoa { color: var(--text); }
+    .text-muted-cocoa { color: var(--muted); }
+    .text-mint-dark { color: var(--primary-dark); }
+    .text-coral { color: var(--danger); }
+    .bg-coral-light { background-color: var(--danger-light); }
+    .border-mint { border-color: var(--border); }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      transition: all 0.15s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .btn-primary:disabled {
+      background-color: #b7d7cb;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: var(--primary-dark);
+      border: 2px solid var(--primary);
+      transition: all 0.15s ease;
+    }
+    .btn-outline:hover:not(:disabled) {
+      background-color: var(--primary-light);
+    }
+
+    .btn-coral {
+      background-color: var(--danger);
+      color: #ffffff;
+      transition: all 0.15s ease;
+    }
+    .btn-coral:hover:not(:disabled) {
+      filter: brightness(0.95);
+    }
+
+    .card-shadow {
+      box-shadow: 0 6px 20px rgba(74, 59, 50, 0.06);
+    }
+
+    .stage-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stage-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(82, 173, 143, 0.16);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 自訂滑桿樣式 */
+    input[type="range"] {
+      accent-color: var(--primary);
+      height: 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-mint px-4 py-3 shadow-sm">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+        <span class="text-2xl">💸</span>
+        <div>
+          <div class="font-black text-base sm:text-lg text-mint-dark leading-tight">小小理財生存戰</div>
+          <div class="text-xs text-muted-cocoa font-medium">社會毒打體驗版</div>
+        </div>
+      </div>
+      <button id="btn-top-home" onclick="goHome()" class="hidden px-3 py-2 rounded-xl text-sm font-bold bg-mint-light text-mint-dark hover:bg-[#d2efe5] transition">
+        🏠 回首頁
+      </button>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main id="app" class="flex-1 w-full max-w-3xl mx-auto px-4 pt-5 pb-10">
+    <!-- 動態渲染區 -->
+  </main>
+
+  <script>
+    // =========================================================================
+    // 工具函式
+    // =========================================================================
+    const fmt = (n) => '$' + Math.round(n).toLocaleString('zh-TW');
+    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+    function setApp(html) {
+      const app = document.getElementById('app');
+      app.innerHTML = `<div class="fade-in">${html}</div>`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleHomeBtn(show) {
+      document.getElementById('btn-top-home').classList.toggle('hidden', !show);
+    }
+
+    // =========================================================================
+    // 首頁渲染
+    // =========================================================================
+    function goHome() {
+      toggleHomeBtn(false);
+      setApp(`
+        <div class="text-center mb-6">
+          <div class="inline-block px-4 py-1 rounded-full bg-mint-light text-mint-dark font-bold text-sm mb-2">
+            🎓 國小高年級理財素養模擬器
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-black text-cocoa mb-2">準備好接受社會的毒打了嗎？</h1>
+          <p class="text-muted-cocoa text-sm sm:text-base">
+            課本講的都太溫柔了！選一個關卡，親自體驗花錢、網購、投資與帳單的真實震撼吧。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 第 1 關 -->
+          <div onclick="startStage1()" class="stage-card cursor-pointer bg-white rounded-2xl p-5 border-2 border-mint card-shadow flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-lg bg-mint-light text-mint-dark font-bold text-xs">第 1 關</span>
+                <span class="text-3xl">💳</span>
+              </div>
+              <h2 class="text-xl font-black text-cocoa mb-1">月底吃土防禦戰</h2>
+              <p class="text-xs font-bold text-mint-dark mb-2">單元：支出類型 ＋ 支付方式</p>
+              <p class="text-sm text-muted-cocoa leading-relaxed">
+                剛領薪水就先飛走一大半？現金、行動支付、信用卡怎麼選才不會月底變卡奴？
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-mint flex items-center justify-between text-sm font-bold text-mint-dark">
+              <span>進入挑戰</span><span>➔</span>
+            </div>
+          </div>
+
+          <!-- 第 2 關 -->
+          <div onclick="startStage2()" class="stage-card cursor-pointer bg-white rounded-2xl p-5 border-2 border-mint card-shadow flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-lg bg-mint-light text-mint-dark font-bold text-xs">第 2 關</span>
+                <span class="text-3xl">📦</span>
+              </div>
+              <h2 class="text-xl font-black text-cocoa mb-1">市場波動與網購陷阱</h2>
+              <p class="text-xs font-bold text-mint-dark mb-2">單元：供需概念 ＋ 網購優缺點</p>
+              <p class="text-sm text-muted-cocoa leading-relaxed">
+                颱風菜價飆漲、盲盒五折出清、免運門檻與一頁式詐騙，你的錢包守得住嗎？
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-mint flex items-center justify-between text-sm font-bold text-mint-dark">
+              <span>進入挑戰</span><span>➔</span>
+            </div>
+          </div>
+
+          <!-- 第 3 關 -->
+          <div onclick="startStage3()" class="stage-card cursor-pointer bg-white rounded-2xl p-5 border-2 border-mint card-shadow flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-lg bg-mint-light text-mint-dark font-bold text-xs">第 3 關</span>
+                <span class="text-3xl">📈</span>
+              </div>
+              <h2 class="text-xl font-black text-cocoa mb-1">10 萬本金・四季大逃殺</h2>
+              <p class="text-xs font-bold text-mint-dark mb-2">單元：活存、定存、保險、股票</p>
+              <p class="text-sm text-muted-cocoa leading-relaxed">
+                給你 10 萬元自由配置！面對股市暴漲暴跌與突發車禍，All-in 真的會變少年股神嗎？
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-mint flex items-center justify-between text-sm font-bold text-mint-dark">
+              <span>進入挑戰</span><span>➔</span>
+            </div>
+          </div>
+
+          <!-- 第 4 關 -->
+          <div onclick="startStage4()" class="stage-card cursor-pointer bg-white rounded-2xl p-5 border-2 border-[#52ad8f] card-shadow flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-mint-primary text-white text-[11px] font-bold px-3 py-1 rounded-bl-xl">
+              總複習魔王關
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-3 mt-1">
+                <span class="px-3 py-1 rounded-lg bg-[#fef8eb] text-[#b87b14] font-bold text-xs">第 4 關</span>
+                <span class="text-3xl">🏆</span>
+              </div>
+              <h2 class="text-xl font-black text-cocoa mb-1">獨立生活 4 週生存戰</h2>
+              <p class="text-xs font-bold text-mint-dark mb-2">全單元整合 ＋ 頒發稱號卡</p>
+              <p class="text-sm text-muted-cocoa leading-relaxed">
+                整合帳單、詐騙、投資與突發意外的終極考驗！通關解鎖你的專屬「理財性格稱號卡」。
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-mint flex items-center justify-between text-sm font-bold text-mint-dark">
+              <span>接受最終考驗</span><span>➔</span>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 第 1 關：月底吃土防禦戰（支出類型 ＋ 支付方式）
+    // =========================================================================
+    const S1_SCENARIOS = [
+      {
+        title: '限量聯名球鞋開賣！',
+        emoji: '👟',
+        type: 'want',
+        typeLabel: '想要',
+        price: 3800,
+        desc: '你最愛的動漫跟球鞋聯名，全班已經有兩個同學買了！但你現在腳上的鞋子其實才穿半年。',
+        skipEffect: { happy: -8, msg: '雖然有點心癢，但你忍住了！看著腳上還能穿的鞋子，錢包鬆了一口氣。' },
+        buyEffect: { happy: 18, msg: '穿上新鞋走路都有風！只是錢包好像瞬間瘦了一大圈...' }
+      },
+      {
+        title: '放學同學揪團買手搖飲',
+        emoji: '🧋',
+        type: 'want',
+        typeLabel: '想要',
+        price: 150,
+        desc: '天氣超熱，好朋友揪你一起買高級黑糖珍珠鮮奶加布丁（還順便幫他先墊一點？不，是你自己點大杯加滿料！）。',
+        skipEffect: { happy: -5, msg: '你乖乖喝自己水壺裡的白開水，雖然有點羨慕，但健康又省錢！' },
+        buyEffect: { happy: 8, msg: '冰涼的珍珠鮮奶太幸福了！小錢花起來最沒感覺，但累積起來很可怕喔。' }
+      },
+      {
+        title: '舊書包拉鍊徹底爆開',
+        emoji: '🎒',
+        type: 'need',
+        typeLabel: '需要',
+        price: 1200,
+        desc: '用了三年的書包拉鍊完全壞掉，課本一直掉出來，明天上學根本沒辦法背！',
+        skipEffect: { happy: -15, msg: '💀 社會毒打：你硬用塑膠袋裝課本去上學，結果走到半路袋子破掉，課本撒滿地超尷尬！必要支出不能硬省啊！' },
+        buyEffect: { happy: 5, msg: '買了耐用又好背的新書包，上學安心多了！這是合理的「需要」支出。' }
+      },
+      {
+        title: '手遊限時「保底」抽卡活動',
+        emoji: '🎮',
+        type: 'want',
+        typeLabel: '想要',
+        price: 1500,
+        desc: '遊戲推出超帥的 SSR 限定角色，只要儲值 $1,500 就有機會抽到（注意：是「有機會」喔！）。',
+        skipEffect: { happy: -6, msg: '你關掉遊戲畫面去寫作業。恭喜你成功避開機率陷阱，守住了辛苦錢！' },
+        buyEffect: { happy: 10, msg: '結果你抽到一堆重複的 R 卡，只拿到一個安慰獎頭像...這就是課金的代價！' }
+      },
+      {
+        title: '半夜突然牙痛到睡不著',
+        emoji: '🦷',
+        type: 'need',
+        typeLabel: '需要',
+        price: 600,
+        desc: '蛀牙突然發作，臉腫得像倉鼠一樣，必須馬上去牙醫診所掛號治療！',
+        skipEffect: { happy: -25, msg: '💀 社會毒打：你為了省 $600 硬撐不看醫生，結果痛到整晚沒睡、隔天發燒送急診，慘上加慘！' },
+        buyEffect: { happy: 5, msg: '看完牙醫終於不痛了！身體健康絕對是最優先的「需要」支出。' }
+      }
+    ];
+
+    let s1 = {};
+
+    function startStage1() {
+      toggleHomeBtn(true);
+      s1 = {
+        phase: 'fixed', // fixed -> scenarios -> result
+        cash: 12000,
+        ccBill: 0,
+        happy: 60,
+        credit: 100,
+        mobileCount: 0,
+        needSpent: 0,
+        wantSpent: 0,
+        step: 0,
+        lastFeedback: null
+      };
+      renderStage1();
+    }
+
+    function s1StatusBar() {
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+          <div class="bg-white rounded-xl p-3 border border-mint text-center">
+            <div class="text-xs text-muted-cocoa font-bold">💵 手邊現金</div>
+            <div class="text-lg font-black text-mint-dark">${fmt(s1.cash)}</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-mint text-center">
+            <div class="text-xs text-muted-cocoa font-bold">💳 信用卡待繳</div>
+            <div class="text-lg font-black ${s1.ccBill > 0 ? 'text-coral' : 'text-cocoa'}">${fmt(s1.ccBill)}</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-mint text-center">
+            <div class="text-xs text-muted-cocoa font-bold">😊 快樂值</div>
+            <div class="text-lg font-black text-cocoa">${s1.happy} / 100</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-mint text-center">
+            <div class="text-xs text-muted-cocoa font-bold">⭐ 信用值</div>
+            <div class="text-lg font-black ${s1.credit < 80 ? 'text-coral' : 'text-mint-dark'}">${s1.credit}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStage1() {
+      if (s1.phase === 'fixed') {
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-mint-light text-mint-dark font-bold text-xs">第 1 關：月底吃土防禦戰</span>
+            <span class="text-xs text-muted-cocoa font-bold">階段 A：固定必要支出</span>
+          </div>
+          ${s1StatusBar()}
+          <div class="bg-white rounded-2xl p-6 border-2 border-mint card-shadow">
+            <div class="text-center mb-4">
+              <div class="text-5xl mb-2">🧾</div>
+              <h2 class="text-xl font-black text-cocoa">月初剛領到 $12,000 生活費！</h2>
+              <p class="text-sm text-muted-cocoa mt-1">別高興得太早，長大後第一課就是：錢還沒花到自己身上，帳單就先來了。</p>
+            </div>
+            <div class="bg-[#f6fbf9] rounded-xl p-4 border border-mint space-y-2 mb-5 text-sm">
+              <div class="flex justify-between font-bold"><span>🏠 房租與水電瓦斯費</span><span class="text-coral">-$3,500</span></div>
+              <div class="flex justify-between font-bold"><span>🍱 一個月基本三餐伙食</span><span class="text-coral">-$2,500</span></div>
+              <div class="flex justify-between font-bold"><span>🚌 交通月票與手機通訊費</span><span class="text-coral">-$1,000</span></div>
+              <div class="pt-2 border-t border-mint flex justify-between text-base font-black text-cocoa">
+                <span>本月必要固定支出總計</span><span class="text-coral">-$7,000</span>
+              </div>
+            </div>
+            <button onclick="s1PayFixed()" class="btn-primary w-full py-3.5 rounded-xl font-black text-base">
+              含淚繳清必要帳單（扣除 $7,000）
+            </button>
+          </div>
+        `);
+        return;
+      }
+
+      if (s1.phase === 'feedback') {
+        const fb = s1.lastFeedback;
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-mint-light text-mint-dark font-bold text-xs">第 1 關：月底吃土防禦戰</span>
+            <span class="text-xs text-muted-cocoa font-bold">情境 ${s1.step} / ${S1_SCENARIOS.length}</span>
+          </div>
+          ${s1StatusBar()}
+          <div class="bg-white rounded-2xl p-6 border-2 ${fb.isBad ? 'border-[#e07a82]' : 'border-mint'} card-shadow text-center">
+            <div class="text-5xl mb-3">${fb.emoji}</div>
+            <h3 class="text-xl font-black mb-2 ${fb.isBad ? 'text-coral' : 'text-mint-dark'}">${fb.title}</h3>
+            <p class="text-cocoa text-base leading-relaxed mb-4">${fb.msg}</p>
+            ${fb.extra ? `<div class="bg-coral-light text-coral font-bold text-sm p-3 rounded-xl mb-5 border border-[#f5c2c7]">${fb.extra}</div>` : ''}
+            <button onclick="s1NextStep()" class="btn-primary w-full py-3.5 rounded-xl font-black text-base">
+              ${s1.step >= S1_SCENARIOS.length ? '進入月底帳單大清算 ➔' : '下一個生活情境 ➔'}
+            </button>
+          </div>
+        `);
+        return;
+      }
+
+      if (s1.phase === 'scenarios') {
+        const item = S1_SCENARIOS[s1.step];
+        const mobilePrice = Math.round(item.price * 0.98);
+        const canCash = s1.cash >= item.price;
+        const canMobile = s1.cash >= mobilePrice;
+
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-mint-light text-mint-dark font-bold text-xs">第 1 關：月底吃土防禦戰</span>
+            <span class="text-xs text-muted-cocoa font-bold">情境 ${s1.step + 1} / ${S1_SCENARIOS.length}</span>
+          </div>
+          ${s1StatusBar()}
+          <div class="bg-white rounded-2xl p-6 border-2 border-mint card-shadow">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${item.type === 'need' ? 'bg-mint-light text-mint-dark' : 'bg-[#fef8eb] text-[#b87b14]'}">
+                支出性質：${item.typeLabel}
+              </span>
+              <span class="text-xl font-black text-coral">${fmt(item.price)}</span>
+            </div>
+            <div class="flex items-center gap-3 mb-3">
+              <span class="text-4xl">${item.emoji}</span>
+              <h2 class="text-xl font-black text-cocoa">${item.title}</h2>
+            </div>
+            <p class="text-sm sm:text-base text-muted-cocoa mb-5 leading-relaxed">${item.desc}</p>
+
+            <div class="space-y-3">
+              <button onclick="s1Choose('cash')" ${canCash ? '' : 'disabled'} class="btn-primary w-full py-3 px-4 rounded-xl font-bold text-left flex justify-between items-center">
+                <span>💵 用現金付款 <span class="text-xs font-normal opacity-90">（立刻扣款，最不透支）</span></span>
+                <span class="font-black">${canCash ? '-' + fmt(item.price) : '現金不足'}</span>
+              </button>
+
+              <button onclick="s1Choose('mobile')" ${canMobile ? '' : 'disabled'} class="btn-outline w-full py-3 px-4 rounded-xl font-bold text-left flex justify-between items-center">
+                <span>📱 行動支付 <span class="text-xs font-normal text-muted-cocoa">（享 2% 回饋，目前用過 ${s1.mobileCount} 次）</span></span>
+                <span class="font-black">${canMobile ? '-' + fmt(mobilePrice) : '餘額不足'}</span>
+              </button>
+
+              <button onclick="s1Choose('cc')" class="w-full py-3 px-4 rounded-xl font-bold text-left flex justify-between items-center bg-[#fef8eb] border-2 border-[#e5a93c] text-[#8a5a0a] hover:bg-[#fcefd2] transition">
+                <span>💳 刷信用卡 <span class="text-xs font-normal">（先享受、月底才結帳，快樂+3）</span></span>
+                <span class="font-black">現在 $0</span>
+              </button>
+
+              <button onclick="s1Choose('skip')" class="w-full py-3 px-4 rounded-xl font-bold text-center bg-gray-100 text-muted-cocoa hover:bg-gray-200 transition">
+                🙅 放棄不買（省下 ${fmt(item.price)}）
+              </button>
+            </div>
+          </div>
+        `);
+        return;
+      }
+
+      if (s1.phase === 'result') {
+        const unpaid = Math.max(0, s1.ccBill - s1.cash);
+        const interest = unpaid > 0 ? Math.round(unpaid * 0.15) : 0;
+        const finalCash = s1.cash - s1.ccBill - interest;
+        const finalCredit = unpaid > 0 ? s1.credit - 30 : s1.credit;
+
+        let comment = '';
+        let badge = '';
+        if (unpaid > 0) {
+          badge = '💀 觸發信用卡循環利息 15% 毒打！';
+          comment = `你刷卡太爽，結果月底現金不夠繳！未繳的 ${fmt(unpaid)} 被銀行加收 15% 循環利息（${fmt(interest)}），信用值直接暴跌到 ${finalCredit}。記得：信用卡不是免費的錢，是「跟未來的自己借錢」！`;
+        } else if (s1.happy < 45) {
+          badge = '🥲 錢守住了，但生活品質大崩潰';
+          comment = '你雖然沒欠債，但連必要支出或基本快樂都過度壓抑。好的理財是在「不透支」的前提下，把錢花在真正需要的地方！';
+        } else {
+          badge = '🎉 成功防禦月底吃土！';
+          comment = '太強了！你清楚分辨了「需要」與「想要」，也沒有被信用卡與無感支付坑殺，順利度過這個月！';
+        }
+
+        setApp(`
+          <div class="bg-white rounded-2xl p-6 border-2 border-mint card-shadow text-center">
+            <div class="inline-block px-4 py-1.5 rounded-full font-black text-sm mb-3 ${unpaid > 0 ? 'bg-coral-light text-coral' : 'bg-mint-light text-mint-dark'}">
+              ${badge}
+            </div>
+            <h2 class="text-2xl font-black text-cocoa mb-2">第 1 關：月底帳單清算報告</h2>
+            <p class="text-sm sm:text-base text-muted-cocoa mb-5 leading-relaxed">${comment}</p>
+
+            <div class="grid grid-cols-2 gap-3 mb-5 text-left">
+              <div class="bg-[#f6fbf9] p-3.5 rounded-xl border border-mint">
+                <div class="text-xs text-muted-cocoa font-bold">結算後淨資產</div>
+                <div class="text-xl font-black ${finalCash < 0 ? 'text-coral' : 'text-mint-dark'}">${fmt(finalCash)}</div>
+              </div>
+              <div class="bg-[#f6fbf9] p-3.5 rounded-xl border border-mint">
+                <div class="text-xs text-muted-cocoa font-bold">最終信用值 / 快樂值</div>
+                <div class="text-xl font-black text-cocoa">${finalCredit} / ${s1.happy}</div>
+              </div>
+              <div class="bg-[#f6fbf9] p-3.5 rounded-xl border border-mint">
+                <div class="text-xs text-muted-cocoa font-bold">✅ 「需要」總花費</div>
+                <div class="text-lg font-black text-mint-dark">${fmt(s1.needSpent)}</div>
+              </div>
+              <div class="bg-[#f6fbf9] p-3.5 rounded-xl border border-mint">
+                <div class="text-xs text-muted-cocoa font-bold">🛍️ 「想要」總花費</div>
+                <div class="text-lg font-black text-[#b87b14]">${fmt(s1.wantSpent)}</div>
+              </div>
+            </div>
+
+            <div class="flex gap-3">
+              <button onclick="startStage1()" class="btn-outline flex-1 py-3 rounded-xl font-bold">🔄 再玩一次</button>
+              <button onclick="goHome()" class="btn-primary flex-1 py-3 rounded-xl font-bold">🏠 回首頁</button>
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    function s1PayFixed() {
+      s1.cash -= 7000;
+      s1.needSpent += 7000;
+      s1.phase = 'scenarios';
+      renderStage1();
+    }
+
+    function s1Choose(method) {
+      const item = S1_SCENARIOS[s1.step];
+      let extra = '';
+      let isBad = false;
+      let msg = '';
+      let title = '';
+
+      if (method === 'skip') {
+        s1.happy = clamp(s1.happy + item.skipEffect.happy, 0, 100);
+        title = item.type === 'need' ? '省錯地方啦！' : '理性克制成功！';
+        msg = item.skipEffect.msg;
+        isBad = item.type === 'need';
+      } else {
+        if (item.type === 'need') s1.needSpent += item.price;
+        else s1.wantSpent += item.price;
+
+        if (method === 'cash') {
+          s1.cash -= item.price;
+          s1.happy = clamp(s1.happy + item.buyEffect.happy, 0, 100);
+          title = '現金付款完成';
+          msg = item.buyEffect.msg;
+        } else if (method === 'mobile') {
+          const net = Math.round(item.price * 0.98);
+          s1.cash -= net;
+          s1.mobileCount++;
+          s1.happy = clamp(s1.happy + item.buyEffect.happy, 0, 100);
+          title = `行動支付完成（省下 ${fmt(item.price - net)} 回饋）`;
+          msg = item.buyEffect.msg;
+          if (s1.mobileCount > 2) {
+            s1.cash = Math.max(0, s1.cash - 300);
+            s1.wantSpent += 300;
+            isBad = true;
+            extra = '⚡ 無感消費小毒打：你「嗶」太順手完全沒感覺在花錢，結帳時順手又加購了 $300 零食雜物！';
+          }
+        } else if (method === 'cc') {
+          s1.ccBill += item.price;
+          s1.happy = clamp(s1.happy + item.buyEffect.happy + 3, 0, 100);
+          title = '刷卡成功！先享受再說';
+          msg = item.buyEffect.msg;
+          extra = `⚠️ 提醒：這筆 ${fmt(item.price)} 已記在月底信用卡帳單，目前累計待繳 ${fmt(s1.ccBill)}。`;
+        }
+      }
+
+      s1.step++;
+      s1.lastFeedback = { emoji: item.emoji, title, msg, extra, isBad };
+      s1.phase = 'feedback';
+      renderStage1();
+    }
+
+    function s1NextStep() {
+      if (s1.step >= S1_SCENARIOS.length) {
+        s1.phase = 'result';
+      } else {
+        s1.phase = 'scenarios';
+      }
+      renderStage1();
+    }
+
+    // =========================================================================
+    // 第 2 關：市場波動與網購陷阱（供需概念 ＋ 網購優缺點）
+    // =========================================================================
+    const S2_ROUNDS = [
+      {
+        tag: '供不應求',
+        news: '🌪️ 快報：強烈颱風重創高山蔬菜產地，高麗菜產量銳減，菜市場一顆飆漲 3 倍來到 $300！',
+        task: '今晚家裡要煮晚餐，你負責買青菜：',
+        options: [
+          {
+            label: '不管多貴，硬買一顆 $300 的天價高麗菜',
+            cost: 300, sat: 5, smart: false,
+            fbTitle: '荷包被供需法則教訓了！',
+            fbText: '颱風造成蔬菜「供給減少」，在需求不變下價格飆漲。硬買高價品會讓預算快速縮水，其實可以找替代品！'
+          },
+          {
+            label: '改買沒受颱風影響的紅蘿蔔與馬鈴薯（$100）',
+            cost: 100, sat: 12, smart: true,
+            fbTitle: '聰明消費！懂得找替代品',
+            fbText: '當某樣商品「供不應求」變貴時，聰明的消費者會改買價格穩定的替代品，既省錢又吃得健康！'
+          },
+          {
+            label: '網購「超便宜高麗菜箱 $150」（另加低溫運費 $200）',
+            cost: 350, sat: -10, smart: false,
+            fbTitle: '💀 網購運費＋生鮮運送雙重毒打！',
+            fbText: '加上運費總共花了 $350 比菜市場還貴！而且生鮮網購看不到實品，送到時菜葉還被壓爛了一半...'
+          }
+        ]
+      },
+      {
+        tag: '供過於求',
+        news: '📉 快報：去年爆紅的「呆呆熊盲盒公仔」已經退燒，玩具店堆滿庫存，宣布全面 5 折出清！',
+        task: '路過玩具店看到原價 $1,000 的盲盒現在只要 $500，其實你並沒有很喜歡它：',
+        options: [
+          {
+            label: '打五折不買虧大了！直接掃兩盒（$1,000）',
+            cost: 1000, sat: -5, smart: false,
+            fbTitle: '💀 掉進「特價就是賺到」的陷阱！',
+            fbText: '商品退燒導致「供過於求」才降價清倉。買回不需要的東西，花 $1,000 就是浪費 $1,000，回家只會積灰塵！'
+          },
+          {
+            label: '好便宜喔，那買一盒就好（$500）',
+            cost: 500, sat: 0, smart: false,
+            fbTitle: '還是被特價標籤迷惑了！',
+            fbText: '便宜是因為市場需求下降（供過於求），但「不需要的東西再便宜都是貴」，這 $500 省下來更好用。'
+          },
+          {
+            label: '看一眼就走，不需要的東西免費都佔空間（$0）',
+            cost: 0, sat: 12, smart: true,
+            fbTitle: '防剁手滿分！看穿供過於求',
+            fbText: '太冷靜了！你成功分辨出這是店家「供過於求」的清庫存促銷，完全沒被特價沖昏頭！'
+          }
+        ]
+      },
+      {
+        tag: '網購免運陷阱',
+        news: '🛒 情境：你只需要買一副 $290 的有線耳機。網購運費 $60（滿 $499 免運）；巷口文具店賣 $350 現場可拿。',
+        task: '你會怎麼買這副耳機？',
+        options: [
+          {
+            label: '為了省 $60 運費，硬湊一堆不需要的貼紙吊飾湊到 $520',
+            cost: 520, sat: -8, smart: false,
+            fbTitle: '💀 經典「湊免運」反虧大毒打！',
+            fbText: '為了省 $60 運費，結果多花了 $230 買了一堆用不到的雜物！這就是電商最愛用的「免運門檻心理戰」。'
+          },
+          {
+            label: '網購單買耳機＋付運費（$350），等 3 天到貨',
+            cost: 350, sat: 5, smart: false,
+            fbTitle: '沒虧錢，但其實有更好的選擇',
+            fbText: '總價跟實體店一樣都是 $350，卻要多等 3 天還不能現場試戴。網購的優點是方便比價，但含運費後不一定划算喔！'
+          },
+          {
+            label: '直接去巷口文具店買（$350），現場檢查馬上用',
+            cost: 350, sat: 14, smart: true,
+            fbTitle: '精明比價王！善用實體店優勢',
+            fbText: '網購加運費也是 $350，去實體店一樣的價格卻能「現場確認品質、馬上帶回家」，完勝！'
+          }
+        ]
+      },
+      {
+        tag: '一頁式詐騙',
+        news: '🚨 快報：滑社群看到「名牌藍牙耳機原價 $2,500，工廠倒閉破盤價 $699！限時 10 分鐘、貨到付款、不滿意免運退貨！」',
+        task: '你剛好想買這副名牌耳機，會選哪個管道？',
+        options: [
+          {
+            label: '太便宜了！反正可以貨到付款，馬上搶購（$699）',
+            cost: 699, sat: -25, smart: false,
+            fbTitle: '💀 慘遭「一頁式詐騙」毒打！',
+            fbText: '打開包裹裡面竟然是一個會發光的塑膠玩具耳機！而且網頁已經關閉、客服消失根本無法退貨。「價格低到不合理＋限時倒數」就是典型詐騙！'
+          },
+          {
+            label: '在正規大型電商平台購買（$1,800），需等 3 天到貨',
+            cost: 1800, sat: 14, smart: true,
+            fbTitle: '防詐成功！善用正規網購',
+            fbText: '雖然比詐騙價貴，但正規平台有鑑賞期與退換貨保障，又比專賣店便宜 $400，是兼顧安全與荷包的聰明選擇！'
+          },
+          {
+            label: '到百貨實體專賣店購買（$2,200），現場試聽＋原廠保固',
+            cost: 2200, sat: 16, smart: true,
+            fbTitle: '穩健防詐！重視品質與售後服務',
+            fbText: '花多一點預算換取現場試聽體驗與安心的售後服務，完全避開網購詐騙與實品不符的風險！'
+          }
+        ]
+      }
+    ];
+
+    let s2 = {};
+
+    function startStage2() {
+      toggleHomeBtn(true);
+      s2 = {
+        budget: 6000,
+        sat: 50,
+        round: 0,
+        smartCount: 0,
+        phase: 'play', // play -> feedback -> result
+        lastOpt: null
+      };
+      renderStage2();
+    }
+
+    function s2StatusBar() {
+      return `
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="bg-white rounded-xl p-3 border border-mint text-center">
+            <div class="text-xs text-muted-cocoa font-bold">💰 剩餘採購預算</div>
+            <div class="text-xl font-black text-mint-dark">${fmt(s2.budget)}</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-mint text-center">
+            <div class="text-xs text-muted-cocoa font-bold">🌟 任務滿意度</div>
+            <div class="text-xl font-black text-cocoa">${s2.sat} / 100</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStage2() {
+      if (s2.phase === 'play') {
+        const r = S2_ROUNDS[s2.round];
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-mint-light text-mint-dark font-bold text-xs">第 2 關：市場波動與網購陷阱</span>
+            <span class="text-xs text-muted-cocoa font-bold">回合 ${s2.round + 1} / ${S2_ROUNDS.length}</span>
+          </div>
+          ${s2StatusBar()}
+          <div class="bg-white rounded-2xl p-6 border-2 border-mint card-shadow">
+            <div class="inline-block px-3 py-1 rounded-full bg-[#fef8eb] text-[#b87b14] text-xs font-bold mb-3">
+              📌 考點：${r.tag}
+            </div>
+            <div class="bg-[#f6fbf9] p-4 rounded-xl border-l-4 border-[#52ad8f] font-bold text-cocoa text-sm sm:text-base mb-4 leading-relaxed">
+              ${r.news}
+            </div>
+            <p class="font-bold text-cocoa mb-3">${r.task}</p>
+            <div class="space-y-3">
+              ${r.options.map((opt, idx) => `
+                <button onclick="s2Pick(${idx})" class="btn-outline w-full py-3.5 px-4 rounded-xl font-bold text-left text-sm sm:text-base leading-snug">
+                  ${String.fromCharCode(65 + idx)}. ${opt.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `);
+        return;
+      }
+
+      if (s2.phase === 'feedback') {
+        const opt = s2.lastOpt;
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-mint-light text-mint-dark font-bold text-xs">第 2 關：社會毒打解析</span>
+            <span class="text-xs text-muted-cocoa font-bold">回合 ${s2.round} / ${S2_ROUNDS.length}</span>
+          </div>
+          ${s2StatusBar()}
+          <div class="bg-white rounded-2xl p-6 border-2 ${opt.smart ? 'border-mint' : 'border-[#e07a82]'} card-shadow text-center">
+            <div class="text-5xl mb-3">${opt.smart ? '💡' : '💥'}</div>
+            <h3 class="text-xl font-black mb-2 ${opt.smart ? 'text-mint-dark' : 'text-coral'}">${opt.fbTitle}</h3>
+            <p class="text-cocoa text-base leading-relaxed mb-5">${opt.fbText}</p>
+            <button onclick="s2Next()" class="btn-primary w-full py-3.5 rounded-xl font-black text-base">
+              ${s2.round >= S2_ROUNDS.length ? '查看採買總結算 ➔' : '進入下一回合 ➔'}
+            </button>
+          </div>
+        `);
+        return;
+      }
+
+      if (s2.phase === 'result') {
+        const rate = Math.round((s2.smartCount / S2_ROUNDS.length) * 100);
+        setApp(`
+          <div class="bg-white rounded-2xl p-6 border-2 border-mint card-shadow text-center">
+            <div class="text-5xl mb-3">${rate >= 75 ? '🛡️' : '📦'}</div>
+            <h2 class="text-2xl font-black text-cocoa mb-2">第 2 關：採買防詐結算</h2>
+            <p class="text-sm sm:text-base text-muted-cocoa mb-5">
+              ${rate === 100 ? '太神啦！你完全看穿供需波動與網購陷阱，詐騙集團看到你都要繞路走！' :
+                rate >= 50 ? '表現不錯！但市場與網路上陷阱重重，下單前多想三秒就能省下更多冤枉錢。' :
+                '荷包君正在哭泣！你幾乎把所有網購與特價陷阱都踩過一遍了，快把剛剛的教訓記下來吧！'}
+            </p>
+            <div class="grid grid-cols-3 gap-2 mb-6">
+              <div class="bg-[#f6fbf9] p-3 rounded-xl border border-mint">
+                <div class="text-xs text-muted-cocoa font-bold">剩餘預算</div>
+                <div class="text-lg font-black text-mint-dark">${fmt(s2.budget)}</div>
+              </div>
+              <div class="bg-[#f6fbf9] p-3 rounded-xl border border-mint">
+                <div class="text-xs text-muted-cocoa font-bold">任務滿意度</div>
+                <div class="text-lg font-black text-cocoa">${s2.sat}</div>
+              </div>
+              <div class="bg-[#f6fbf9] p-3 rounded-xl border border-mint">
+                <div class="text-xs text-muted-cocoa font-bold">判斷準確率</div>
+                <div class="text-lg font-black ${rate >= 75 ? 'text-mint-dark' : 'text-coral'}">${rate}%</div>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <button onclick="startStage2()" class="btn-outline flex-1 py-3 rounded-xl font-bold">🔄 再玩一次</button>
+              <button onclick="goHome()" class="btn-primary flex-1 py-3 rounded-xl font-bold">🏠 回首頁</button>
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    function s2Pick(idx) {
+      const opt = S2_ROUNDS[s2.round].options[idx];
+      s2.budget = Math.max(0, s2.budget - opt.cost);
+      s2.sat = clamp(s2.sat + opt.sat, 0, 100);
+      if (opt.smart) s2.smartCount++;
+      s2.lastOpt = opt;
+      s2.round++;
+      s2.phase = 'feedback';
+      renderStage2();
+    }
+
+    function s2Next() {
+      s2.phase = s2.round >= S2_ROUNDS.length ? 'result' : 'play';
+      renderStage2();
+    }
+
+    // =========================================================================
+    // 第 3 關：10 萬本金・四季資產大逃殺（活存、定存、保險、股票）
+    // =========================================================================
+    let s3 = {};
+
+    function startStage3() {
+      toggleHomeBtn(true);
+      s3 = {
+        phase: 'alloc', // alloc -> season -> result
+        savings: 30000,
+        fixed: 30000,
+        insurance: 5000, // max 10000, coverage = 5x
+        stock: 35000,
+        season: 0, // 0:春 1:夏 2:秋 3:冬
+        logs: [],
+        initialAlloc: null
+      };
+      renderStage3();
+    }
+
+    function s3Adjust(key, delta) {
+      const next = s3[key] + delta;
+      if (next < 0) return;
+      if (key === 'insurance' && next > 10000) return;
+      if (next > 100000) return;
+      s3[key] = next;
+      renderStage3();
+    }
+
+    function renderStage3() {
+      if (s3.phase === 'alloc') {
+        const total = s3.savings + s3.fixed + s3.insurance + s3.stock;
+        const remain = 100000 - total;
+        const ready = remain === 0;
+
+        const items = [
+          { key: 'savings', icon: '🏦', name: '活存', desc: '年利率 0.5%｜隨時可領零損失，應急最安心', max: 100000 },
+          { key: 'fixed', icon: '🔒', name: '定存', desc: '年利率 2.0%｜利息較高，但提前解約會扣違約損益', max: 100000 },
+          { key: 'insurance', icon: '🛡️', name: '醫療意外險', desc: '保費不退還｜保額為保費 5 倍（上限投保 $10,000 換 $50,000 保障）', max: 10000 },
+          { key: 'stock', icon: '📈', name: '股票', desc: '高風險高報酬｜可能暴漲變富翁，也可能閃崩心臟驟停', max: 100000 }
+        ];
+
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-mint-light text-mint-dark font-bold text-xs">第 3 關：10 萬本金・四季大逃殺</span>
+            <span class="text-xs text-muted-cocoa font-bold">資產配置階段</span>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border-2 border-mint card-shadow mb-4">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-mint">
+              <div>
+                <h2 class="text-lg sm:text-xl font-black text-cocoa">自由分配你的 $100,000 本金</h2>
+                <p class="text-xs text-muted-cocoa">每單位 $5,000，總和剛好 10 萬即可開始闖關！</p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-muted-cocoa font-bold">尚餘可分配</div>
+                <div class="text-xl font-black ${remain === 0 ? 'text-mint-dark' : 'text-coral'}">${fmt(remain)}</div>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              ${items.map(it => `
+                <div class="bg-[#f6fbf9] p-3.5 rounded-xl border border-mint">
+                  <div class="flex items-center justify-between mb-1">
+                    <div class="font-black text-cocoa text-base">${it.icon} ${it.name}</div>
+                    <div class="font-black text-mint-dark text-lg">${fmt(s3[it.key])}</div>
+                  </div>
+                  <div class="text-xs text-muted-cocoa mb-2.5">${it.desc}</div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="s3Adjust('${it.key}', -5000)" class="w-10 h-9 rounded-lg bg-white border border-mint font-black text-cocoa hover:bg-gray-100">-</button>
+                    <input type="range" min="0" max="${it.max}" step="5000" value="${s3[it.key]}"
+                           oninput="s3['${it.key}']=Number(this.value); renderStage3();" class="flex-1">
+                    <button onclick="s3Adjust('${it.key}', 5000)" class="w-10 h-9 rounded-lg bg-white border border-mint font-black text-cocoa hover:bg-gray-100">+</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <button onclick="s3StartSeasons()" ${ready ? '' : 'disabled'} class="btn-primary w-full py-3.5 rounded-xl font-black text-base mt-5">
+              ${ready ? '🚀 鎖定配置，開始四季大逃殺！' : `請將總額調整至 $100,000（目前差 ${fmt(remain)}）`}
+            </button>
+          </div>
+        `);
+        return;
+      }
+
+      if (s3.phase === 'season') {
+        const curAssets = s3.savings + s3.fixed + s3.stock;
+        const latest = s3.logs[s3.logs.length - 1];
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-mint-light text-mint-dark font-bold text-xs">第 3 關：四季資產大逃殺</span>
+            <span class="text-xs text-muted-cocoa font-bold">第 ${s3.season} / 4 季</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+            <div class="bg-white p-3 rounded-xl border border-mint text-center">
+              <div class="text-xs text-muted-cocoa font-bold">🏦 活存</div>
+              <div class="font-black text-cocoa">${fmt(s3.savings)}</div>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-mint text-center">
+              <div class="text-xs text-muted-cocoa font-bold">🔒 定存</div>
+              <div class="font-black text-cocoa">${fmt(s3.fixed)}</div>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-mint text-center">
+              <div class="text-xs text-muted-cocoa font-bold">📈 股票</div>
+              <div class="font-black text-cocoa">${fmt(s3.stock)}</div>
+            </div>
+            <div class="bg-mint-light p-3 rounded-xl border border-[#52ad8f] text-center">
+              <div class="text-xs text-mint-dark font-bold">💰 目前總資產</div>
+              <div class="font-black text-mint-dark text-lg">${fmt(curAssets)}</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border-2 ${latest.isBad ? 'border-[#e07a82]' : 'border-mint'} card-shadow text-center">
+            <div class="text-5xl mb-3">${latest.emoji}</div>
+            <div class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 ${latest.isBad ? 'bg-coral-light text-coral' : 'bg-mint-light text-mint-dark'}">
+              ${latest.seasonName}
+            </div>
+            <h3 class="text-xl font-black text-cocoa mb-2">${latest.title}</h3>
+            <p class="text-sm sm:text-base text-muted-cocoa leading-relaxed mb-5">${latest.detail}</p>
+            <button onclick="s3NextSeason()" class="btn-primary w-full py-3.5 rounded-xl font-black text-base">
+              ${s3.season >= 4 ? '查看年度總結算 📊' : '進入下一季 ➔'}
+            </button>
+          </div>
+        `);
+        return;
+      }
+
+      if (s3.phase === 'result') {
+        const finalAssets = s3.savings + s3.fixed + s3.stock;
+        const diff = finalAssets - 100000;
+        const init = s3.initialAlloc;
+        const usedTypes = [init.savings, init.fixed, init.insurance, init.stock].filter(v => v > 0).length;
+
+        let grade = '';
+        let advice = '';
+        if (init.stock >= 80000) {
+          grade = '🎢 心臟超大顆的賭徒型（風險分散：低）';
+          advice = '把雞蛋全放在股票同一個籃子裡，遇到意外跟股災直接雙重重擊！記得：投資前一定要先留好緊急預備金與保險。';
+        } else if (usedTypes >= 3 && finalAssets >= 90000) {
+          grade = '🏆 穩健資產配置大師（風險分散：優）';
+          advice = '太讚了！你懂得同時運用活存應急、保險轉嫁大風險、定存與股票創造收益，就算遇到車禍跟股災也能穩穩撐過！';
+        } else if (init.insurance === 0) {
+          grade = '🩹 裸奔沒保險型（風險分散：中下）';
+          advice = '沒有保險保護傘，一場 $30,000 的意外就直接把你的存款打成重傷！保險雖然平常像白花錢，但出事時就是救命稻草。';
+        } else {
+          grade = '⚖️ 保守穩健型（風險分散：中）';
+          advice = '你的資產守得還不錯！未來可以試著在「安全保障」與「適度投資」之間抓到更完美的平衡點。';
+        }
+
+        const pct = clamp(Math.round((finalAssets / 120000) * 100), 5, 100);
+
+        setApp(`
+          <div class="bg-white rounded-2xl p-6 border-2 border-mint card-shadow">
+            <div class="text-center mb-5">
+              <div class="inline-block px-4 py-1 rounded-full bg-mint-light text-mint-dark font-bold text-sm mb-2">${grade}</div>
+              <h2 class="text-2xl font-black text-cocoa">年度資產結算報告</h2>
+            </div>
+
+            <div class="bg-[#f6fbf9] p-4 rounded-xl border border-mint mb-5 space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-bold text-muted-cocoa mb-1">
+                  <span>期初本金</span><span>$100,000</span>
+                </div>
+                <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                  <div class="bg-[#8c7b72] h-full rounded-full" style="width: 83%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-bold text-cocoa mb-1">
+                  <span>期末總資產</span>
+                  <span class="${diff >= 0 ? 'text-mint-dark' : 'text-coral'} font-black">${fmt(finalAssets)} (${diff >= 0 ? '+' : ''}${fmt(diff)})</span>
+                </div>
+                <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden">
+                  <div class="${diff >= 0 ? 'bg-mint-primary' : 'bg-[#e07a82]'} h-full rounded-full transition-all" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-sm sm:text-base text-cocoa leading-relaxed mb-5 bg-[#fef8eb] p-4 rounded-xl border border-[#f5dfa6]">
+              💡 <strong>理財導師建議：</strong>${advice}
+            </p>
+
+            <div class="flex gap-3">
+              <button onclick="startStage3()" class="btn-outline flex-1 py-3 rounded-xl font-bold">🔄 重新配置</button>
+              <button onclick="goHome()" class="btn-primary flex-1 py-3 rounded-xl font-bold">🏠 回首頁</button>
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    function s3StartSeasons() {
+      s3.initialAlloc = { savings: s3.savings, fixed: s3.fixed, insurance: s3.insurance, stock: s3.stock };
+      s3.phase = 'season';
+      s3.season = 0;
+      s3.logs = [];
+      s3NextSeason();
+    }
+
+    function s3NextSeason() {
+      s3.season++;
+      if (s3.season === 1) {
+        // 春：股票 +25%
+        const gain = Math.round(s3.stock * 0.25);
+        s3.stock += gain;
+        s3.logs.push({
+          seasonName: '🌸 春季事件',
+          emoji: '🚀',
+          isBad: false,
+          title: 'AI 科技大爆發！股市狂漲 +25%',
+          detail: s3.stock > 0
+            ? `你的股票帳面大賺 ${fmt(gain)}！現在股票市值來到 ${fmt(s3.stock)}，是不是覺得自己像少年股神了？`
+            : '股市狂漲 25%，但你完全沒買股票，只能看著別人開心數錢（不過你也零風險啦）。'
+        });
+      } else if (s3.season === 2) {
+        // 夏：摔傷住院 $30,000
+        let bill = 30000;
+        const coverage = s3.insurance * 5;
+        const insPay = Math.min(bill, coverage);
+        bill -= insPay;
+
+        let details = [];
+        if (insPay > 0) details.push(`🛡️ 保險理賠了 ${fmt(insPay)}`);
+
+        if (bill > 0) {
+          const fromSav = Math.min(bill, s3.savings);
+          s3.savings -= fromSav;
+          bill -= fromSav;
+          if (fromSav > 0) details.push(`🏦 從活存緊急提領 ${fmt(fromSav)}`);
+        }
+
+        if (bill > 0) {
+          const penalty = Math.round(Math.min(bill, s3.fixed) * 0.05);
+          const fromFix = Math.min(bill, s3.fixed);
+          s3.fixed = Math.max(0, s3.fixed - fromFix - penalty);
+          bill -= fromFix;
+          if (fromFix > 0) details.push(`🔒 活存不夠！被迫「定存提前解約」動用 ${fmt(fromFix)}（另扣違約損益 ${fmt(penalty)}）`);
+        }
+
+        if (bill > 0) {
+          const fromStk = Math.min(bill, s3.stock);
+          s3.stock -= fromStk;
+          bill -= fromStk;
+          if (fromStk > 0) details.push(`📉 存款見底！被迫「緊急變賣股票」${fmt(fromStk)} 付醫藥費`);
+        }
+
+        s3.logs.push({
+          seasonName: '☀️ 夏季突發意外',
+          emoji: '🚑',
+          isBad: insPay < 30000,
+          title: '騎腳踏車摔傷住院！醫療費 $30,000',
+          detail: details.join('；') + '。' + (insPay >= 30000 ? '還好當初有買足保險，存款完全沒受傷！' : '這就是為什麼需要保險與緊急預備金！')
+        });
+      } else if (s3.season === 3) {
+        // 秋：股市閃崩 -30%
+        const loss = Math.round(s3.stock * 0.30);
+        s3.stock -= loss;
+        s3.logs.push({
+          seasonName: '🍂 秋季震撼彈',
+          emoji: '📉',
+          isBad: loss > 0,
+          title: '熱門企業爆出假帳醜聞！股市閃崩 -30%',
+          detail: loss > 0
+            ? `💀 社會毒打：你的股票瞬間蒸發 ${fmt(loss)}！這就是高報酬背後的高風險，沒賣掉前帳面一片綠油油...`
+            : '股市血流成河，但你手上沒有股票，安心睡好覺！'
+        });
+      } else if (s3.season === 4) {
+        // 冬：股市 +10% + 活定存發利息
+        const stkGain = Math.round(s3.stock * 0.10);
+        const savInt = Math.round(s3.savings * 0.005);
+        const fixInt = Math.round(s3.fixed * 0.02);
+        s3.stock += stkGain;
+        s3.savings += savInt;
+        s3.fixed += fixInt;
+        s3.logs.push({
+          seasonName: '❄️ 冬季年終結算',
+          emoji: '🎁',
+          isBad: false,
+          title: '市場微幅回溫 +10%，銀行發放利息！',
+          detail: `股票回血 +${fmt(stkGain)}，活存利息 +${fmt(savInt)}，定存利息 +${fmt(fixInt)}。準備查看你這一年的理財成績單吧！`
+        });
+      } else {
+        s3.phase = 'result';
+      }
+      renderStage3();
+    }
+
+    // =========================================================================
+    // 第 4 關：獨立生活 4 週・綜合毒打生存戰（全單元總複習）
+    // =========================================================================
+    let s4 = {};
+
+    function startStage4() {
+      toggleHomeBtn(true);
+      s4 = {
+        week: 1, // 1, 2, 3, 4, 5(result)
+        cash: 15000,
+        ccBill: 0,
+        happy: 60,
+        credit: 100,
+        insured: false,
+        stockInvested: 0,
+        traps: [],
+        w1PaidFixed: false,
+        w1InsDone: false,
+        w2ScamHit: false,
+        w3StockLoss: false,
+        lastMsg: null
+      };
+      renderStage4();
+    }
+
+    function s4StatusBar() {
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+          <div class="bg-white rounded-xl p-2.5 border border-mint text-center">
+            <div class="text-xs text-muted-cocoa font-bold">💵 現金</div>
+            <div class="text-base sm:text-lg font-black text-mint-dark">${fmt(s4.cash)}</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-mint text-center">
+            <div class="text-xs text-muted-cocoa font-bold">💳 卡費待繳</div>
+            <div class="text-base sm:text-lg font-black ${s4.ccBill > 0 ? 'text-coral' : 'text-cocoa'}">${fmt(s4.ccBill)}</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-mint text-center">
+            <div class="text-xs text-muted-cocoa font-bold">😊 快樂 / ⭐ 信用</div>
+            <div class="text-base sm:text-lg font-black text-cocoa">${s4.happy} / ${s4.credit}</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-mint text-center">
+            <div class="text-xs text-muted-cocoa font-bold">🛡️ 保險狀態</div>
+            <div class="text-base sm:text-lg font-black ${s4.insured ? 'text-mint-dark' : 'text-muted-cocoa'}">${s4.insured ? '已投保' : '無保障'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStage4() {
+      if (s4.lastMsg) {
+        const m = s4.lastMsg;
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-[#fef8eb] text-[#b87b14] font-bold text-xs">第 4 關：獨立生活 4 週生存戰</span>
+            <span class="text-xs text-muted-cocoa font-bold">事件回報</span>
+          </div>
+          ${s4StatusBar()}
+          <div class="bg-white rounded-2xl p-6 border-2 ${m.isBad ? 'border-[#e07a82]' : 'border-mint'} card-shadow text-center">
+            <div class="text-5xl mb-3">${m.emoji}</div>
+            <h3 class="text-xl font-black mb-2 ${m.isBad ? 'text-coral' : 'text-mint-dark'}">${m.title}</h3>
+            <p class="text-cocoa text-base leading-relaxed mb-5">${m.text}</p>
+            <button onclick="s4.lastMsg=null; renderStage4();" class="btn-primary w-full py-3.5 rounded-xl font-black text-base">
+              繼續前進 ➔
+            </button>
+          </div>
+        `);
+        return;
+      }
+
+      if (s4.week === 1) {
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-[#fef8eb] text-[#b87b14] font-bold text-xs">第 4 關：獨立生活 4 週生存戰</span>
+            <span class="text-xs text-muted-cocoa font-bold">第 1 / 4 週：開局與支出</span>
+          </div>
+          ${s4StatusBar()}
+          <div class="bg-white rounded-2xl p-6 border-2 border-mint card-shadow">
+            <h2 class="text-xl font-black text-cocoa mb-2">📅 第 1 週：繳完固定帳單後的抉擇</h2>
+            <p class="text-sm text-muted-cocoa mb-4">
+              本月基本房租與伙食費 $6,000 已自動準備扣除。同時，同學推薦你買「潮流聯名外套 $4,000」，且保險業務員問你要不要花 $1,200 買本月意外險。
+            </p>
+            <div class="space-y-3">
+              <button onclick="s4Week1('safe')" class="btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-left">
+                🛡️ 繳固定費 $6,000 ＋ 買意外險 $1,200，放棄潮牌外套
+              </button>
+              <button onclick="s4Week1('cc')" class="w-full py-3.5 px-4 rounded-xl font-bold text-left bg-[#fef8eb] border-2 border-[#e5a93c] text-[#8a5a0a]">
+                💳 繳固定費 $6,000 ＋ 刷信用卡買潮牌外套 $4,000（不買保險）
+              </button>
+              <button onclick="s4Week1('stingy')" class="btn-outline w-full py-3.5 px-4 rounded-xl font-bold text-left">
+                🪙 只繳固定費 $6,000，外套跟保險通通不買，死守現金！
+              </button>
+            </div>
+          </div>
+        `);
+        return;
+      }
+
+      if (s4.week === 2) {
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-[#fef8eb] text-[#b87b14] font-bold text-xs">第 4 關：獨立生活 4 週生存戰</span>
+            <span class="text-xs text-muted-cocoa font-bold">第 2 / 4 週：供需與網購</span>
+          </div>
+          ${s4StatusBar()}
+          <div class="bg-white rounded-2xl p-6 border-2 border-mint card-shadow">
+            <h2 class="text-xl font-black text-cocoa mb-2">📦 第 2 週：限時破盤網購廣告！</h2>
+            <p class="text-sm text-muted-cocoa mb-4">
+              你的耳機壞了急需更換。社群跳出「一頁式廣告：名牌降噪耳機清倉 $999 貨到付款！」，而正規電商平台同款要 $2,000，一般平價實體店耳機則是 $500。
+            </p>
+            <div class="space-y-3">
+              <button onclick="s4Week2('scam')" class="btn-coral w-full py-3.5 px-4 rounded-xl font-bold text-left">
+                ⚡ 搶購社群破盤名牌耳機 $999（限時 5 分鐘！）
+              </button>
+              <button onclick="s4Week2('normal')" class="btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-left">
+                🏬 去實體店買平價耐用耳機 $500（現場測試）
+              </button>
+              <button onclick="s4Week2('brand')" class="btn-outline w-full py-3.5 px-4 rounded-xl font-bold text-left">
+                🛒 在正規電商刷卡買名牌耳機 $2,000（有保固）
+              </button>
+            </div>
+          </div>
+        `);
+        return;
+      }
+
+      if (s4.week === 3) {
+        setApp(`
+          <div class="mb-3 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-[#fef8eb] text-[#b87b14] font-bold text-xs">第 4 關：獨立生活 4 週生存戰</span>
+            <span class="text-xs text-muted-cocoa font-bold">第 3 / 4 週：投資與意外</span>
+          </div>
+          ${s4StatusBar()}
+          <div class="bg-white rounded-2xl p-6 border-2 border-mint card-shadow">
+            <h2 class="text-xl font-black text-cocoa mb-2">📈 第 3 週：聽說某支飆股要起飛了！</h2>
+            <p class="text-sm text-muted-cocoa mb-4">
+              網友瘋傳「宇宙無敵科技股」下週會翻倍！你手邊還有 ${fmt(s4.cash)}，決定怎麼處理閒錢？（溫馨提醒：人生隨時可能有意外喔！）
+            </p>
+            <div class="space-y-3">
+              <button onclick="s4Week3('allin')" ${s4.cash >= 5000 ? '' : 'disabled'} class="btn-coral w-full py-3.5 px-4 rounded-xl font-bold text-left">
+                🚀 歐印衝了！拿出 $5,000 買飆股搏翻身
+              </button>
+              <button onclick="s4Week3('small')" ${s4.cash >= 2000 ? '' : 'disabled'} class="btn-primary w-full py-3.5 px-4 rounded-xl font-bold text-left">
+                ⚖️ 適度投資 $2,000，其餘留作緊急預備金
+              </button>
+              <button onclick="s4Week3('none')" class="btn-outline w-full py-3.5 px-4 rounded-xl font-bold text-left">
+                🏦 完全不買股票，全部乖乖放活存
+              </button>
+            </div>
+          </div>
+        `);
+        return;
+      }
+
+      if (s4.week === 4) {
+        // 第 4 週帳單清算
+        const unpaid = Math.max(0, s4.ccBill - s4.cash);
+        const interest = unpaid > 0 ? Math.round(unpaid * 0.15) : 0;
+        s4.cash = s4.cash - s4.ccBill - interest;
+        if (unpaid > 0) {
+          s4.credit -= 35;
+          s4.traps.push(`💳 信用卡帳單繳不出來，被收 15% 循環利息（${fmt(interest)}）`);
+        }
+        s4.ccBill = 0;
+        s4.week = 5;
+        renderStage4();
+        return;
+      }
+
+      if (s4.week === 5) {
+        // 決定稱號卡（至少 6 種）
+        let title = '';
+        let emoji = '';
+        let subtitle = '';
+
+        if (s4.credit < 80 || s4.cash < 0) {
+          title = '月底吃土卡奴';
+          emoji = '💀';
+          subtitle = '刷卡一時爽，月底火葬場！請立刻剪卡冷靜一下。';
+        } else if (s4.w2ScamHit) {
+          title = '衝動購物剁手黨';
+          emoji = '📦';
+          subtitle = '看到破盤價就失去理智，詐騙集團最愛你這一款！';
+        } else if (s4.w3StockLoss && s4.stockInvested >= 5000) {
+          title = '少年股神變韭菜';
+          emoji = '🥬';
+          subtitle = '聽信明牌 All-in 飆股，結果直接被市場割成新鮮韭菜！';
+        } else if (s4.happy < 45 && s4.cash >= 4000) {
+          title = '極端守財苦行僧';
+          emoji = '🪙';
+          subtitle = '錢是守住了，但你過得比古人還辛苦，偶爾也要善待自己啊！';
+        } else if (s4.insured && s4.traps.length === 0) {
+          title = '穩健理財大師';
+          emoji = '🏆';
+          subtitle = '有保險、懂防詐、不透支，你是高年級理財界的頂尖強者！';
+        } else {
+          title = '防詐鋼鐵人';
+          emoji = '🛡️';
+          subtitle = '雖然經歷了一點風浪，但你成功守住底線沒被詐騙擊倒！';
+        }
+
+        setApp(`
+          <div class="bg-white rounded-3xl p-6 border-4 border-[#52ad8f] card-shadow text-center relative overflow-hidden">
+            <div class="text-xs font-bold tracking-widest text-mint-dark uppercase mb-1">KATECADEMY 理財生存結業證書</div>
+            <div class="text-6xl my-3">${emoji}</div>
+            <div class="text-xs text-muted-cocoa font-bold">你的專屬理財性格稱號</div>
+            <h2 class="text-3xl font-black text-cocoa mt-1 mb-2">【${title}】</h2>
+            <p class="text-sm sm:text-base text-muted-cocoa mb-5">${subtitle}</p>
+
+            <div class="grid grid-cols-3 gap-2 mb-5">
+              <div class="bg-[#f6fbf9] p-3 rounded-xl border border-mint">
+                <div class="text-xs text-muted-cocoa font-bold">最終淨資產</div>
+                <div class="text-lg font-black ${s4.cash < 0 ? 'text-coral' : 'text-mint-dark'}">${fmt(s4.cash)}</div>
+              </div>
+              <div class="bg-[#f6fbf9] p-3 rounded-xl border border-mint">
+                <div class="text-xs text-muted-cocoa font-bold">最終快樂值</div>
+                <div class="text-lg font-black text-cocoa">${s4.happy}</div>
+              </div>
+              <div class="bg-[#f6fbf9] p-3 rounded-xl border border-mint">
+                <div class="text-xs text-muted-cocoa font-bold">最終信用值</div>
+                <div class="text-lg font-black ${s4.credit < 80 ? 'text-coral' : 'text-mint-dark'}">${s4.credit}</div>
+              </div>
+            </div>
+
+            <div class="text-left bg-[#f6fbf9] p-4 rounded-xl border border-mint mb-6">
+              <div class="font-black text-sm text-cocoa mb-2">💥 本次「社會毒打」紀錄：</div>
+              ${s4.traps.length === 0
+                ? '<div class="text-sm text-mint-dark font-bold">✨ 零踩雷！你完美閃過所有社會陷阱！</div>'
+                : `<ul class="text-sm text-coral space-y-1.5 font-medium">${s4.traps.map(t => `<li>${t}</li>`).join('')}</ul>`
+              }
+            </div>
+
+            <div class="text-xs text-muted-cocoa mb-4">📸 歡迎截圖這張稱號卡，跟同學比比看誰最會理財！</div>
+
+            <div class="flex gap-3">
+              <button onclick="startStage4()" class="btn-outline flex-1 py-3 rounded-xl font-bold">🔄 挑戰不同稱號</button>
+              <button onclick="goHome()" class="btn-primary flex-1 py-3 rounded-xl font-bold">🏠 回首頁</button>
+            </div>
+          </div>
+        `);
+      }
+    }
+
+    function s4Week1(choice) {
+      s4.cash -= 6000;
+      if (choice === 'safe') {
+        s4.cash -= 1200;
+        s4.insured = true;
+        s4.happy -= 5;
+        s4.lastMsg = { emoji: '🛡️', isBad: false, title: '穩健開局！', text: '繳清必要帳單並買好意外險，雖然沒買潮牌外套有點小遺憾，但安全感滿滿。' };
+      } else if (choice === 'cc') {
+        s4.ccBill += 4000;
+        s4.happy += 20;
+        s4.lastMsg = { emoji: '🧥', isBad: false, title: '帥氣度 +100，卡費 +$4,000！', text: '穿上潮牌外套成為全場焦點！不過月底要記得準備錢繳信用卡費喔...' };
+      } else {
+        s4.happy -= 15;
+        s4.lastMsg = { emoji: '🪙', isBad: false, title: '極致省錢模式啟動', text: '你一毛多餘的錢都沒花，但沒有保險也沒有娛樂，心情有點悶。' };
+      }
+      s4.week = 2;
+      renderStage4();
+    }
+
+    function s4Week2(choice) {
+      if (choice === 'scam') {
+        s4.cash -= 999;
+        s4.happy -= 20;
+        s4.w2ScamHit = true;
+        s4.traps.push('📦 貪便宜買一頁式廣告耳機，被詐騙 $999 收到塑膠垃圾');
+        s4.lastMsg = { emoji: '💀', isBad: true, title: '中了一頁式詐騙毒打！', text: '貨到付款打開竟是劣質塑膠模型，賣家直接封鎖你，$999 打水漂！' };
+      } else if (choice === 'normal') {
+        s4.cash -= 500;
+        s4.happy += 5;
+        s4.lastMsg = { emoji: '🎧', isBad: false, title: '聰明避雷！', text: '實體店現場試聽 $500 搞定，省錢又完全不怕被騙！' };
+      } else {
+        s4.ccBill += 2000;
+        s4.happy += 12;
+        s4.lastMsg = { emoji: '🛒', isBad: false, title: '安全網購成功！', text: '在正規平台買到正品好安心，只是信用卡待繳又多了 $2,000。' };
+      }
+      s4.week = 3;
+      renderStage4();
+    }
+
+    function s4Week3(choice) {
+      let stockMsg = '';
+      if (choice === 'allin') {
+        s4.stockInvested = 5000;
+        const loss = 2000; // 跌 40%
+        s4.cash -= loss;
+        s4.w3StockLoss = true;
+        s4.traps.push('📉 聽信明牌 All-in 飆股，暴跌虧損 $2,000');
+        stockMsg = '飆股突然暴跌 40%，你慘賠 $2,000！';
+      } else if (choice === 'small') {
+        s4.stockInvested = 2000;
+        const loss = 800;
+        s4.cash -= loss;
+        s4.w3StockLoss = true;
+        stockMsg = '股市震盪小賠了 $800，還好你沒有 All-in！';
+      } else {
+        stockMsg = '你沒碰飆股，成功躲過股災！';
+      }
+
+      // 同時觸發突發意外 $3,500
+      let accMsg = '';
+      if (s4.insured) {
+        accMsg = '另外，你在操場扭傷腳掛急診花 $3,500，但因為第 1 週有買意外險，保險全額理賠 $0 負擔！';
+      } else {
+        s4.cash -= 3500;
+        s4.traps.push('🚑 沒買意外險，扭傷腳急診自掏腰包 $3,500');
+        accMsg = '雪上加霜！你在操場扭傷腳掛急診，因為沒買保險，被迫自掏腰包 $3,500！';
+      }
+
+      s4.lastMsg = {
+        emoji: s4.insured && choice === 'none' ? '✨' : '⚡',
+        isBad: !s4.insured || choice === 'allin',
+        title: '第 3 週雙重震撼！',
+        text: stockMsg + ' ' + accMsg
+      };
+      s4.week = 4;
+      renderStage4();
+    }
+
+    // 啟動首頁
+    goHome();
+  </script>
+</body>
+</html>
