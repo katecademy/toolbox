@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>看不懂的世界：沒有學校的那一天</title>
+  <style>
+    :root {
+      --parchment: #f6f1e7;
+      --parchment-deep: #ece3d2;
+      --paper-card: #fcf9f2;
+      --ink: #24201c;
+      --ink-soft: #5c5349;
+      --indigo: #2c3e50;
+      --indigo-light: #3e556d;
+      --vermilion: #b83b2d;
+      --vermilion-soft: #f9ebe9;
+      --ochre: #b58338;
+      --ochre-soft: #fbf4e4;
+      --sage: #4f6d5a;
+      --sage-soft: #edf3ef;
+      --border: #d8ccb8;
+      --shadow: 0 10px 30px rgba(36, 32, 28, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--parchment);
+      background-image:
+        radial-gradient(rgba(181, 131, 56, 0.08) 1px, transparent 0),
+        linear-gradient(180deg, #f6f1e7 0%, #eee6d6 100%);
+      background-size: 24px 24px, 100% 100%;
+      color: var(--ink);
+      font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.75;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .serif {
+      font-family: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+    }
+
+    /* 頂部 HUD 狀態列 */
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 241, 231, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .hud-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-chapter {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .coin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--ochre-soft);
+      border: 1px solid #dfc596;
+      color: #7d561c;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.25s ease;
+    }
+
+    .coin-badge.pulse {
+      transform: scale(1.08);
+    }
+
+    .lantern-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+
+    .lantern-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px dashed #bfb29c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: #b5a894;
+      background: rgba(255, 255, 255, 0.4);
+      transition: all 0.4s ease;
+    }
+
+    .lantern-dot.lit {
+      border-style: solid;
+      border-color: var(--vermilion);
+      background: var(--vermilion);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(184, 59, 45, 0.35);
+    }
+
+    /* 主容器 */
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      animation: fadeUp 0.45s ease-out;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 34px 36px;
+      }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 印章樣式 */
+    .seal-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--vermilion);
+      color: var(--vermilion);
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      transform: rotate(-3deg);
+      opacity: 0.88;
+      user-select: none;
+    }
+
+    .chapter-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .kicker-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--vermilion);
+      letter-spacing: 0.08em;
+    }
+
+    .scene-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0 0 14px;
+      line-height: 1.35;
+    }
+
+    .story-text {
+      font-size: 1.02rem;
+      color: var(--ink);
+      margin: 0 0 14px;
+    }
+
+    .npc-quote {
+      background: var(--parchment);
+      border-left: 4px solid var(--indigo);
+      padding: 12px 16px;
+      border-radius: 0 12px 12px 0;
+      margin: 14px 0 18px;
+      font-size: 0.98rem;
+      color: var(--indigo);
+    }
+
+    .npc-quote strong {
+      color: var(--ink);
+    }
+
+    /* 文盲迷霧文件元件 */
+    .artifact-wrapper {
+      background: #efe6d5;
+      background-image: linear-gradient(135deg, rgba(181, 131, 56, 0.08) 0%, rgba(36, 32, 28, 0.04) 100%);
+      border: 2px solid #c9b99e;
+      border-radius: 12px;
+      padding: 18px 18px 20px;
+      margin: 18px 0;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(133, 108, 72, 0.16);
+    }
+
+    .artifact-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .artifact-status-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(36, 32, 28, 0.1);
+      color: var(--ink-soft);
+      transition: all 0.4s ease;
+    }
+
+    .artifact-wrapper.revealed .artifact-status-pill {
+      background: var(--sage);
+      color: #fff;
+    }
+
+    .artifact-body {
+      position: relative;
+      min-height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px;
+    }
+
+    .artifact-fog {
+      width: 100%;
+      color: #2f2923;
+      font-size: 1.08rem;
+      line-height: 1.9;
+      letter-spacing: 0.14em;
+      filter: blur(4.4px);
+      opacity: 0.88;
+      user-select: none;
+      transition: opacity 0.65s ease, filter 0.65s ease;
+      position: relative;
+    }
+
+    /* 墨漬裝飾 */
+    .ink-blot {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(36, 32, 28, 0.16);
+      filter: blur(6px);
+      pointer-events: none;
+    }
+
+    .artifact-clear {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 12px;
+      background: rgba(252, 249, 242, 0.94);
+      border-radius: 8px;
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+      transition: opacity 0.65s ease, filter 0.65s ease;
+    }
+
+    .artifact-wrapper.revealed .artifact-fog {
+      opacity: 0;
+      filter: blur(10px);
+    }
+
+    .artifact-wrapper.revealed .artifact-clear {
+      opacity: 1;
+      filter: blur(0);
+      pointer-events: auto;
+    }
+
+    .clear-title {
+      font-weight: 900;
+      color: var(--vermilion);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .clear-text {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    /* 紅印章裝飾 */
+    .red-seal-svg {
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      width: 48px;
+      height: 48px;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    /* 第三幕雙藥包排版 */
+    .packet-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    @media (min-width: 560px) {
+      .packet-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .packet-box {
+      background: #e9dec9;
+      border: 1.5px solid #bfa987;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    /* 選項按鈕 */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 20px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.2s ease;
+      line-height: 1.5;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--indigo);
+      background: #f9f6ef;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px rgba(44, 62, 80, 0.08);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.99);
+    }
+
+    .choice-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--parchment-deep);
+      color: var(--indigo);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    /* 結果回饋區 */
+    .result-box {
+      background: var(--parchment);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 16px;
+      animation: fadeUp 0.35s ease-out;
+    }
+
+    .result-box.warn {
+      background: var(--vermilion-soft);
+      border-color: #e2b4ae;
+    }
+
+    .result-box.good {
+      background: var(--sage-soft);
+      border-color: #bfd3c6;
+    }
+
+    .result-heading {
+      font-weight: 900;
+      font-size: 1.06rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    /* 揭曉真相大按鈕 */
+    .reveal-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--indigo);
+      background: var(--indigo);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .reveal-btn:hover {
+      background: var(--indigo-light);
+      transform: translateY(-1px);
+    }
+
+    .reveal-btn.active {
+      background: #fff;
+      color: var(--indigo);
+    }
+
+    .next-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      background: var(--vermilion);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .next-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    /* 第四幕花費對比表 */
+    .cost-ledger {
+      background: var(--parchment);
+      border: 1.5px solid #cbbba0;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+
+    .ledger-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed #d5c7b0;
+      font-size: 0.94rem;
+    }
+
+    .ledger-row:last-child {
+      border-bottom: none;
+    }
+
+    .ledger-total {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 2px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    /* 結尾徽章網格 */
+    .badge-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    @media (min-width: 560px) {
+      .badge-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .takeaway-badge {
+      background: var(--parchment);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .takeaway-badge-title {
+      font-weight: 900;
+      color: var(--indigo);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .takeaway-badge-desc {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    .journey-log {
+      background: #f9f6ef;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+    }
+
+    .journey-log li {
+      margin-bottom: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部 HUD 狀態列 -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-inner">
+      <div class="hud-chapter">
+        <span class="seal-stamp" style="transform:none; font-size:0.7rem; padding:1px 5px;">體驗</span>
+        <span id="hud-chapter-label">第 1 / 4 幕</span>
+      </div>
+      <div class="hud-stats">
+        <div id="coin-badge" class="coin-badge">
+          <span>🪙</span>
+          <span>家裡銅錢：<span id="hud-coins">50</span> 文</span>
+        </div>
+        <div class="lantern-row" title="歷史體悟進度">
+          <span class="hidden sm:inline">體悟</span>
+          <span class="lantern-dot" id="dot-1">一</span>
+          <span class="lantern-dot" id="dot-2">二</span>
+          <span class="lantern-dot" id="dot-3">三</span>
+          <span class="lantern-dot" id="dot-4">四</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main id="app" class="container"></main>
+
+  <script>
+    // =========================================================================
+    // 遊戲狀態管理
+    // =========================================================================
+    const state = {
+      screen: 'intro', // intro | ch1 | ch2 | ch3 | ch4 | ending
+      coins: 50,
+      completed: [false, false, false, false],
+      journey: [],
+      chosen: false,
+      revealed: false,
+      currentChoiceObj: null
+    };
+
+    // 通用紅印章 SVG
+    const RED_SEAL_SVG = `
+      <svg class="red-seal-svg" viewBox="0 0 60 60" aria-hidden="true">
+        <rect x="4" y="4" width="52" height="52" rx="6" fill="none" stroke="#b83b2d" stroke-width="3.5"/>
+        <rect x="9" y="9" width="42" height="42" rx="3" fill="none" stroke="#b83b2d" stroke-width="1.2"/>
+        <text x="30" y="28" text-anchor="middle" fill="#b83b2d" font-size="14" font-weight="900" font-family="serif">官印</text>
+        <text x="30" y="45" text-anchor="middle" fill="#b83b2d" font-size="14" font-weight="900" font-family="serif">憑證</text>
+      </svg>
+    `;
+
+    // =========================================================================
+    // 四大篇章劇本資料
+    // =========================================================================
+    const CHAPTERS = {
+      ch1: {
+        index: 0,
+        label: '第 1 / 4 幕',
+        kicker: '第一幕・看不懂的契約',
+        title: '按個手印就好？',
+        intro: [
+          '一場大雨淹沒了村裡的稻田，家裡的米缸已經見底。為了撐過這個冬天，爹娘帶著你向村口最富有的王地主借糧借錢。',
+          '王地主很快拿出一張寫滿毛筆字的借據，旁邊放著鮮紅的印泥盒。可是，家裡沒有人上過學，這些字在你眼裡就像一團團歪扭的墨線。'
+        ],
+        quote: '<strong>王地主笑瞇瞇地拍拍你的肩：</strong>「鄰居一場，我哪會坑你們？利息很低啦，按個紅手印就能立刻拿糧回家！」',
+        artifact: {
+          header: '📜 王地主遞來的借據（你的文盲視角）',
+          fogHtml: `
+            <div class="ink-blot" style="width:46px;height:46px;top:10px;left:22%;"></div>
+            <div class="ink-blot" style="width:36px;height:36px;bottom:14px;right:26%;"></div>
+            <div class="serif">
+              立借據人某某，茲因水患無糧，向王府借銀若干。<br>
+              議定每月息銀伍分，利上加利，逾限三日未清償者，<br>
+              願將祖傳水田三畝抵償，絕無異議，恐口無憑，立字為據。
+            </div>
+          `,
+          clearTitle: '🔍 現代識字視角還原・借據真相',
+          clearText: '「月息五分（利滾利），逾期三日未還，以祖傳田地抵債。」'
+        },
+        choices: [
+          {
+            letter: 'A',
+            text: '相信地主，直接按手印拿錢（省錢又省事）',
+            coinDelta: 0,
+            tone: 'warn',
+            resultTitle: '按完手印的代價……',
+            resultText: '你沾了紅印泥按下去，順利拿回救命的糧食。沒想到三個月後，王地主帶著打手上門算帳，說借據上寫的是「利滾利」，還差三天逾期就要收走家裡唯一的田地！你們百口莫辯，因為手印是自己按的。',
+            summary: '第一幕：看不懂借據直接按了手印，差點賠掉祖傳田地。'
+          },
+          {
+            letter: 'B',
+            text: '花 25 文錢，請街角的代書幫忙念出來（會花掉家裡一半積蓄！）',
+            coinDelta: -25,
+            tone: 'good',
+            resultTitle: '心痛的 25 文錢，救了全家！',
+            resultText: '你咬牙掏出家裡一半的銅錢請代書唸出來。代書臉色一變，悄悄告訴你這是會吞掉田地的陷阱借據！你嚇得收回手印，雖然痛失 25 文買米錢，但保住了家裡賴以維生的土地。',
+            summary: '第一幕：咬牙花 25 文請代書念借據，保住家產卻大傷元氣。'
+          },
+          {
+            letter: 'C',
+            text: '請隔壁「好像認得幾個字」的阿伯幫忙看',
+            coinDelta: 0,
+            tone: 'warn',
+            resultTitle: '一知半解反而更危險……',
+            resultText: '阿伯瞇著眼看了半天，只認得「借」、「米」、「三」這幾個字，便拍胸脯說：「寫得很清楚啦，沒問題！」你放心地按了手印，幾個月後地主上門催收高利貸時，阿伯也只能愧疚地直嘆氣。',
+            summary: '第一幕：請半文盲阿伯幫忙看契約，仍沒避開高利貸陷阱。'
+          }
+        ]
+      },
+
+      ch2: {
+        index: 1,
+        label: '第 2 / 4 幕',
+        kicker: '第二幕・謠言滿天飛',
+        title: '城門口的紅印告示',
+        intro: [
+          '這天清晨，縣衙的差役在城門口貼了一張蓋著大紅官印的新告示，敲了兩聲鑼就走了。',
+          '告示前很快擠滿了村民，大家伸長脖子盯著黑壓壓的毛筆字，卻沒有一個人看得懂。焦急的人群裡，各種可怕的猜測開始像野火一樣傳開：'
+        ],
+        quote: '<strong>人群議論紛紛：</strong>「完了！是不是要加徵重稅了？」、「我表哥說邊境打仗，官府要來抓壯丁！」、「不對不對，聽說隔壁鎮鬧瘟疫，明天就要封村了！」',
+        artifact: {
+          header: '📢 城門口的官府告示（你的文盲視角）',
+          fogHtml: `
+            <div class="ink-blot" style="width:50px;height:50px;top:8px;right:18%;"></div>
+            <div class="serif">
+              特授縣正堂曉諭事：照得本縣日前連降暴雨，田禾受損。<br>
+              本縣體恤災民疾苦，特於今日午時前，在縣衙門前<br>
+              免費發放賑災米五斗，凡受災戶皆可領取，逾時不候！
+            </div>
+          `,
+          clearTitle: '🔍 現代識字視角還原・官府告示真相',
+          clearText: '「體恤水災，今午時前於縣衙免費發放賑災米五斗，逾時不候。」'
+        },
+        choices: [
+          {
+            letter: 'A',
+            text: '跟著大家恐慌，趕快賤價賣掉家裡剩下的米準備逃難',
+            coinDelta: -10,
+            tone: 'warn',
+            resultTitle: '恐慌讓你白白損失了口糧與銅錢！',
+            resultText: '你們信了「要封村打仗」的謠言，慌忙低價賣掉家當換路費，虧了 10 文錢。直到傍晚才聽說根本沒打仗，反而是官府在發免費救災米，卻早已經過了領取時間……',
+            summary: '第二幕：被人群謠言嚇到賤價賣糧，錯過了免費賑災米。'
+          },
+          {
+            letter: 'B',
+            text: '不想理會亂七八糟的謠言，直接回家繼續種田',
+            coinDelta: 0,
+            tone: 'warn',
+            resultTitle: '避開了恐慌，卻也錯過了救命的資訊',
+            resultText: '你沒有跟著盲目逃難，守住了家裡原本的米。但因為看不懂告示，你完全不知道縣衙正在發免費的五斗賑災米，等晚上鄰居提著米袋回來時，一切都來不及了。',
+            summary: '第二幕：不信謠言回家務農，卻因看不懂告示錯過免費賑災米。'
+          },
+          {
+            letter: 'C',
+            text: '留在城門口苦等半天，直到有路過的識字商人幫忙念',
+            coinDelta: 0,
+            tone: 'good',
+            resultTitle: '好不容易等到識字人，卻差點來不及！',
+            resultText: '你在太陽下苦苦等了兩個多時辰，終於攔下一位路過的布商幫忙唸出告示！你拚命跑去縣衙，剛好趕在收攤前領到最後一點賑災米——但你心裡好震撼：只因為不識字，好事差點變成一場災難。',
+            summary: '第二幕：苦等識字商人幫忙念告示，驚險趕上領取賑災米。'
+          }
+        ]
+      },
+
+      ch3: {
+        index: 2,
+        label: '第 3 / 4 幕',
+        kicker: '第三幕・沒有科學與醫療常識',
+        title: '高燒不退的妹妹',
+        intro: [
+          '半夜裡，七歲的妹妹突然發起高燒，抱著肚子直喊痛。村裡沒有醫生、沒有醫院，更沒有健康教育課本或網路可以查「發燒怎麼辦」。',
+          '翻遍家裡，只找到兩包以前留下來、寫著潦草字跡的舊藥包。就在此時，門外傳來搖鈴聲——一位雲遊道士正在兜售「神仙符水」，鄰居都發誓說喝了就能退燒驅邪。'
+        ],
+        quote: '<strong>焦急的鄰居阿婆勸你：</strong>「去年我孫子發高燒，就是喝了道長的符水才好的！才 15 文錢，快買一碗給妹妹壓驚吧！」',
+        artifact: {
+          header: '🧪 家裡剩下的兩包舊藥（你的文盲視角）',
+          isDoublePacket: true,
+          fogHtml: `
+            <div class="packet-grid">
+              <div class="packet-box">
+                <div style="font-size:0.78rem;color:#6b5b4d;margin-bottom:4px;">舊藥包（甲）</div>
+                <div class="serif">巴豆霜・大瀉之劑・切忌虛弱者服</div>
+              </div>
+              <div class="packet-box">
+                <div style="font-size:0.78rem;color:#6b5b4d;margin-bottom:4px;">舊藥包（乙）</div>
+                <div class="serif">跌打紅藥散・僅供外敷・嚴禁內服</div>
+              </div>
+            </div>
+          `,
+          clearTitle: '🔍 現代識字視角還原・兩包藥的真相',
+          clearText: '藥包（甲）是「巴豆瀉藥（喝了會嚴重腹瀉脫水）」；藥包（乙）是「外敷跌打藥（不可內服）」！'
+        },
+        choices: [
+          {
+            letter: 'A',
+            text: '花 15 文買「神仙符水」，反正大家都說有效，死馬當活馬醫',
+            coinDelta: -15,
+            tone: 'warn',
+            resultTitle: '不是迷信，而是無助時唯一的稻草',
+            resultText: '你花了 15 文買下燒了符紙的灰水。妹妹喝完拉了幾次肚子，折騰到天亮才靠自己的免疫力慢慢退燒。其實當年的大人不是笨才信符水，而是在沒有醫療與科學知識的年代，那是他們唯一抓得住的希望。',
+            summary: '第三幕：花 15 文買下神仙符水，體會到無醫無藥時的無助。'
+          },
+          {
+            letter: 'B',
+            text: '省下 15 文，憑記憶猜其中一包舊藥草煎給妹妹喝',
+            coinDelta: 0,
+            tone: 'warn',
+            resultTitle: '看不懂藥名，差點釀成大禍！',
+            resultText: '你挑了一包聞起來像草藥的煎給妹妹喝，沒想到妹妹喝完立刻上吐下瀉、嘴唇發白！你嚇得渾身發抖，這才知道「看不懂字」在生病時真的會要人命。',
+            summary: '第三幕：憑記憶亂煎舊藥包給妹妹喝，差點造成嚴重危險。'
+          },
+          {
+            letter: 'C',
+            text: '不買符水也不亂餵藥，自己燒開水、用濕布幫妹妹擦額頭降溫',
+            coinDelta: 0,
+            tone: 'good',
+            resultTitle: '最冷靜的判斷，但整夜煎熬無比',
+            resultText: '你不敢亂餵看不懂的藥，也不敢讓妹妹喝混著紙灰的符水，只能一整夜不睡，反覆用溫濕布替她擦拭並餵溫開水。天亮時妹妹終於退燒了，但沒人知道若病情更重，沒有醫生的村子該怎麼辦。',
+            summary: '第三幕：拒絕符水與不明舊藥，用溫水與濕布徹夜照顧妹妹退燒。'
+          }
+        ]
+      },
+
+      ch4: {
+        index: 3,
+        label: '第 4 / 4 幕',
+        kicker: '第四幕・知識的門檻',
+        title: '私塾窗外的偷聽者',
+        intro: [
+          '經歷了借據、告示與妹妹生病的事，你比任何人都渴望「學會認字」。這天你挑柴經過鎮上的私塾，忍不住停在圍牆窗外，聽著裡頭有錢人家的孩子整齊地朗讀書聲。',
+          '你鼓起勇氣向門口的老先生打聽拜師的費用，算盤一打，你卻沉默了——在沒有公立學校的時代，讀書並不是「想不想」的問題，而是一道高不可攀的門檻。'
+        ],
+        quote: '<strong>私塾老先生溫和地嘆了口氣：</strong>「孩子，老夫看你眼神機靈，是個讀書的料。但紙筆墨硯、四季束脩，再加上你少去下田的那份工，這筆帳……你得和家裡商量啊。」',
+        isCostScreen: true,
+        choices: [
+          {
+            letter: 'A',
+            text: '每天趁挑柴的空檔躲在窗外偷聽，用樹枝在泥地上練字',
+            coinDelta: 0,
+            tone: 'good',
+            resultTitle: '泥地上的字跡，證明你從來不笨',
+            resultText: '你沒有錢買紙筆，也沒有資格坐進教室，但你靠著在窗外偷聽，一年下來竟也歪歪扭扭地認得了上百個常用字。你只是缺一張課桌，從來不缺聰明才智。',
+            summary: '第四幕：在私塾窗外偷聽、用樹枝在泥地練字，靠毅力自學。'
+          },
+          {
+            letter: 'B',
+            text: '認清現實放棄讀書，專心跟著大人下田賺錢養家',
+            coinDelta: 0,
+            tone: 'warn',
+            resultTitle: '不是不想學，是活下去更迫切',
+            resultText: '你多看了一眼教室裡雪白的宣紙，轉身扛起鋤頭走向田裡。後世的人或許會笑你一輩子大字不識，卻不知道為了讓全家人吃飽，你連走進教室的門票都買不起。',
+            summary: '第四幕：為了讓全家活下去，無奈放棄讀書專心務農。'
+          },
+          {
+            letter: 'C',
+            text: '自己扛起家計，把省吃儉用存下的錢送最小的妹妹去拜師',
+            coinDelta: 0,
+            tone: 'good',
+            resultTitle: '把讀書的微光，交給下一個希望',
+            resultText: '你決定自己多打一份零工，把全家的希望押在年紀最小的妹妹身上。「只要家裡有一個人識字，以後就不會再被欺負了！」這是許多古代家庭最真實的無奈與溫柔。',
+            summary: '第四幕：自己扛起家計，存錢送妹妹進私塾，為家族點亮識字微光。'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 畫面更新與核心邏輯
+    // =========================================================================
+    function updateHUD() {
+      const hud = document.getElementById('hud');
+      if (state.screen === 'intro' || state.screen === 'ending') {
+        hud.classList.add('hidden');
+        return;
+      }
+      hud.classList.remove('hidden');
+      const ch = CHAPTERS[state.screen];
+      document.getElementById('hud-chapter-label').textContent = ch.label;
+      document.getElementById('hud-coins').textContent = state.coins;
+
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById(`dot-${i + 1}`);
+        if (state.completed[i]) {
+          dot.classList.add('lit');
+        } else {
+          dot.classList.remove('lit');
+        }
+      }
+    }
+
+    function animateCoins() {
+      const badge = document.getElementById('coin-badge');
+      badge.classList.add('pulse');
+      setTimeout(() => badge.classList.remove('pulse'), 300);
+    }
+
+    function render() {
+      updateHUD();
+      const app = document.getElementById('app');
+
+      if (state.screen === 'intro') {
+        app.innerHTML = renderIntro();
+      } else if (state.screen === 'ending') {
+        app.innerHTML = renderEnding();
+      } else {
+        app.innerHTML = renderChapter(CHAPTERS[state.screen]);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderIntro() {
+      return `
+        <div class="card" style="text-align:center;">
+          <div style="margin-bottom:14px;">
+            <span class="seal-stamp">歷史情境體驗</span>
+          </div>
+          <h1 class="serif" style="font-size:1.85rem;font-weight:900;margin:0 0 8px;color:var(--ink);line-height:1.3;">
+            看不懂的世界：<br>沒有學校的那一天
+          </h1>
+          <p style="color:var(--vermilion);font-weight:700;font-size:0.95rem;margin:0 0 22px;letter-spacing:0.06em;">
+            ── 教育普及前的生存體驗 ──
+          </p>
+
+          <div style="text-align:left;background:var(--parchment);border:1.5px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:22px;">
+            <p class="story-text" style="margin-bottom:10px;">
+              我們有時候會覺得：「以前的人怎麼這麼容易被騙？怎麼會相信謠言跟符水？」
+            </p>
+            <p class="story-text" style="margin-bottom:0;">
+              現在，請暫時關掉你的手機、忘記你學過的國字與自然課。你將帶著家裡僅剩的 <strong>50 文銅錢</strong>，走進還沒有義務教育的時代——當眼前的文件全是一團看不懂的墨漬時，你會怎麼保護家人？
+            </p>
+          </div>
+
+          <div style="font-size:0.86rem;color:var(--ink-soft);margin-bottom:20px;">
+            ✨ 本體驗沒有分數對錯，只需憑直覺做出你的選擇。
+          </div>
+
+          <button class="next-btn" onclick="startGame()">
+            踏入沒有學校的時代 ➔
+          </button>
+        </div>
+      `;
+    }
+
+    function renderChapter(ch) {
+      const paragraphs = ch.intro.map(p => `<p class="story-text">${p}</p>`).join('');
+
+      let middleBlock = '';
+      if (ch.artifact) {
+        const revealedClass = state.revealed ? 'revealed' : '';
+        middleBlock = `
+          <div id="artifact-box" class="artifact-wrapper ${revealedClass}">
+            <div class="artifact-header">
+              <span>${ch.artifact.header}</span>
+              <span class="artifact-status-pill">${state.revealed ? '已還原現代視角' : '文盲迷霧中'}</span>
+            </div>
+            <div class="artifact-body">
+              <div class="artifact-fog">
+                ${ch.artifact.fogHtml}
+              </div>
+              <div class="artifact-clear">
+                <div class="clear-title">${ch.artifact.clearTitle}</div>
+                <div class="clear-text">${ch.artifact.clearText}</div>
+              </div>
+              ${ch.artifact.isDoublePacket ? '' : RED_SEAL_SVG}
+            </div>
+          </div>
+        `;
+      } else if (ch.isCostScreen) {
+        const shortfall = Math.max(0, 120 - state.coins);
+        middleBlock = `
+          <div class="cost-ledger">
+            <div style="font-weight:900;color:var(--indigo);margin-bottom:8px;font-size:0.95rem;">
+              🧮 私塾一年讀書花費 vs. 家裡現有積蓄
+            </div>
+            <div class="ledger-row"><span>拜師學費（四季束脩與節禮）</span><strong>60 文</strong></div>
+            <div class="ledger-row"><span>毛筆、墨條、草紙與課本</span><strong>25 文</strong></div>
+            <div class="ledger-row"><span>少一人下田耕作的收成損失</span><strong>35 文</strong></div>
+            <div class="ledger-total" style="color:var(--vermilion);">
+              <span>一年讀書總代價</span><span>120 文</span>
+            </div>
+            <div class="ledger-row" style="margin-top:6px;padding-top:8px;border-top:1px dashed var(--border);">
+              <span>你家目前僅剩銅錢</span>
+              <strong style="color:var(--indigo);">${state.coins} 文（還差 ${shortfall} 文）</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      let bottomSection = '';
+      if (!state.chosen) {
+        bottomSection = `
+          <div class="choices-list">
+            ${ch.choices.map((c, idx) => `
+              <button class="choice-btn" onclick="selectChoice(${idx})">
+                <span class="choice-letter">${c.letter}</span>
+                <span>${c.text}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const c = state.currentChoiceObj;
+        const coinNote = c.coinDelta < 0
+          ? `<div style="margin-top:8px;font-size:0.88rem;font-weight:700;color:var(--vermilion);">🪙 家裡銅錢減少了 ${Math.abs(c.coinDelta)} 文（剩餘 ${state.coins} 文）</div>`
+          : '';
+
+        const revealBtnHtml = ch.artifact ? `
+          <button class="reveal-btn ${state.revealed ? 'active' : ''}" onclick="toggleReveal()">
+            ${state.revealed ? '🌫️ 切換回文盲迷霧視角' : '🔍 開啟現代識字視角（還原文件真相）'}
+          </button>
+        ` : '';
+
+        const nextLabel = ch.index < 3 ? `繼續前往第 ${ch.index + 2} 幕 ➔` : '翻開最終體悟 ➔';
+
+        bottomSection = `
+          <div class="result-box ${c.tone}">
+            <div class="result-heading">${c.resultTitle}</div>
+            <div style="font-size:0.97rem;line-height:1.7;">${c.resultText}</div>
+            ${coinNote}
+          </div>
+          ${revealBtnHtml}
+          <button class="next-btn" onclick="nextChapter()">${nextLabel}</button>
+        `;
+      }
+
+      return `
+        <div class="card">
+          <div class="chapter-kicker">
+            <span class="kicker-tag">${ch.kicker}</span>
+            <span class="seal-stamp">${ch.label}</span>
+          </div>
+          <h2 class="serif scene-title">${ch.title}</h2>
+          ${paragraphs}
+          <div class="npc-quote">${ch.quote}</div>
+          ${middleBlock}
+          ${bottomSection}
+        </div>
+      `;
+    }
+
+    function renderEnding() {
+      return `
+        <div class="card">
+          <div style="text-align:center;margin-bottom:18px;">
+            <span class="seal-stamp">歷史體悟完成</span>
+            <h1 class="serif" style="font-size:1.75rem;font-weight:900;margin:12px 0 6px;color:var(--ink);">
+              原來，古人一點都不笨
+            </h1>
+            <p style="font-size:0.95rem;color:var(--ink-soft);margin:0;">
+              你帶著剩餘的 <strong>${state.coins} 文銅錢</strong>，走完了沒有學校的這四幕。
+            </p>
+          </div>
+
+          <p class="story-text">
+            當眼前的文件是一片模糊、沒有學校教科學常識、也沒有管道查證謠言時，就算是最聰明的人，也只能靠猜測、靠鄰居口耳相傳，甚至在絕望中抓住符水當作希望。
+          </p>
+          <p class="story-text">
+            今天我們覺得理所當然的「上學」，其實默默替我們擋掉了無數看不見的風險：
+          </p>
+
+          <div class="badge-grid">
+            <div class="takeaway-badge">
+              <div class="takeaway-badge-title">📜 識字能力</div>
+              <div class="takeaway-badge-desc">看得懂契約與條文，不再因為盲簽手印而被輕易欺騙。</div>
+            </div>
+            <div class="takeaway-badge">
+              <div class="takeaway-badge-title">📢 資訊判讀</div>
+              <div class="takeaway-badge-desc">能自己閱讀公告與查證消息，不再被滿天飛的謠言牽著走。</div>
+            </div>
+            <div class="takeaway-badge">
+              <div class="takeaway-badge-title">🔬 科學常識</div>
+              <div class="takeaway-badge-desc">了解基本的健康與醫療觀念，不再盲目依賴不明偏方。</div>
+            </div>
+            <div class="takeaway-badge">
+              <div class="takeaway-badge-title">🏫 教育平權</div>
+              <div class="takeaway-badge-desc">義務教育讓每個孩子都能走進教室，知識不再是有錢人的專利。</div>
+            </div>
+          </div>
+
+          <div class="journey-log">
+            <div style="font-weight:800;color:var(--ink);margin-bottom:6px;">📖 你的這趟生存足跡：</div>
+            <ul style="margin:0;padding-left:20px;">
+              ${state.journey.map(item => `<li>${item}</li>`).join('')}
+            </ul>
+          </div>
+
+          <button class="next-btn" style="background:var(--indigo);" onclick="restartGame()">
+            🔄 再體驗一次不同選擇
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 互動控制函式
+    // =========================================================================
+    function startGame() {
+      state.screen = 'ch1';
+      state.coins = 50;
+      state.completed = [false, false, false, false];
+      state.journey = [];
+      state.chosen = false;
+      state.revealed = false;
+      state.currentChoiceObj = null;
+      render();
+    }
+
+    function selectChoice(idx) {
+      const ch = CHAPTERS[state.screen];
+      const choice = ch.choices[idx];
+      state.chosen = true;
+      state.revealed = false;
+      state.currentChoiceObj = choice;
+      state.coins = Math.max(0, state.coins + choice.coinDelta);
+      state.completed[ch.index] = true;
+      state.journey.push(choice.summary);
+      render();
+      if (choice.coinDelta !== 0) {
+        animateCoins();
+      }
+    }
+
+    function toggleReveal() {
+      state.revealed = !state.revealed;
+      const box = document.getElementById('artifact-box');
+      if (box) {
+        box.classList.toggle('revealed', state.revealed);
+        const pill = box.querySelector('.artifact-status-pill');
+        if (pill) {
+          pill.textContent = state.revealed ? '已還原現代視角' : '文盲迷霧中';
+        }
+      }
+      const btn = document.querySelector('.reveal-btn');
+      if (btn) {
+        btn.classList.toggle('active', state.revealed);
+        btn.textContent = state.revealed
+          ? '🌫️ 切換回文盲迷霧視角'
+          : '🔍 開啟現代識字視角（還原文件真相）';
+      }
+    }
+
+    function nextChapter() {
+      const order = ['ch1', 'ch2', 'ch3', 'ch4', 'ending'];
+      const curIdx = order.indexOf(state.screen);
+      state.screen = order[curIdx + 1];
+      state.chosen = false;
+      state.revealed = false;
+      state.currentChoiceObj = null;
+      render();
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    // 初始渲染
+    render();
+  </script>
+</body>
+</html>
