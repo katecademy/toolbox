@@ -1,0 +1,31 @@
+/* =========================================================================
+KateCademy 積分系統｜星光幾何文具風（Starry Pop Stationery）變數總控台
+日後想微調配色、字體或邊框粗細，只需要修改這個檔案！
+========================================================================= */
+
+:root {
+/* 1. 底色與文字色 */
+--bg-paper: #fcfbf8;
+--bg-card: #ffffff;
+--ink: #2b3340;
+--ink-muted: #647082;
+--border-soft: #e2dfd7;
+
+/* 2. 主框架丹寧藍 */
+--denim: #3d6b99;
+--denim-dark: #2c5278;
+--denim-soft: #e9f1f8;
+
+/* 3. 五大活力跳色 */
+--pop-orange: #e86c3a;
+--pop-yellow: #f7c53b;
+--pop-mint: #8ec7b7;
+--pop-pink: #f4a8b8;
+--pop-lavender: #c9b3e0;
+--pop-red: #e04f4f;
+
+/* 4. 字體設定 */
+--font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+--font-display: 'Fredoka', 'Noto Sans TC', sans-serif;
+--font-script: 'Caveat', cursive;
+}
