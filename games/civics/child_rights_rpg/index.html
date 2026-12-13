@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>時光回聲：被遺忘的童年</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-charcoal: #1a1816;
+      --paper: #f4ede1;
+      --paper-dark: #e8dcc8;
+      --ink: #2c241d;
+      --ink-muted: #6b5b4d;
+      --crimson: #8c2d2d;
+      --bronze: #b08d57;
+      --bronze-light: #d4b886;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-charcoal);
+      background-image: radial-gradient(circle at 50% 0%, #2a2521 0%, #1a1816 70%);
+      color: var(--paper);
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .font-serif-tc {
+      font-family: 'Noto Serif TC', Georgia, serif;
+    }
+
+    /* 羊皮紙卡片質感 */
+    .parchment-card {
+      background-color: var(--paper);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(176,141,87,0.08) 100%);
+      color: var(--ink);
+      border: 1px solid rgba(176, 141, 87, 0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(176, 141, 87, 0.12);
+    }
+
+    .choice-btn {
+      background-color: rgba(255, 252, 246, 0.78);
+      color: var(--ink);
+      border: 1.5px solid rgba(176, 141, 87, 0.55);
+      transition: all 0.22s ease;
+    }
+
+    .choice-btn:hover {
+      background-color: #ffffff;
+      border-color: var(--crimson);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(44, 36, 29, 0.12);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* 柔和淡入動畫 */
+    @keyframes gentleFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: gentleFadeIn 0.65s ease-out forwards;
+    }
+
+    .fade-in-delay {
+      opacity: 0;
+      animation: gentleFadeIn 0.75s ease-out 0.25s forwards;
+    }
+
+    /* 徽章微光效果 */
+    .badge-lit {
+      background: linear-gradient(135deg, rgba(176,141,87,0.22), rgba(212,184,134,0.12));
+      border: 1px solid rgba(212,184,134,0.65);
+      color: #f3dfb6;
+      box-shadow: 0 0 14px rgba(176,141,87,0.25);
+    }
+
+    .badge-dim {
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed rgba(244,237,225,0.2);
+      color: rgba(244,237,225,0.35);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- 頂部狀態列（遊玩篇章時顯示） -->
+  <header id="game-header" class="hidden sticky top-0 z-40 bg-[#1a1816]/95 backdrop-blur border-b border-[#b08d57]/30 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button onclick="goHome()" class="px-3 py-1.5 rounded-lg bg-[#2a2521] hover:bg-[#38312b] border border-[#b08d57]/40 text-xs sm:text-sm text-[#e8dcc8] transition cursor-pointer">
+          ← 時光地圖
+        </button>
+        <div id="header-chapter-title" class="font-serif-tc font-bold text-sm sm:text-base text-[#d4b886] truncate max-w-[180px] sm:max-w-xs">
+          第一章
+        </div>
+      </div>
+
+      <!-- 低調狀態欄：體力與心火 -->
+      <div class="flex items-center gap-4 text-xs sm:text-sm">
+        <div class="flex items-center gap-2">
+          <span class="text-[#c5b6a3]">體力</span>
+          <div class="w-16 sm:w-20 h-2 bg-[#2d2824] rounded-full overflow-hidden border border-[#b08d57]/30">
+            <div id="bar-stamina" class="h-full bg-[#9e4747] transition-all duration-500" style="width: 70%"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[#c5b6a3]">心火</span>
+          <div class="w-16 sm:w-20 h-2 bg-[#2d2824] rounded-full overflow-hidden border border-[#b08d57]/30">
+            <div id="bar-hope" class="h-full bg-[#d4a359] transition-all duration-500" style="width: 70%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main id="app" class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-10 flex flex-col justify-center">
+    <!-- 由 JS 動態渲染 -->
+  </main>
+
+  <!-- 自訂確認重設彈窗（不使用原生 confirm） -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="parchment-card rounded-2xl max-w-sm w-full p-6 text-center">
+      <div class="font-serif-tc text-xl font-bold text-[#2c241d] mb-2">清除所有時光紀錄？</div>
+      <p class="text-sm text-[#6b5b4d] mb-6 leading-relaxed">
+        這將會熄滅已點亮的權利微光與通關標記，讓你重新展開旅程。
+      </p>
+      <div class="flex gap-3">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl border border-[#b08d57] text-[#2c241d] font-bold text-sm hover:bg-[#e8dcc8] transition cursor-pointer">
+          先不要
+        </button>
+        <button onclick="confirmResetProgress()" class="flex-1 py-2.5 rounded-xl bg-[#8c2d2d] text-[#f4ede1] font-bold text-sm hover:bg-[#732323] transition cursor-pointer">
+          確定清除
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 兒童權利公約（CRC）權利微光定義
+    // =========================================================================
+    const RIGHTS_BADGES = {
+      no_violence: {
+        id: 'no_violence',
+        icon: '🕊️',
+        name: '免於暴力權',
+        desc: '兒童有權免受任何形式的身體或精神暴力、虐待與不當體罰。'
+      },
+      no_exploitation: {
+        id: 'no_exploitation',
+        icon: '⚖️',
+        name: '免於經濟剝削權',
+        desc: '兒童有權免於從事危險、妨礙身心發展或剝奪受教機會的勞動。'
+      },
+      education: {
+        id: 'education',
+        icon: '📖',
+        name: '受教育權',
+        desc: '無論性別與家境，每個兒童都享有平等接受教育的權利。'
+      },
+      expression: {
+        id: 'expression',
+        icon: '💬',
+        name: '表意權',
+        desc: '凡涉及兒童自身切身利益的事務，兒童都有權表達意見並被傾聽。'
+      },
+      rest_play: {
+        id: 'rest_play',
+        icon: '🪁',
+        name: '休息與遊戲權',
+        desc: '兒童有權享有充分的休息、休閒時間，以及適合年齡的遊戲生活。'
+      },
+      health_safety: {
+        id: 'health_safety',
+        icon: '🌿',
+        name: '健康與安全權',
+        desc: '兒童享有在安全環境中成長，並獲得妥善醫療與營養照顧的權利。'
+      }
+    };
+
+    // =========================================================================
+    // 2. 三大歷史篇章劇本資料
+    // =========================================================================
+    const CHAPTERS = {
+      suzhou: {
+        id: 'suzhou',
+        era: '1780年代・大清蘇州',
+        title: '第一章：三年四個月',
+        subtitle: '10歲的藥鋪學徒・阿福',
+        coverIcon: '🏮',
+        preview: '一紙「關書」按了紅手印，父母便轉身離去。在藥香與戒尺之間，三年四個月究竟有多長？',
+        initStamina: 75,
+        initHope: 70,
+        badges: ['no_violence', 'no_exploitation'],
+        historyNote: {
+          title: '歷史註記：傳統學徒制與「關書」',
+          body: '在清代與早期華人社會，貧苦家庭常將年僅八、九歲的孩子送去店鋪當學徒，並簽下俗稱「關書」的契約。傳統規矩「三年出師，四個月謝師」，期間不僅沒有工錢，學徒還得包辦倒夜壺、劈柴、煮飯等雜役，且契約常寫明「任憑師父管教，逃跑或中途退學須賠償飯錢」。孩子在當時被視為家庭的勞動力，而非擁有獨立權利的個體。'
+        },
+        nodes: {
+          start: {
+            scene: '寅時（清晨四點）・蘇州城南回春堂',
+            text: '天還沒亮，巷口打更的梆子聲剛遠去。你縮在藥鋪後院的草蓆上，冷得直打哆嗦。門板突然被敲得砰砰響——是掌櫃的聲音：「阿福！太陽都要曬屁股了，還不起來倒夜壺、劈柴生火！」\n\n你才十歲，昨晚切藥材切到亥時才睡。看著牆角那張父母簽下、寫著「三年四個月，無薪管飯，任憑管教」的紅印關書，你深吸一口冷氣。',
+            choices: [
+              { text: '立刻咬牙爬起來，先去倒夜壺再劈柴', stamina: -12, hope: -4, next: 'n2', reply: '寒風像小刀一樣割在臉上。你提著沉甸甸的木桶往巷尾走，手臂痠得發抖，心裡卻不敢有任何怨言。' },
+              { text: '多賴在被窩裡喘一口氣，想再暖和半刻鐘', stamina: -5, hope: -10, next: 'n2', reply: '門突然被推開，大師兄一桶冷水潑在床腳：「想吃竹筍炒肉絲嗎？」你嚇得赤腳跳起來，連鞋都差點穿反。' }
+            ]
+          },
+          n2: {
+            scene: '午時・藥鋪切藥房',
+            text: '整整一個上午，你都在幫師父把曬乾的當歸與黃耆切成薄片。藥刀沉重又鋒利，你的虎口已經磨出水泡。正當你眼神一花，刀鋒一滑，左手食指劃開了一道口子，鮮血立刻滴在雪白的藥片上。\n\n師父正背對著你抓藥，還沒發現。但這批藥材是城裡大戶人家訂的。',
+            choices: [
+              { text: '趕緊用衣角按住傷口，悄悄把沾血的藥片挑出來', stamina: -10, hope: -5, next: 'n3', reply: '你忍著火辣辣的痛把血擦乾淨，假裝沒事繼續切。指頭一碰藥汁就刺痛難耐，但至少沒挨罵。' },
+              { text: '小聲向師父稟報手指割傷，問能不能討點止血藥粉', stamina: -8, hope: -12, next: 'n3', reply: '師父轉過身皺眉看了一眼：「毛手毛腳！弄髒的藥材算誰的？」他丟給你一小撮灶灰按傷口，並要你切完這筐才准吃午飯。' }
+            ]
+          },
+          n3: {
+            scene: '戌時（晚上八點）・打烊後的櫃檯',
+            text: '店門終於上了門板。你擦完最後一張長凳，看見櫃檯上攤開著一本《本草綱目》。你從沒上過私塾，只認得自己名字裡的「福」字。書頁上畫著草藥的模樣，旁邊密密麻麻的字像是有魔力一樣吸引著你。\n\n你忍不住湊近，借著快燒盡的油燈，想照著字形在掌心偷偷描畫。',
+            choices: [
+              { text: '趁四下無人，多看幾頁並試著默記藥名', stamina: -5, hope: 10, next: 'n3_caught', reply: '你看得入神，竟然沒聽見樓梯傳來的腳步聲。師父手裡的戒尺猛然拍在桌上：「啪！」' },
+              { text: '怕被師父發現挨打，看一眼就趕緊把書合上吹燈', stamina: 0, hope: -10, next: 'n4', reply: '你把好奇心硬生生吞回肚子裡。黑暗中你聽見自己小小的嘆息——什麼時候，自己才能真正學醫，而不是只做雜役呢？' }
+            ]
+          },
+          n3_caught: {
+            scene: '戌時・油燈下的戒尺',
+            text: '「誰准你碰這本書的！」師父臉色鐵青，「這油燈不用錢嗎？把書弄髒了你賠得起嗎？伸出手來！」\n\n木頭戒尺高高舉起，空氣彷彿凝固了。你只是想多認幾個字，早點學會抓藥而已。',
+            choices: [
+              { text: '低頭默默伸出雙手，一聲不吭地承受', stamina: -15, hope: -8, next: 'n4', reply: '「啪！啪！啪！」手心瞬間紅腫發燙。你把眼淚死死忍在眼眶裡，不敢讓它掉下來。' },
+              { text: '鼓起勇氣小聲解釋：「師父，我只是想認字學抓藥……」', stamina: -15, hope: -4, next: 'n4', reply: '師父冷哼一聲：「學徒就該先學規矩，沒熬過三年憑什麼看書！」戒尺還是落了下來，但你心裡那顆想認字的種子並沒熄滅。' }
+            ]
+          },
+          n4: {
+            scene: '三日後・陰雨綿綿的柴房',
+            text: '連續幾天淋雨挑水，加上手指的傷口微微發炎，你開始發高燒。頭昏沉沉的，連站起來都覺得天花板在旋轉。\n\n你聽大師兄說過，以前有個學徒生病幹不了活，掌櫃怕惹上人命官司，直接把人退回老家，還向他父母索賠了一大筆「飯錢」。你家裡還有三個弟妹等著吃飯，絕對賠不起。',
+            choices: [
+              { text: '硬撐著發燙的身體去前堂掃地，絕不讓人發現', stamina: -22, hope: -6, next: 'n5', reply: '你扶著牆壁一步步挪到前堂，冷汗浸透了粗布衣。掃把重得像鐵柱，但你告訴自己：只要不倒下，就不會被退貨。' },
+              { text: '躲在柴房角落縮成一團，希望退燒一點再出去', stamina: -10, hope: -10, next: 'n5', reply: '沒過多久，掌櫃的罵聲就傳來了。你被拉出柴房罰站，雖然沒被退回老家，但今晚的稀飯被扣掉了。' }
+            ]
+          },
+          n5: {
+            scene: '中秋夜・後院的月光',
+            text: '今晚是中秋，前堂傳來掌櫃一家人吃月餅、喝桂花酒的笑聲。你坐在後院井邊，捧著一碗照得見人影的稀飯。\n\n月亮又大又圓，不知道遠在鄉下的阿娘和弟妹此刻在看同一輪月亮嗎？距離「三年四個月」出師，還有整整兩年多。',
+            choices: [
+              { text: '把今天偷偷記下來的兩個藥材名字，用樹枝寫在泥地上', stamina: 0, hope: 15, next: 'END', reply: '泥地上的字歪歪扭扭，卻在月光下顯得格外清晰。你默默告訴自己，總有一天要真正學會本事。' },
+              { text: '把頭埋進膝蓋裡，什麼都不想，只盼著明天快點過去', stamina: 5, hope: -10, next: 'END', reply: '你已經太累了。在無止盡的雜役裡，你學會了不再期待，只求平安度過每一天。' }
+            ]
+          }
+        },
+        getEnding(stamina, hope) {
+          if (hope >= 50 && stamina > 20) {
+            return {
+              title: '結局一：藥香裡的微弱火種',
+              text: '你熬過了最難熬的第一年。雖然雙手布滿繭與細小的傷痕，也沒有人教過你讀書，但你靠著打烊後偷聽師父唸藥方、在泥地上練字，硬是悄悄記住了上百種藥材。三年四個月還很漫長，但你心裡那點想長大的火苗，沒有被戒尺打滅。'
+            };
+          } else {
+            return {
+              title: '結局二：被磨平的沉默影子',
+              text: '高燒退去後，你的身子比以前更單薄了。你再也不敢多看醫書一眼，也不敢多問一句話。掌櫃逢人就誇你「乖巧聽話、打不還手」，卻沒有人注意到，十歲的你，眼神已經像個疲憊的大人。'
+            };
+          }
+        }
+      },
+
+      taiwan: {
+        id: 'taiwan',
+        era: '1910年代・台北大稻埕',
+        title: '第二章：沒有名字的養女',
+        subtitle: '9歲的媳婦仔・阿招',
+        coverIcon: '🍵',
+        preview: '阿母說，去別人家當「媳婦仔」至少有飯吃。可為什麼，這棟紅磚厝裡從來沒有一張椅子是留給你的？',
+        initStamina: 75,
+        initHope: 75,
+        badges: ['education', 'expression'],
+        historyNote: {
+          title: '歷史註記：早期台灣的「媳婦仔（童養媳）」',
+          body: '在清末至日治時期的台灣，許多貧困家庭因「重男輕女」觀念或經濟壓力，會將年幼的女兒送給別人家收養，長大後再與養家的兒子「送作堆」結婚，稱為「媳婦仔」。這些女孩大多從小就必須承擔繁重的家務、背負弟妹、去茶行揀茶枝貼補家用，不僅幾乎沒有上公學校讀書的機會，連自己未來的婚姻與人生，都早已被大人決定。'
+        },
+        nodes: {
+          start: {
+            scene: '清晨五點半・大稻埕紅磚灶腳',
+            text: '天剛矇矇亮，你已經踩在小木凳上生火煮稀飯了。你才九歲，個子只比大灶高出一點點，濃煙嗆得你直揉眼睛。\n\n背上還用花布揹巾緊緊綁著兩歲的小弟——也就是養母口中你未來的「小丈夫」。小弟突然放聲大哭，鍋裡的稀飯同時滾得噗噗作響。',
+            choices: [
+              { text: '先趕緊顧好鍋裡的稀飯，邊輕輕搖晃身體哄小弟', stamina: -10, hope: -5, next: 'n2', reply: '稀飯沒燒焦，但小弟哭得更大聲了。養母衝進灶腳劈頭就罵：「連個囡仔都顧不好，養你有啥路用！」' },
+              { text: '先停下來哄小弟，免得吵醒還在睡覺的養父', stamina: -8, hope: -8, next: 'n2', reply: '小弟總算止住哭聲，鍋底卻飄出一股焦味。吃早飯時，養母把那層焦黑的鍋巴全盛進了你的碗裡。' }
+            ]
+          },
+          n2: {
+            scene: '上午九點・大稻埕茶行騎樓',
+            text: '洗完全家人的衣服後，養母塞給你一只竹籃，要你去巷口的茶行「揀茶枝」（把茶葉裡的粗梗挑出來）賺點微薄工錢。\n\n你和一群年紀相仿的女孩坐在低矮的板凳上，指尖被乾硬的茶梗刺得紅腫。工錢是算斤兩的，如果挑得太慢，回家會挨罵。',
+            choices: [
+              { text: '低著頭拚命挑，連口水都不敢多喝', stamina: -15, hope: -4, next: 'n3', reply: '你的脖子僵硬得像石頭，眼睛也酸澀發脹，但中午結算時多賺了兩錢，養母收走銅板時難得沒有板著臉。' },
+              { text: '偷偷和旁邊的小女孩聊幾句天，分擔一點疲憊', stamina: -6, hope: 8, next: 'n3', reply: '旁邊的阿滿偷偷塞給你半顆麥芽糖，你們相視一笑。雖然最後少挑了半斤茶被監工瞪了一眼，心裡卻暖暖的。' }
+            ]
+          },
+          n3: {
+            scene: '下午兩點・公學校圍牆外',
+            text: '幫家裡送完貨回程，你經過了街尾的公學校。紅磚教室裡傳來整齊清脆的讀書聲，操場上有女孩穿著乾淨的制服在跳繩。\n\n你忍不住停下腳步，手扶著矮牆往裡頭望去。你多想知道課本裡寫了什麼故事啊！就在這時，養母提著菜籃從街角走過來，正好撞見你發呆。',
+            choices: [
+              { text: '鼓起勇氣問養母：「阿姆，我也能去公學校讀冊嗎？」', stamina: -5, hope: -12, next: 'n4', reply: '養母立刻提高嗓門：「查某囡仔讀冊創啥？認得字會幫你煮飯還是生囝仔？快轉來洗菜！」路人紛紛側目，你的臉燙得發痛。' },
+              { text: '趕緊低下頭快步走開，把羨慕藏進心裡', stamina: -5, hope: -8, next: 'n4', reply: '你加快腳步逃離圍牆，身後的讀書聲越來越遠。你知道就算開口問了，答案也只會是一頓責罵。' }
+            ]
+          },
+          n4: {
+            scene: '傍晚六點・昏暗的飯廳',
+            text: '晚飯時間到了。圓桌上擺著煎虱目魚、滷肉和青菜。養父、養母和大哥、小弟都圍坐在桌邊大口吃飯，而你得站在旁邊幫忙添飯、遞碗筷。\n\n等大人們都放下碗筷去客廳乘涼了，你才能坐下來吃剩下的冷菜湯汁。碗裡只剩幾根魚刺和半碗冷掉的地瓜簽飯。',
+            choices: [
+              { text: '安靜地把剩飯配菜湯扒完，趕緊收碗去洗', stamina: -8, hope: -6, next: 'n5', reply: '肚子勉強不餓了，但看著客廳裡邊吃西瓜邊笑的一家人，你覺得自己像個住在同一個屋簷下的外人。' },
+              { text: '偷偷留下一小塊沒人注意的魚肉，想等一下慢慢吃', stamina: 0, hope: 6, next: 'n5', reply: '那口微涼的魚肉很鮮甜。在這棟大房子裡，你連吃一口好菜都得像做賊一樣小心翼翼。' }
+            ]
+          },
+          n5: {
+            scene: '夜晚八點・門縫外的對話',
+            text: '你洗完最後一只碗，正想悄悄溜到巷口看鄰居小孩玩跳房子，卻在門縫邊聽見養父和養母的對話。\n\n「阿招也快十歲了，再過幾年等小弟長大，找個好日子就讓他們送作堆吧，省一筆聘金。」養母說。\n\n沒有人問過你願不願意，也沒有人在乎你喜不喜歡。你的人生，好像早就寫在一張你看不懂的紙上。',
+            choices: [
+              { text: '走到巷口看著鄰居小孩玩耍，在心裡默默發誓要記住自己的想法', stamina: 0, hope: 14, next: 'END', reply: '雖然現在什麼都改變不了，但你看著夜空，清楚地知道「阿招」不只是誰的媳婦仔，你是一個活生生的人。' },
+              { text: '默默轉身回灶腳鋪好草蓆睡覺，不再去想未來的事', stamina: 5, hope: -12, next: 'END', reply: '巷口的笑聲漸漸散去。你拉起薄被蓋住耳朵，原來「長大」對你來說，從來不是一件可以期待的事。' }
+            ]
+          }
+        },
+        getEnding(stamina, hope) {
+          if (hope >= 55) {
+            return {
+              title: '結局一：茶香裡不滅的微光',
+              text: '你依然每天清晨生火、去茶行揀茶枝，也沒能踏進公學校的大門。但每當經過圍牆，你總會把聽到的詩句偷偷背下來；在茶行裡，你和同樣命運的女孩們互相打氣。你知道自己的聲音現在還很小，但你始終沒有忘記，自己也渴望被當作一個完整的人對待。'
+            };
+          } else {
+            return {
+              title: '結局二：巷弄深處的嘆息',
+              text: '日子一天天過去，你越來越熟練地煮飯、洗衣、揀茶枝，也越來越少抬頭看公學校的圍牆。大人們都說你「真乖、真認命」，但每當夜深人靜聽見大稻埕的船笛聲，你總會想：如果當初能自己選擇，你會走向哪裡呢？'
+            };
+          }
+        }
+      },
+
+      london: {
+        id: 'london',
+        era: '1840年代・霧都倫敦',
+        title: '第三章：機器底下的影子',
+        subtitle: '8歲的紡織廠童工・湯姆',
+        coverIcon: '⚙️',
+        preview: '濃霧與煤煙遮住了太陽。轟隆作響的鐵製紡織機從不停歇，而你的工作，就是鑽進它危險的肚子底下。',
+        initStamina: 70,
+        initHope: 70,
+        badges: ['rest_play', 'health_safety'],
+        historyNote: {
+          title: '歷史註記：工業革命與紡織廠童工',
+          body: '18 至 19 世紀工業革命時期的歐洲，大量工廠為了壓低成本，僱用年僅六到十歲的貧困兒童。孩子們每天必須在充滿棉絮、噪音與毒氣的廠房工作 12 到 16 小時，幾乎沒有休息時間。因為身材矮小，他們常被指派鑽進高速運轉的機器底下撿棉花（拾荒童）或接斷線，稍有不慎就會被齒輪捲入致殘，卻只領取大人不到四分之一的微薄薪資。'
+        },
+        nodes: {
+          start: {
+            scene: '清晨五點・泰晤士河畔紡織廠',
+            text: '刺耳的工廠汽笛劃破倫敦的濃霧。你才八歲，踩著不合腳的破皮鞋跑進巨大的紅磚廠房。\n\n一踏進去，數百台蒸汽紡織機同時發出震耳欲聾的「轟隆、轟隆」聲，空氣裡飄滿了像雪花一樣的白棉絮。你的喉嚨立刻發癢，忍不住劇烈咳嗽起來。',
+            choices: [
+              { text: '用破袖子摀住口鼻，趕快跑去自己的機台報到', stamina: -10, hope: -4, next: 'n2', reply: '棉絮還是不斷鑽進鼻腔，但至少你趕在鐵門關上之前進來了，沒有被扣掉今天的工錢。' },
+              { text: '在門口多喘兩口新鮮空氣，再晚幾秒進去', stamina: -5, hope: -10, next: 'n2', reply: '工頭的懷錶就舉在你眼前：「遲到一分鐘，扣四分之一便士！」你連忙低頭衝進機器陣裡。' }
+            ]
+          },
+          n2: {
+            scene: '上午十點・運轉中的鐵齒輪底下',
+            text: '你的工作叫「拾荒童」。因為只有小孩的身體鑽得進去，你必須趁巨大紡織機來回滑動的那兩秒空檔，爬進機器底下撿起掉落的廢棉花，順手把斷掉的棉線接好。\n\n機器絕對不會為了你停下來。頭頂的鐵架離你的後背只有一個拳頭的距離。',
+            choices: [
+              { text: '屏住呼吸、看準節奏快速鑽進去撿完就撤', stamina: -15, hope: -5, next: 'n3', reply: '你的膝蓋在油膩的地板上磨得生痛，心臟狂跳不止。每次爬出來，都覺得自己剛從怪獸嘴裡逃生。' },
+              { text: '動作放慢一點，確認安全再伸手去撿', stamina: -10, hope: -8, next: 'n3', reply: '雖然避開了鐵架，但棉線沒來得及接上，布匹出現了瑕疵。工頭在遠處記下了你的名字，眼神冰冷。' }
+            ]
+          },
+          n3: {
+            scene: '下午兩點・漫長無盡的午後',
+            text: '你已經連續站著和爬行了九個小時。中午只發了二十分鐘，讓你啃完一塊硬得像石頭的燕麥餅，連坐下來休息的椅子都沒有。\n\n廠房裡又悶又熱，轟隆聲像催眠曲一樣。你的眼皮重得像掛了鉛塊，站著站著竟然不小心閉上了眼睛。',
+            choices: [
+              { text: '用力捏自己的大腿，逼自己瞬間清醒', stamina: -12, hope: -6, next: 'n4', reply: '大腿被捏出一塊青紫，眼淚差點飆出來，但這一下救了你——工頭正好巡邏經過你身旁。' },
+              { text: '實在撐不住，頭微微點了一下', stamina: -18, hope: -10, next: 'n4', reply: '「啪！」工頭手裡的皮帶狠狠抽在你的肩膀上：「工廠不是讓你睡覺的地方！」火辣的劇痛讓你瞬間清醒。' }
+            ]
+          },
+          n4: {
+            scene: '傍晚五點・隔壁機台的尖叫',
+            text: '突然，一聲尖銳的慘叫蓋過了機器的轟鳴！和你年紀一樣大的同伴比利，因為太累反應慢了半拍，手指被捲進了齒輪邊緣，鮮血染紅了白色的棉布。\n\n比利痛得倒在地上發抖，但工頭只是粗魯地把他拖到牆邊，對著停下動作的你們大吼：「看什麼看！機器不能停，通通繼續幹活！」',
+            choices: [
+              { text: '趁工頭轉身時，偷偷把自己的破手帕丟給比利包紮', stamina: -5, hope: 12, next: 'n5', reply: '比利紅著眼眶朝你點了點頭。在這個冰冷得像鐵塊一樣的工廠裡，你們只有彼此。' },
+              { text: '嚇得渾身發抖，只能乖乖轉回頭盯著自己的機器', stamina: -10, hope: -12, next: 'n5', reply: '你的手還在抖，但你不敢反抗。你第一次清楚地感覺到，在工廠主眼中，小孩的命還不如一卷棉布值錢。' }
+            ]
+          },
+          n5: {
+            scene: '晚上七點・發薪的鐵窗前',
+            text: '整整十四個小時的勞役終於結束了。走出廠房時，倫敦已經完全天黑，連一點陽光都沒見到過。\n\n會計從鐵窗裡丟出幾枚微薄的銅板——這是你一整天用命換來的工錢，扣掉遲到或損耗，只夠買兩條最便宜的粗麵包帶回家給生病的母親。街角傳來貴族馬車經過的清脆鈴聲。',
+            choices: [
+              { text: '緊緊攥著溫熱的銅板，跑去麵包店買麵包回家', stamina: -5, hope: 10, next: 'END', reply: '你雖然累得幾乎走不動，但想到媽媽能吃上一口麵包，你還是挺起瘦小的胸膛往家的方向跑去。' },
+              { text: '看著手裡少得可憐的銅板，靠在霧氣瀰漫的牆邊發呆', stamina: 0, hope: -10, next: 'END', reply: '明天清晨五點，汽笛聲還會再響起。你突然忘了「去草地上奔跑」是什麼感覺。' }
+            ]
+          }
+        },
+        getEnding(stamina, hope) {
+          if (hope >= 50) {
+            return {
+              title: '結局一：濃霧中的微小星火',
+              text: '你帶著麵包回到了狹小的閣樓。雖然全身沾滿棉絮與機油，喉嚨依然咳個不停，但你和比利在絕境中互相伸出的那隻手，讓你還保有孩子才有的善良。幾十年後，正是無數像你這樣的故事被世人看見，人們才開始推動禁止童工的法律。'
+            };
+          } else {
+            return {
+              title: '結局二：被齒輪吞沒的童年',
+              text: '倫敦的濃霧日復一日地籠罩著工廠。八歲的你沒有玩具、沒有學校，也沒有見過白天的太陽。你的童年被永遠留在了那台轟隆作響的紡織機底下，成為工業時代最沉重的一道影子。'
+            };
+          }
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. 進度儲存（localStorage）與狀態管理
+    // =========================================================================
+    const STORAGE_KEY = 'time_echoes_rpg_v1';
+
+    let progress = {
+      completed: [], // ['suzhou', 'taiwan', 'london']
+      badges: []     // ['no_violence', ...]
+    };
+
+    let currentRun = {
+      chapterId: null,
+      nodeId: 'start',
+      stamina: 75,
+      hope: 75,
+      lastReply: null
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.completed)) progress.completed = parsed.completed;
+          if (Array.isArray(parsed.badges)) progress.badges = parsed.badges;
+        }
+      } catch (e) {
+        progress = { completed: [], badges: [] };
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {}
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function setAppHtml(html) {
+      const app = document.getElementById('app');
+      app.innerHTML = `<div class="fade-in w-full">${html}</div>`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeaderStatus() {
+      const barS = document.getElementById('bar-stamina');
+      const barH = document.getElementById('bar-hope');
+      if (barS) barS.style.width = `${clamp(currentRun.stamina, 5, 100)}%`;
+      if (barH) barH.style.width = `${clamp(currentRun.hope, 5, 100)}%`;
+    }
+
+    // =========================================================================
+    // 4. 首頁：時光地圖
+    // =========================================================================
+    function goHome() {
+      document.getElementById('game-header').classList.add('hidden');
+      const allBadgeIds = Object.keys(RIGHTS_BADGES);
+      const litCount = progress.badges.length;
+
+      setAppHtml(`
+        <div class="text-center mb-8">
+          <div class="inline-block px-4 py-1 rounded-full border border-[#b08d57]/50 bg-[#2a2521] text-[#d4b886] text-xs tracking-widest mb-3">
+            沉浸式歷史文字冒險
+          </div>
+          <h1 class="font-serif-tc text-3xl sm:text-4xl font-black text-[#f4ede1] tracking-wide mb-3">
+            時光回聲：被遺忘的童年
+          </h1>
+          <p class="text-sm sm:text-base text-[#b8aa99] max-w-xl mx-auto leading-relaxed">
+            在「兒童權利」被寫進公約之前，世界上的孩子過著什麼樣的生活？<br>
+            這裡沒有對錯分數，只有三個真實時代的縮影。請推開一扇門，走進他們的日常。
+          </p>
+        </div>
+
+        <!-- 三大篇章卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          ${Object.values(CHAPTERS).map(ch => {
+            const isDone = progress.completed.includes(ch.id);
+            return `
+              <div onclick="startChapter('${ch.id}')"
+                   class="parchment-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between transition duration-200 hover:-translate-y-1.5 hover:shadow-2xl relative overflow-hidden">
+                ${isDone ? '<div class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#8c2d2d] text-[#f4ede1] text-[11px] font-bold">已傾聽回聲</div>' : ''}
+                <div>
+                  <div class="text-3xl mb-3">${ch.coverIcon}</div>
+                  <div class="text-xs font-bold text-[#8c2d2d] tracking-wider mb-1">${ch.era}</div>
+                  <h2 class="font-serif-tc text-xl font-black text-[#2c241d] mb-1">${ch.title}</h2>
+                  <div class="text-xs font-bold text-[#6b5b4d] mb-3">${ch.subtitle}</div>
+                  <p class="text-xs sm:text-sm text-[#4a3e35] leading-relaxed">${ch.preview}</p>
+                </div>
+                <div class="mt-5 pt-3 border-t border-[#b08d57]/35 flex items-center justify-between text-xs font-bold text-[#8c2d2d]">
+                  <span>${isDone ? '再次進入這段時光' : '推開時光之門'}</span>
+                  <span>➔</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- 權利微光收集匣 -->
+        <div class="rounded-2xl bg-[#221e1b] border border-[#b08d57]/35 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-serif-tc text-base sm:text-lg font-bold text-[#d4b886]">✨ 權利微光收集匣</h3>
+              <p class="text-xs text-[#9c8e7e]">完成各篇章故事，點亮那些曾經被遺忘的《兒童權利公約》微光</p>
+            </div>
+            <div class="text-xs font-bold px-3 py-1 rounded-full bg-[#1a1816] border border-[#b08d57]/40 text-[#e8dcc8]">
+              已點亮 ${litCount} / ${allBadgeIds.length}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            ${allBadgeIds.map(id => {
+              const b = RIGHTS_BADGES[id];
+              const isLit = progress.badges.includes(id);
+              return `
+                <div class="rounded-xl p-3 transition ${isLit ? 'badge-lit' : 'badge-dim'}">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-lg ${isLit ? '' : 'grayscale opacity-40'}">${b.icon}</span>
+                    <span class="font-bold text-xs sm:text-sm">${isLit ? b.name : '未點亮的微光'}</span>
+                  </div>
+                  <p class="text-[11px] leading-snug ${isLit ? 'text-[#e8dcc8]/85' : 'text-[#9c8e7e]/50'}">
+                    ${isLit ? b.desc : '完成對應篇章後揭示'}
+                  </p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${litCount > 0 ? `
+            <div class="mt-4 pt-3 border-t border-[#b08d57]/20 text-right">
+              <button onclick="openResetModal()" class="text-xs text-[#9c8e7e] hover:text-[#e8dcc8] underline cursor-pointer">
+                清除探索紀錄
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 5. 篇章遊玩引擎
+    // =========================================================================
+    function startChapter(chapterId) {
+      const ch = CHAPTERS[chapterId];
+      currentRun = {
+        chapterId,
+        nodeId: 'start',
+        stamina: ch.initStamina,
+        hope: ch.initHope,
+        lastReply: null
+      };
+
+      document.getElementById('header-chapter-title').textContent = ch.title;
+      document.getElementById('game-header').classList.remove('hidden');
+      updateHeaderStatus();
+      renderNode();
+    }
+
+    function renderNode() {
+      const ch = CHAPTERS[currentRun.chapterId];
+      const node = ch.nodes[currentRun.nodeId];
+      updateHeaderStatus();
+
+      const replyBlock = currentRun.lastReply ? `
+        <div class="mb-5 p-4 rounded-xl bg-[#e8dcc8]/75 border-l-4 border-[#8c2d2d] text-sm sm:text-base text-[#4a3b32] leading-relaxed italic">
+          ${currentRun.lastReply}
+        </div>
+      ` : '';
+
+      const paragraphs = node.text.split('\n\n').map(p => `<p class="mb-4 last:mb-0">${p}</p>`).join('');
+
+      setAppHtml(`
+        <div class="parchment-card rounded-2xl p-6 sm:p-8">
+          <div class="flex items-center justify-between text-xs font-bold text-[#8c2d2d] tracking-wider pb-3 mb-5 border-b border-[#b08d57]/35">
+            <span>${node.scene}</span>
+            <span class="text-[#6b5b4d]">${ch.subtitle}</span>
+          </div>
+
+          ${replyBlock}
+
+          <div class="font-serif-tc text-base sm:text-lg text-[#2c241d] leading-loose mb-8">
+            ${paragraphs}
+          </div>
+
+          <div class="space-y-3 fade-in-delay">
+            ${node.choices.map((c, idx) => `
+              <button onclick="chooseOption(${idx})"
+                      class="choice-btn w-full text-left px-5 py-4 rounded-xl font-medium text-sm sm:text-base leading-snug flex items-center justify-between gap-3 cursor-pointer">
+                <span>${c.text}</span>
+                <span class="text-[#b08d57] font-bold shrink-0">›</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function chooseOption(idx) {
+      const ch = CHAPTERS[currentRun.chapterId];
+      const node = ch.nodes[currentRun.nodeId];
+      const choice = node.choices[idx];
+
+      currentRun.stamina = clamp(currentRun.stamina + (choice.stamina || 0), 0, 100);
+      currentRun.hope = clamp(currentRun.hope + (choice.hope || 0), 0, 100);
+      currentRun.lastReply = choice.reply || null;
+
+      if (choice.next === 'END') {
+        renderEnding();
+      } else {
+        currentRun.nodeId = choice.next;
+        renderNode();
+      }
+    }
+
+    // =========================================================================
+    // 6. 結局與「時光回聲・歷史註記」
+    // =========================================================================
+    function renderEnding() {
+      const ch = CHAPTERS[currentRun.chapterId];
+      const ending = ch.getEnding(currentRun.stamina, currentRun.hope);
+      updateHeaderStatus();
+
+      // 記錄通關與點亮權利徽章
+      if (!progress.completed.includes(ch.id)) {
+        progress.completed.push(ch.id);
+      }
+      ch.badges.forEach(bId => {
+        if (!progress.badges.includes(bId)) {
+          progress.badges.push(bId);
+        }
+      });
+      saveProgress();
+
+      setAppHtml(`
+        <!-- 故事結局卡 -->
+        <div class="parchment-card rounded-2xl p-6 sm:p-8 mb-6">
+          ${currentRun.lastReply ? `
+            <div class="mb-5 p-4 rounded-xl bg-[#e8dcc8]/75 border-l-4 border-[#b08d57] text-sm sm:text-base text-[#4a3b32] leading-relaxed italic">
+              ${currentRun.lastReply}
+            </div>
+          ` : ''}
+
+          <div class="text-center mb-4">
+            <div class="text-xs font-bold tracking-widest text-[#8c2d2d] mb-1">${ch.era}・篇章終幕</div>
+            <h2 class="font-serif-tc text-2xl sm:text-3xl font-black text-[#2c241d]">${ending.title}</h2>
+          </div>
+
+          <p class="font-serif-tc text-base sm:text-lg text-[#2c241d] leading-loose mb-2">
+            ${ending.text}
+          </p>
+        </div>
+
+        <!-- 時光回聲・歷史註記卡 -->
+        <div class="rounded-2xl bg-[#221e1b] border border-[#b08d57]/50 p-6 sm:p-7 fade-in-delay">
+          <div class="flex items-center gap-2 text-[#d4b886] font-serif-tc font-bold text-lg mb-3">
+            <span>🕯️</span>
+            <h3>時光回聲・${ch.historyNote.title}</h3>
+          </div>
+          <p class="text-sm sm:text-base text-[#d9cebf] leading-relaxed mb-6">
+            ${ch.historyNote.body}
+          </p>
+
+          <div class="mb-6">
+            <div class="text-xs text-[#b08d57] font-bold tracking-wider mb-3">
+              ✨ 本篇章點亮的《兒童權利公約》微光（那個時代孩子所失去的權利）：
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${ch.badges.map(bId => {
+                const b = RIGHTS_BADGES[bId];
+                return `
+                  <div class="badge-lit rounded-xl p-4">
+                    <div class="flex items-center gap-2 mb-1.5">
+                      <span class="text-xl">${b.icon}</span>
+                      <span class="font-bold text-sm sm:text-base text-[#f4ede1]">${b.name}</span>
+                    </div>
+                    <p class="text-xs text-[#e8dcc8]/85 leading-relaxed">${b.desc}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button onclick="startChapter('${ch.id}')" class="flex-1 py-3.5 rounded-xl border border-[#b08d57]/60 text-[#e8dcc8] font-bold text-sm hover:bg-[#2f2925] transition cursor-pointer">
+              🔄 重新體驗本章
+            </button>
+            <button onclick="goHome()" class="flex-1 py-3.5 rounded-xl bg-[#b08d57] hover:bg-[#c49f66] text-[#1a1816] font-black text-sm transition cursor-pointer">
+              🗺️ 返回時光地圖
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 7. 重設紀錄彈窗控制
+    // =========================================================================
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetProgress() {
+      progress = { completed: [], badges: [] };
+      saveProgress();
+      closeResetModal();
+      goHome();
+    }
+
+    // 初始化
+    loadProgress();
+    goHome();
+  </script>
+</body>
+</html>
