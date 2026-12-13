@@ -1,0 +1,154 @@
+/* =========================================================================
+KateCademy 積分系統｜版面樣式、星星閃爍動畫與票券效果
+所有色票引用自 css/variables.css
+========================================================================= */
+
+{
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+
+body {
+font-family: var(--font-sans);
+background-color: var(--bg-paper);
+/* 極淡文具點陣紙底紋，大螢幕投影不眼花 */
+background-image: radial-gradient(rgba(61, 107, 153, 0.1) 1.2px, transparent 1.2px);
+background-size: 24px 24px;
+color: var(--ink);
+margin: 0;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+.font-display {
+font-family: var(--font-display);
+}
+
+.font-script {
+font-family: var(--font-script);
+}
+
+/* ================= 扁平幾何實色陰影卡片與按鈕 ================= */
+.pop-card {
+background: var(--bg-card);
+border: 2px solid var(--ink);
+border-radius: 16px;
+box-shadow: 4px 4px 0 rgba(43, 51, 64, 0.14);
+transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pop-card-interactive:hover {
+transform: translateY(-2px);
+box-shadow: 5px 6px 0 rgba(43, 51, 64, 0.2);
+}
+
+.pop-btn {
+border: 2px solid var(--ink);
+box-shadow: 0 3px 0 var(--ink);
+font-weight: 700;
+cursor: pointer;
+user-select: none;
+transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+}
+
+.pop-btn:hover:not(:disabled) {
+transform: translateY(-1px);
+box-shadow: 0 4px 0 var(--ink);
+}
+
+.pop-btn:active:not(:disabled) {
+transform: translateY(2px);
+box-shadow: 0 1px 0 var(--ink);
+}
+
+.pop-btn:disabled {
+opacity: 0.4;
+cursor: not-allowed;
+box-shadow: none;
+transform: none;
+}
+
+/* ================= 5 顆星恐嚇機制動畫 ================= */
+.star-btn {
+position: relative;
+background: transparent;
+border: none;
+cursor: pointer;
+padding: 6px;
+border-radius: 50%;
+transition: transform 0.15s ease;
+user-select: none;
+}
+
+.star-btn:hover:not(.is-lost) {
+transform: scale(1.12);
+}
+
+.star-btn:active:not(.is-lost) {
+transform: scale(0.92);
+}
+
+@keyframes starWarnBlink {
+0%, 100% {
+transform: scale(1.16) rotate(-6deg);
+filter: drop-shadow(0 0 10px rgba(232, 108, 58, 0.85));
+opacity: 1;
+}
+50% {
+transform: scale(0.92) rotate(6deg);
+filter: drop-shadow(0 0 2px rgba(224, 79, 79, 0.3));
+opacity: 0.32;
+}
+}
+
+.star-btn.is-warning svg {
+animation: starWarnBlink 0.42s ease-in-out infinite;
+}
+
+.star-btn.is-lost {
+cursor: default;
+opacity: 0.25;
+transform: scale(0.86);
+}
+
+@keyframes starShatter {
+0% { transform: scale(1.25) rotate(0deg); opacity: 1; }
+50% { transform: scale(0.6) rotate(25deg); opacity: 0.5; }
+100% { transform: scale(0.86) rotate(0deg); opacity: 0.25; }
+}
+
+.star-btn.just-lost {
+animation: starShatter 0.38s ease-out forwards;
+}
+
+/* ================= 個人卡片選取與分數跳動 ================= */
+.student-card.is-selected {
+background-color: #fff8df;
+border-color: var(--pop-orange);
+box-shadow: 4px 4px 0 var(--pop-orange);
+}
+
+@keyframes scorePop {
+0% { transform: scale(1); }
+45% { transform: scale(1.32); }
+100% { transform: scale(1); }
+}
+
+.score-pop {
+animation: scorePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ================= 票券分隔與彈窗動畫 ================= */
+.ticket-divider {
+border-top: 2.5px dashed rgba(43, 51, 64, 0.28);
+position: relative;
+}
+
+@keyframes modalIn {
+from { opacity: 0; transform: scale(0.95) translateY(8px); }
+to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-box {
+animation: modalIn 0.2s ease-out forwards;
+}
