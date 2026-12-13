@@ -10,7 +10,7 @@ const POINTS_CONFIG = {
   GAS_API_URL: 'https://script.google.com/macros/s/AKfycbyXUjOPbRm_tidm0fDoRrepBgwnTatosPH4xO6odDYHZVj8vdO-HUZulBhnHciKC_IZTw/exec',
 
   // 秩序星閃爍滿幾毫秒後再點擊會恢復原狀（10000 = 10 秒）
-  STAR_RECOVER_MS: 10000,
+  STAR_RECOVER_MS: 7000,
 
   // 本機暫存鍵值（存今日分組與斷網待補傳佇列）
   GROUPS_STORAGE_KEY: 'katecademy_points_groups_v1',
@@ -92,3 +92,27 @@ const SHOP_ITEMS = [
     pattern: 'pat-lavender'
   }
 ];
+
+/* =========================================================================
+   自然課固定分組名單（一學期換分組時，直接改這裡的座號即可！）
+   格式：'班級代碼': [ { label: '第 1 桌', members: [座號陣列] }, ... ]
+   💡 班級代碼（如 '601'）要跟試算表「名單與總分」A 欄的班級名稱一樣喔！
+   ========================================================================= */
+const FIXED_GROUPS = {
+  '601': [
+    { label: '第 1 組', members: [1, 2, 3, 4] },
+    { label: '第 2 組', members: [5, 6, 7, 8] },
+    { label: '第 3 組', members: [9, 10, 11, 12] },
+    { label: '第 4 組', members: [13, 14, 15, 16] },
+    { label: '第 5 組', members: [17, 18, 19, 20] },
+    { label: '第 6 組', members: [21, 22, 23, 24] }
+  ],
+  '602': [
+    { label: '第 1 組', members: [1, 2, 3, 4] },
+    { label: '第 2 組', members: [5, 6, 7, 8] },
+    { label: '第 3 組', members: [9, 10, 11, 12] },
+    { label: '第 4 組', members: [13, 14, 15, 16] },
+    { label: '第 5 組', members: [17, 18, 19, 20] },
+    { label: '第 6 組', members: [21, 22, 23, 24, 25, 26] }
+  ]
+};
