@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KateCademy 課堂積分系統</title>
+
+  <!-- Google Fonts：Fredoka（美式圓潤數字）＋ Caveat ＋ Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS（輔助網格與間距排版） -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 先載入全站變數檔，再載入主樣式檔 -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="flex flex-col min-h-screen pb-10">
+
+  <!-- ================= 隱藏 SVG 幾何花紋定義庫 ================= -->
+  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+    <defs>
+      <pattern id="pat-dot" width="22" height="22" patternUnits="userSpaceOnUse">
+        <rect width="22" height="22" fill="#ffffff" />
+        <circle cx="11" cy="11" r="6.2" fill="#e86c3a" />
+      </pattern>
+      <pattern id="pat-stripe" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="20" height="20" fill="#ffffff" />
+        <rect width="9" height="20" fill="#f7c53b" />
+      </pattern>
+      <pattern id="pat-chevron" width="28" height="20" patternUnits="userSpaceOnUse">
+        <rect width="28" height="20" fill="#ffffff" />
+        <path d="M0 14 L14 4 L28 14" fill="none" stroke="#53a88f" stroke-width="5" stroke-linejoin="miter" />
+        <path d="M0 24 L14 14 L28 24" fill="none" stroke="#53a88f" stroke-width="5" stroke-linejoin="miter" />
+        <path d="M0 4 L14 -6 L28 4" fill="none" stroke="#53a88f" stroke-width="5" stroke-linejoin="miter" />
+      </pattern>
+      <pattern id="pat-ring" width="24" height="24" patternUnits="userSpaceOnUse">
+        <rect width="24" height="24" fill="#ffffff" />
+        <circle cx="12" cy="12" r="7.5" fill="none" stroke="#f4a8b8" stroke-width="3.6" />
+      </pattern>
+      <pattern id="pat-border" width="22" height="22" patternUnits="userSpaceOnUse">
+        <rect width="22" height="22" fill="#ffffff" />
+        <rect width="10" height="22" fill="#3d6b99" />
+      </pattern>
+      <pattern id="pat-wave" width="28" height="20" patternUnits="userSpaceOnUse">
+        <rect width="28" height="20" fill="#ffffff" />
+        <path d="M-4 10 Q 3 2, 10 10 T 24 10 T 38 10" fill="none" stroke="#e05a5a" stroke-width="4.2" stroke-linecap="round" />
+      </pattern>
+      <pattern id="pat-lavender" width="20" height="20" patternUnits="userSpaceOnUse">
+        <rect width="20" height="20" fill="#ffffff" />
+        <rect x="3" y="3" width="8" height="8" rx="2" fill="#c9b3e0" />
+      </pattern>
+      <pattern id="pat-sky" width="20" height="20" patternUnits="userSpaceOnUse">
+        <rect width="20" height="20" fill="#ffffff" />
+        <circle cx="6" cy="6" r="3.5" fill="#6ab7e6" />
+        <circle cx="16" cy="16" r="3.5" fill="#6ab7e6" />
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- ================= 1. 頂部丹寧藍主控條 ================= -->
+  <header class="bg-[#3d6b99] text-white border-b-[3px] border-[#2b3340] sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 左側品牌與班級切換 -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-[#f7c53b] border-2 border-[#2b3340] text-[#2b3340] flex items-center justify-center font-display font-bold text-xl shadow-[2px_2px_0_#2b3340]">
+            ★
+          </span>
+          <div class="leading-tight">
+            <div class="font-display font-bold text-base sm:text-lg tracking-wide">KateCademy</div>
+            <div class="text-[11px] text-[#d6e7f7] font-bold tracking-wider">星光課堂積分系統</div>
+          </div>
+        </div>
+
+        <select
+          id="classSelect"
+          aria-label="切換班級"
+          class="ml-1 px-3 py-1.5 rounded-xl bg-white text-[#2b3340] border-2 border-[#2b3340] font-black text-sm cursor-pointer focus:outline-none shadow-[2px_2px_0_#2b3340]"
+        >
+          <option value="">載入中...</option>
+        </select>
+      </div>
+
+      <!-- 右側雲端狀態燈、重整與鎖定 -->
+      <div class="flex items-center gap-2">
+        <button
+          id="syncBadge"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2c5278] border border-white/30 text-xs font-bold cursor-pointer hover:bg-[#234363] transition"
+        >
+          <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-[#8ec7b7] inline-block"></span>
+          <span id="syncText">準備中</span>
+        </button>
+
+        <button
+          id="btnRefreshCloud"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold transition cursor-pointer"
+          aria-label="重新同步試算表"
+        >
+          🔄
+        </button>
+
+        <button
+          id="btnLockApp"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold transition cursor-pointer"
+          aria-label="鎖定登出"
+        >
+          🔒
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 2. 常駐置頂「秩序星」控場條 ================= -->
+  <section class="bg-white border-b-[2.5px] border-[#2b3340] sticky top-[58px] sm:top-[60px] z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 左側標籤與極簡碼錶 -->
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-1 rounded-lg bg-[#f4a8b8] border-2 border-[#2b3340] text-[#2b3340] font-black text-xs sm:text-sm">
+          秩序星
+        </span>
+        <span
+          id="starStopwatch"
+          class="hidden items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#fff1eb] border-2 border-[#e86c3a] text-[#e86c3a] font-display font-bold text-sm sm:text-base tabular-nums"
+        >
+          ⏱️ <span id="starStopwatchSec">0</span>s
+        </span>
+      </div>
+
+      <!-- 中間 5 顆超大觸控星星 -->
+      <div id="starsContainer" class="flex items-center gap-1 sm:gap-2" role="group" aria-label="本節課五顆星"></div>
+
+      <!-- 右側新課重置與下課結算 -->
+      <div class="flex items-center gap-2">
+        <button
+          id="btnNewPeriodStars"
+          type="button"
+          class="pop-btn bg-[#fcfbf8] text-[#2b3340] px-3 py-1.5 rounded-xl text-xs sm:text-sm"
+        >
+          🔄 新一節課
+        </button>
+        <button
+          id="btnSettleClass"
+          type="button"
+          class="pop-btn bg-[#f7c53b] text-[#2b3340] px-4 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5"
+        >
+          <span>✨</span>
+          <span>下課結算</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. 三大功能頁籤導覽 ================= -->
+  <nav class="max-w-6xl w-full mx-auto px-3 sm:px-5 pt-5 pb-2" aria-label="功能切換">
+    <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+      <button
+        type="button"
+        data-tab="groups"
+        class="tab-btn pop-btn py-3 px-2 sm:px-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 bg-[#f7c53b] text-[#2b3340]"
+      >
+        <span class="text-lg sm:text-xl">🎲</span>
+        <span>今日隨機分組</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="students"
+        class="tab-btn pop-btn py-3 px-2 sm:px-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 bg-white text-[#2b3340]"
+      >
+        <span class="text-lg sm:text-xl">📋</span>
+        <span>個人積分牆</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="shop"
+        class="tab-btn pop-btn py-3 px-2 sm:px-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 bg-white text-[#2b3340]"
+      >
+        <span class="text-lg sm:text-xl">🛍️</span>
+        <span>積分商店</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= 4. 主工作區 ================= -->
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-5 pt-3 flex-1">
+
+    <!-- ==================== VIEW 1：今日隨機分組 ==================== -->
+    <section id="view-groups" class="tab-view space-y-5">
+      <div class="pop-card p-4 sm:p-5 flex flex-wrap items-end justify-between gap-4">
+        <div class="flex flex-wrap items-end gap-3 sm:gap-4">
+          <div>
+            <label for="groupStudentCount" class="block text-xs font-bold text-[#647082] mb-1">人數</label>
+            <input
+              id="groupStudentCount"
+              type="number"
+              min="2"
+              max="45"
+              value="24"
+              class="w-20 px-3 py-2 rounded-xl border-2 border-[#2b3340] bg-[#fcfbf8] font-black text-center text-base"
+            />
+          </div>
+
+          <div>
+            <label for="groupCountInput" class="block text-xs font-bold text-[#647082] mb-1">組數</label>
+            <select
+              id="groupCountInput"
+              class="px-3 py-2 rounded-xl border-2 border-[#2b3340] bg-[#fcfbf8] font-black text-base cursor-pointer"
+            >
+              <option value="2">2 組</option>
+              <option value="3">3 組</option>
+              <option value="4">4 組</option>
+              <option value="5">5 組</option>
+              <option value="6" selected>6 組</option>
+              <option value="7">7 組</option>
+              <option value="8">8 組</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="absentInput" class="block text-xs font-bold text-[#647082] mb-1">請假座號</label>
+            <input
+              id="absentInput"
+              type="text"
+              placeholder="3, 15"
+              class="w-32 sm:w-40 px-3 py-2 rounded-xl border-2 border-[#2b3340] bg-[#fcfbf8] font-bold text-sm"
+            />
+          </div>
+
+          <button
+            id="btnShuffleGroups"
+            type="button"
+            class="pop-btn bg-[#8ec7b7] text-[#2b3340] px-5 py-2.5 rounded-xl text-sm sm:text-base flex items-center gap-1.5"
+          >
+            <span>🎲</span>
+            <span>隨機分組</span>
+          </button>
+        </div>
+
+        <button
+          id="btnOpenGroupSettle"
+          type="button"
+          class="pop-btn bg-[#e86c3a] text-white px-5 py-2.5 rounded-xl text-sm sm:text-base flex items-center gap-1.5"
+        >
+          <span>🏆</span>
+          <span>小組結算</span>
+        </button>
+      </div>
+
+      <div id="groupsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 2：個人積分牆 ==================== -->
+    <section id="view-students" class="tab-view hidden space-y-4">
+      <div class="pop-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnTogglePrivacy"
+            type="button"
+            class="pop-btn bg-[#fcfbf8] text-[#2b3340] px-3.5 py-2 rounded-xl text-xs sm:text-sm"
+          >
+            👁️ 顯示綽號
+          </button>
+
+          <button
+            id="btnToggleBatch"
+            type="button"
+            class="pop-btn bg-[#e9f1f8] text-[#2b3340] px-3.5 py-2 rounded-xl text-xs sm:text-sm"
+          >
+            ☑️ 多選批次加減分
+          </button>
+
+          <select
+            id="studentSortSelect"
+            aria-label="排序方式"
+            class="px-3 py-2 rounded-xl border-2 border-[#2b3340] bg-white font-bold text-xs sm:text-sm cursor-pointer"
+          >
+            <option value="seat">依座號排序</option>
+            <option value="points">依積分高低排行</option>
+          </select>
+        </div>
+
+        <div id="batchActionBar" class="hidden flex items-center gap-2 flex-wrap">
+          <span id="batchCountLabel" class="text-xs sm:text-sm font-black text-[#e86c3a]">已選 0 位</span>
+          <button id="btnBatchSelectAll" type="button" class="px-2.5 py-1.5 rounded-lg border-2 border-[#2b3340] bg-white text-xs font-bold cursor-pointer">
+            全選
+          </button>
+          <button id="btnBatchClear" type="button" class="px-2.5 py-1.5 rounded-lg border-2 border-[#2b3340] bg-white text-xs font-bold cursor-pointer">
+            清空
+          </button>
+          <button id="btnBatchApply" type="button" class="pop-btn bg-[#f7c53b] text-[#2b3340] px-4 py-1.5 rounded-xl text-xs sm:text-sm">
+            ⚡ 幫選中學生加減分
+          </button>
+        </div>
+      </div>
+
+      <div id="studentsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-3.5"></div>
+    </section>
+
+    <!-- ==================== VIEW 3：積分商店 ==================== -->
+    <section id="view-shop" class="tab-view hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 左欄：選擇學生 -->
+        <div class="lg:col-span-4 pop-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between border-b-2 border-dashed border-[#e2dfd7] pb-2.5">
+            <h2 class="font-black text-base sm:text-lg flex items-center gap-1.5">
+              <span>🙋</span>
+              <span>選擇學生</span>
+            </h2>
+          </div>
+
+          <div id="shopSelectedBanner" class="p-3.5 rounded-xl bg-[#e9f1f8] border-2 border-[#2b3340] flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-[#647082]">買家</div>
+              <div id="shopBuyerName" class="text-lg font-black text-[#2b3340]">--</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-[#647082]">積分</div>
+              <div id="shopBuyerPoints" class="font-display text-2xl font-bold text-[#3d6b99]">--</div>
+            </div>
+          </div>
+
+          <div id="shopStudentList" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- 右欄：商品與兌換紀錄 -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="pop-card p-4 sm:p-5">
+            <div class="flex items-center justify-between border-b-2 border-dashed border-[#e2dfd7] pb-3 mb-4">
+              <h2 class="font-black text-base sm:text-lg flex items-center gap-1.5">
+                <span>🎟️</span>
+                <span>特權商品</span>
+              </h2>
+            </div>
+
+            <div id="shopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div class="pop-card p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-black text-base flex items-center gap-1.5">
+                <span>🧾</span>
+                <span>本班兌換紀錄與票券核銷</span>
+              </h3>
+              <span id="voucherCountBadge" class="text-xs font-bold text-[#647082]">共 0 筆</span>
+            </div>
+            <div id="voucherHistoryList" class="space-y-2.5 max-h-[260px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       彈窗區
+       ========================================================================= -->
+
+  <!-- 彈窗 0：老師通行碼 PIN 登入鎖 -->
+  <div id="modalPin" class="hidden fixed inset-0 z-50 bg-[#2b3340]/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-box pop-card w-full max-w-xs overflow-hidden text-center">
+      <div class="h-5 w-full border-b-2 border-[#2b3340]">
+        <svg class="w-full h-full"><rect width="100%" height="100%" fill="url(#pat-border)" /></svg>
+      </div>
+      <form id="pinForm" class="p-6 space-y-4">
+        <div class="text-4xl">🔐</div>
+        <h2 class="text-xl font-black text-[#2b3340]">KateCademy 教師驗證</h2>
+        <input
+          id="pinInput"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="輸入通行碼"
+          class="w-full px-4 py-3 rounded-xl border-2 border-[#2b3340] bg-[#fcfbf8] text-center font-display text-2xl tracking-[0.35em] focus:outline-none focus:bg-white"
+        />
+        <p id="pinErrorMsg" class="hidden text-xs font-bold text-[#e04f4f]"></p>
+        <button id="btnPinSubmit" type="submit" class="pop-btn w-full bg-[#f7c53b] text-[#2b3340] py-3 rounded-xl text-base">
+          進入系統
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 彈窗 1：個人／批次加減分選單 -->
+  <div id="modalPoints" class="hidden fixed inset-0 z-50 bg-[#2b3340]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-box pop-card w-full max-w-md p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b-2 border-dashed border-[#e2dfd7] pb-3 mb-4">
+        <div>
+          <span class="text-xs font-bold text-[#647082]">加減分對象</span>
+          <h3 id="modalPointsTitle" class="text-xl font-black text-[#2b3340]">--</h3>
+        </div>
+        <button type="button" class="close-modal w-9 h-9 rounded-full bg-[#fcfbf8] border-2 border-[#2b3340] font-black cursor-pointer">✕</button>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs font-bold text-[#3d6b99] mb-2">✨ 獎勵加分</div>
+        <div id="positiveReasonsGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs font-bold text-[#e86c3a] mb-2">⚠️ 提醒扣分</div>
+        <div id="negativeReasonsGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <div class="pt-3 border-t-2 border-dashed border-[#e2dfd7]">
+        <div class="text-xs font-bold text-[#647082] mb-2">自訂</div>
+        <div class="flex gap-2">
+          <input id="customReasonInput" type="text" placeholder="事由" class="flex-1 px-3 py-2 rounded-xl border-2 border-[#2b3340] text-sm font-bold" />
+          <input id="customDeltaInput" type="number" value="1" class="w-16 px-2 py-2 rounded-xl border-2 border-[#2b3340] text-center font-black text-sm" />
+          <button id="btnApplyCustomDelta" type="button" class="pop-btn bg-[#3d6b99] text-white px-4 py-2 rounded-xl text-sm">套用</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：小組結算 -->
+  <div id="modalGroupSettle" class="hidden fixed inset-0 z-50 bg-[#2b3340]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-box pop-card w-full max-w-lg p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b-2 border-dashed border-[#e2dfd7] pb-3 mb-4">
+        <h3 class="text-xl font-black text-[#2b3340]">🏆 小組結算</h3>
+        <button type="button" class="close-modal w-9 h-9 rounded-full bg-[#fcfbf8] border-2 border-[#2b3340] font-black cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <div class="text-xs font-bold text-[#647082] mb-2">排名條件</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-rule="top1" class="group-rule-btn pop-btn bg-[#f7c53b] text-[#2b3340] py-2 rounded-xl text-xs sm:text-sm">🥇 第 1 組</button>
+            <button type="button" data-rule="top2" class="group-rule-btn pop-btn bg-white text-[#2b3340] py-2 rounded-xl text-xs sm:text-sm">🥈 前 2 組</button>
+            <button type="button" data-rule="top3" class="group-rule-btn pop-btn bg-white text-[#2b3340] py-2 rounded-xl text-xs sm:text-sm">🥉 前 3 組</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold text-[#647082] mb-2">受獎組別</div>
+          <div id="groupSettleCheckList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#fcfbf8] border-2 border-[#2b3340]">
+          <span class="font-bold text-sm">每位組員加分：</span>
+          <div class="flex items-center gap-2">
+            <button type="button" data-bonus="1" class="bonus-pick px-3 py-1.5 rounded-lg border-2 border-[#2b3340] font-black text-sm bg-[#8ec7b7] cursor-pointer">+1</button>
+            <button type="button" data-bonus="2" class="bonus-pick px-3 py-1.5 rounded-lg border-2 border-[#2b3340] font-black text-sm bg-white cursor-pointer">+2</button>
+            <button type="button" data-bonus="3" class="bonus-pick px-3 py-1.5 rounded-lg border-2 border-[#2b3340] font-black text-sm bg-white cursor-pointer">+3</button>
+          </div>
+        </div>
+
+        <div id="groupSettleSummary" class="text-xs sm:text-sm font-bold text-[#3d6b99] bg-[#e9f1f8] p-3 rounded-xl"></div>
+
+        <div class="flex justify-end gap-2.5 pt-1">
+          <button type="button" class="close-modal pop-btn bg-white text-[#2b3340] px-4 py-2.5 rounded-xl text-sm">取消</button>
+          <button id="btnConfirmGroupSettle" type="button" class="pop-btn bg-[#e86c3a] text-white px-5 py-2.5 rounded-xl text-sm">✨ 確認派發個人積分</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：下課 5 顆星全班結算 -->
+  <div id="modalClassSettle" class="hidden fixed inset-0 z-50 bg-[#2b3340]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-box pop-card w-full max-w-sm p-6 text-center space-y-4">
+      <div id="settleStarsEmoji" class="text-5xl">🌟</div>
+      <h3 id="settleModalTitle" class="text-2xl font-black text-[#2b3340]">本節課結算</h3>
+      <p id="settleModalDesc" class="text-sm font-bold text-[#647082] leading-relaxed"></p>
+      <div class="flex gap-3 pt-2">
+        <button type="button" class="close-modal pop-btn flex-1 bg-white text-[#2b3340] py-2.5 rounded-xl text-sm">先不要</button>
+        <button id="btnConfirmClassSettle" type="button" class="pop-btn flex-1 bg-[#f7c53b] text-[#2b3340] py-2.5 rounded-xl text-sm">🎉 全班每人 +1</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：積分商店兌換成功票券 -->
+  <div id="modalVoucher" class="hidden fixed inset-0 z-50 bg-[#2b3340]/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-box pop-card w-full max-w-sm overflow-hidden text-center">
+      <div class="h-6 w-full border-b-2 border-[#2b3340]">
+        <svg class="w-full h-full"><rect width="100%" height="100%" fill="url(#pat-stripe)" /></svg>
+      </div>
+      <div class="p-6 space-y-3">
+        <div class="inline-block px-3 py-0.5 rounded-full bg-[#8ec7b7] border-2 border-[#2b3340] text-xs font-black">
+          KATECADEMY OFFICIAL VOUCHER
+        </div>
+        <div id="voucherIcon" class="text-6xl py-1">😈</div>
+        <h3 id="voucherItemName" class="text-2xl font-black text-[#2b3340]">--</h3>
+        <p id="voucherItemDesc" class="text-xs font-bold text-[#647082]">--</p>
+        <div class="ticket-divider pt-3 mt-3 flex items-center justify-between text-sm font-black px-2">
+          <span id="voucherStudentName">--</span>
+          <span id="voucherCostTag" class="text-[#e86c3a]">--</span>
+        </div>
+        <button type="button" class="close-modal pop-btn w-full mt-3 bg-[#f7c53b] text-[#2b3340] py-3 rounded-xl text-base">
+          🎉 收下特權票券！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 5：通用確認彈窗 -->
+  <div id="modalConfirm" class="hidden fixed inset-0 z-50 bg-[#2b3340]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="modal-box pop-card w-full max-w-xs p-6 text-center space-y-4">
+      <h3 id="confirmTitle" class="text-lg font-black text-[#2b3340]">確認操作？</h3>
+      <p id="confirmDesc" class="text-sm font-bold text-[#647082]"></p>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" class="close-modal pop-btn bg-white text-[#2b3340] py-2.5 rounded-xl text-sm">取消</button>
+        <button id="btnConfirmOk" type="button" class="pop-btn bg-[#e86c3a] text-white py-2.5 rounded-xl text-sm">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部輕量提示吐司 -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#2b3340] text-white border-2 border-[#f7c53b] px-5 py-2.5 rounded-full text-sm font-black shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap max-w-[92vw] overflow-hidden text-ellipsis"
+  ></div>
+
+  <!-- 先載入純設定與商品資料，再載入主程式與 GAS 同步邏輯 -->
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
