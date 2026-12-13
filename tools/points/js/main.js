@@ -479,6 +479,37 @@ function generateRandomGroups() {
   showToast(`🎲 已將 ${seats.length} 位同學分成 ${groupCount} 組`);
 }
 
+function loadFixedGroups() {
+  const clsName = appState.currentClass;
+  const preset = (typeof FIXED_GROUPS !== 'undefined' && FIXED_GROUPS[clsName]) ? FIXED_GROUPS[clsName] : null;
+
+  if (!preset || preset.length === 0) {
+    showToast(`尚未在 data.js 設定 ${clsName || '此班'} 的自然課分組喔！`);
+    return;
+  }
+
+  // 一併套用請假排除座號，有同學請假時不會被誤算進當節分組
+  const absentRaw = document.getElementById('absentInput').value.trim();
+  const absentSet = new Set(
+    absentRaw
+      .split(/[,，\s]+/)
+      .map((n) => parseInt(n, 10))
+      .filter((n) => !Number.isNaN(n))
+  );
+
+  const groups = preset.map((item, idx) => ({
+    id: idx + 1,
+    label: item.label || `第 ${idx + 1} 組`,
+    members: (item.members || []).filter((seat) => !absentSet.has(seat)).sort((a, b) => a - b),
+    score: 0,
+    themeIndex: idx % GROUP_THEMES.length
+  }));
+
+  setCurrentGroups(groups);
+  renderGroups();
+  showToast(`🧪 已載入 ${clsName} 班自然課固定分組（共 ${groups.length} 組）`);
+}
+
 function renderGroups() {
   const cls = getCurrentClassObj();
   const grid = document.getElementById('groupsGrid');
@@ -1017,6 +1048,8 @@ function bindEvents() {
 
   // 隨機分組與加減分
   document.getElementById('btnShuffleGroups').addEventListener('click', generateRandomGroups);
+  const btnFixed = document.getElementById('btnLoadFixedGroups');
+  if (btnFixed) btnFixed.addEventListener('click', loadFixedGroups);
   document.getElementById('groupsGrid').addEventListener('click', (e) => {
     const btn = e.target.closest('.grp-delta-btn');
     if (!btn) return;
