@@ -26,9 +26,36 @@ const TOOLS_DATA = [
    {
     id: 'precipitation_types',
     icon: '☔️',
-    title: '降雨製造機',
+    title: '兒童權利',
     desc: '三種主要降水類型互動動畫。',
     url: './tools/geography/precipitation_types/',
+    tags: ['動畫', '模擬', '互動','地理'],
+    status: 'ready'
+  },
+   {
+    id: 'precipitation_types',
+    icon: '☔️',
+    title: '文盲體驗',
+    desc: '三種主要降水類型互動動畫。',
+    url: './tools/geography/precipitation_types/',
+    tags: ['動畫', '模擬', '互動','地理'],
+    status: 'ready'
+  },
+   {
+    id: 'precipitation_types',
+    icon: '☔️',
+    title: '降雨製造機',
+    desc: '三種主要降水類型互動動畫。',
+    url: './games/geography/precipitation_types/',
+    tags: ['動畫', '模擬', '互動','地理'],
+    status: 'ready'
+  },
+   {
+    id: 'stock_simulator_game',
+    icon: '📈',
+    title: '股票交易模擬器',
+    desc: '待補',
+    url: './games/civics/stock_simulator/',
     tags: ['動畫', '模擬', '互動','地理'],
     status: 'ready'
   },
