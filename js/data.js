@@ -24,6 +24,15 @@ const TOOLBOX_CONFIG = {
    ========================================================================= */
 const TOOLS_DATA = [
    {
+    id: 'points',
+    icon: '⭐️',
+    title: '積分與商店',
+    desc: '待補',
+    url: './tools/points/',
+    tags: ['積分', '兌換'],
+    status: 'ready'
+  },
+   {
     id: 'child_rights_rpg',
     icon: '👧',
     title: '兒童權利',
