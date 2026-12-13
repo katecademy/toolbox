@@ -7,7 +7,7 @@
 const POINTS_CONFIG = {
   // 👇 請把你在 Step 3 部署拿到的網頁應用程式網址（/exec 結尾）貼在引號裡面！
   // 例如：'https://script.google.com/macros/s/AKfycbxxxx.../exec'
-  GAS_API_URL: '',
+  GAS_API_URL: 'https://script.google.com/macros/s/AKfycbyXUjOPbRm_tidm0fDoRrepBgwnTatosPH4xO6odDYHZVj8vdO-HUZulBhnHciKC_IZTw/exec',
 
   // 秩序星閃爍滿幾毫秒後再點擊會恢復原狀（10000 = 10 秒）
   STAR_RECOVER_MS: 10000,
