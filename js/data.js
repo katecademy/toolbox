@@ -24,21 +24,21 @@ const TOOLBOX_CONFIG = {
    ========================================================================= */
 const TOOLS_DATA = [
    {
-    id: 'precipitation_types',
-    icon: '☔️',
+    id: 'child_rights_rpg',
+    icon: '👧',
     title: '兒童權利',
-    desc: '三種主要降水類型互動動畫。',
-    url: './tools/geography/precipitation_types/',
-    tags: ['動畫', '模擬', '互動','地理'],
+    desc: '待補',
+    url: './games/civics/child_rights_rpg/',
+    tags: ['文字遊戲', '模擬', '互動', '歷史', '公民'],
     status: 'ready'
   },
    {
-    id: 'precipitation_types',
-    icon: '☔️',
+    id: 'illiteracy_rpg',
+    icon: '📝',
     title: '文盲體驗',
-    desc: '三種主要降水類型互動動畫。',
-    url: './tools/geography/precipitation_types/',
-    tags: ['動畫', '模擬', '互動','地理'],
+    desc: '待補',
+    url: './games/history/illiteracy_rpg/',
+    tags: ['文字遊戲', '模擬', '互動', '歷史', '公民'],
     status: 'ready'
   },
    {
@@ -56,7 +56,7 @@ const TOOLS_DATA = [
     title: '股票交易模擬器',
     desc: '待補',
     url: './games/civics/stock_simulator/',
-    tags: ['動畫', '模擬', '互動','地理'],
+    tags: ['理財', '模擬', '互動', '公民'],
     status: 'ready'
   },
    {
