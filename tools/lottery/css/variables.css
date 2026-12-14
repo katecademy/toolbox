@@ -1,35 +1,28 @@
 /* =========================================================================
-KateCademy 草莓抹茶抽籤筒｜全站配色、字體與圓角總控台
-日後想微調色票或換色，只需要改這個檔案！
+KateCademy 物理扭蛋球抽籤機｜全站配色、字體與圓角總控台
+日後想微調底色、邊框色或按鈕色票，只需要改這個檔案！
 ========================================================================= */
 
 :root {
-/* 1. 主色票（復古甜點店：奶白＋抹茶綠＋草莓粉＋深可可棕） */
---cream-bg: #fbf3dc;
---cream-hover: #f6ead0;
---card-paper: #fffdf6;
+/* 1. 底色與文字色（復古玩具紙感） */
+--bg-cream: #fcf6e8;
+--card-white: #fffdf8;
+--ink-brown: #4b3629;
+--ink-muted: #8a7262;
 
---matcha: #b5c689;
---matcha-hover: #c3d39a;
---matcha-soft: #e6eed1;
+/* 2. 按鈕主色票 */
+--btn-yellow: #f7cf54;
+--btn-blue: #6aaee0;
+--btn-coral: #e56256;
+--btn-mint: #7ec49f;
 
---strawberry: #f0b3bd;
---strawberry-hover: #f5c3cb;
---strawberry-soft: #fce8eb;
-
---cocoa: #462c1f;
---cocoa-muted: #7c5c4a;
---cocoa-placeholder: #a68b7a;
-
---butter: #f6dc88;
-
-/* 2. 字體設定 */
+/* 3. 字體設定 */
 --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+--font-display: 'Fredoka', 'Noto Sans TC', sans-serif;
 
-/* 3. 邊框、圓角與立體硬陰影 */
+/* 4. 邊框、圓角與立體硬陰影 */
 --border-width: 2.5px;
---radius-card: 16px;
---radius-ticket: 10px;
---shadow-card: 4px 4px 0 var(--cocoa);
---shadow-btn: 0 3px 0 var(--cocoa);
+--radius-card: 18px;
+--shadow-btn: 0 3px 0 var(--ink-brown);
+--shadow-card: 5px 5px 0 rgba(75, 54, 41, 0.22);
 }
