@@ -1,0 +1,28 @@
+/* =========================================================================
+KateCademy 題目練習器｜奶油紙復古風（Cream Paper Retro）變數總控台
+與物理扭蛋球抽籤機、喉嚨救星大字報完全統一視覺宇宙
+========================================================================= */
+
+:root {
+/* 1. 紙張與深可可墨水色票 */
+--bg-cream: #fcf6e8;
+--paper-card: #fffdf8;
+--paper-soft: #f6eedc;
+--ink-brown: #4b3629;
+--ink-muted: #8a7262;
+
+/* 2. 互動與對錯回饋重點色 */
+--accent-yellow: #f7cf54;
+--accent-yellow-soft: #fef4cc;
+--accent-mint: #7ec49f;
+--accent-mint-soft: #e2f5ea;
+--accent-coral: #e56256;
+--accent-coral-soft: #fde8e6;
+--accent-blue: #6aaee0;
+--accent-blue-soft: #e7f3fc;
+
+/* 3. 字體與動態字級縮放比例 */
+--font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+--font-display: 'Fredoka', 'Noto Sans TC', sans-serif;
+--q-scale: 1;
+}
