@@ -34,7 +34,7 @@
           class="retro-btn bg-[#f7cf54] text-[#4b3629] px-3.5 py-1.5 rounded-full text-xs sm:text-sm flex items-center gap-1.5"
         >
           <span>📚</span>
-          <span id="currentQuizTitle" class="max-w-[170px] sm:max-w-[260px] truncate">載入題庫中...</span>
+          <span id="currentQuizTitle" class="max-w-[180px] sm:max-w-[280px] truncate">點此載入題庫</span>
           <span class="text-[10px] opacity-75">▼</span>
         </button>
 
@@ -42,7 +42,7 @@
           id="sourceBadge"
           class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-[#f6eedc] border border-[#4b3629]/30 text-[11px] font-black text-[#8a7262]"
         >
-          本機示範
+          尚未載入
         </span>
       </div>
 
@@ -52,7 +52,7 @@
         type="button"
         class="retro-btn bg-[#fffdf8] text-[#4b3629] px-4 py-1.5 rounded-full text-xs sm:text-sm flex items-center gap-2"
       >
-        <span id="progressCounter" class="font-display text-sm sm:text-base">1 / 10</span>
+        <span id="progressCounter" class="font-display text-sm sm:text-base">0 / 0</span>
         <span class="text-[11px] text-[#8a7262]">☰ 跳題</span>
       </button>
 
@@ -79,11 +79,9 @@
   <main class="main-stage flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
     <article id="slideCard" class="paper-card w-full p-5 sm:p-8 lg:p-10 flex flex-col gap-5 sm:gap-7">
 
-      <!-- 題號標籤與範圍標籤列 -->
+      <!-- 題號、單元、概念標籤、難度徽章列 -->
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-[#4b3629]/20">
-        <div class="flex flex-wrap items-center gap-2" id="tagsRow">
-          <!-- 由 js/main.js 動態填入題號與標籤 -->
-        </div>
+        <div class="flex flex-wrap items-center gap-2" id="tagsRow"></div>
         <button
           id="btnClearPick"
           type="button"
@@ -96,7 +94,7 @@
       <!-- 題目內容（若有附圖會自動以俐落雙欄或上方圖片框呈現） -->
       <div id="stemLayout" class="flex flex-col lg:flex-row gap-5 items-start">
         <div class="flex-1 w-full">
-          <h1 id="questionText" class="question-stem">題目載入中...</h1>
+          <h1 id="questionText" class="question-stem">請點選左上角「📚 載入題庫」，輸入測驗代碼、單元名稱或指定題號。</h1>
         </div>
         <div id="questionImageWrap" class="hidden w-full lg:w-[340px] shrink-0">
           <img
@@ -109,9 +107,7 @@
       </div>
 
       <!-- 四大選項卡片區（2x2 寬敞好點） -->
-      <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-        <!-- 由 js/main.js 動態渲染 -->
-      </div>
+      <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"></div>
 
       <!-- 詳解區（按「顯示答案」後展開） -->
       <div id="explanationBox" class="hidden explanation-card p-4 sm:p-5 text-[#4b3629] font-bold">
@@ -130,6 +126,7 @@
       <button
         id="btnPrev"
         type="button"
+        disabled
         class="retro-btn bg-[#fffdf8] text-[#4b3629] px-4 sm:px-7 py-2.5 sm:py-3 rounded-full text-sm sm:text-base flex items-center gap-1.5"
       >
         <span>◀</span>
@@ -139,6 +136,7 @@
       <button
         id="btnReveal"
         type="button"
+        disabled
         class="retro-btn bg-[#f7cf54] text-[#4b3629] px-6 sm:px-10 py-2.5 sm:py-3 rounded-full text-sm sm:text-lg flex items-center gap-2"
       >
         <span>👁️</span>
@@ -148,6 +146,7 @@
       <button
         id="btnNext"
         type="button"
+        disabled
         class="retro-btn bg-[#7ec49f] text-[#4b3629] px-4 sm:px-7 py-2.5 sm:py-3 rounded-full text-sm sm:text-base flex items-center gap-1.5"
       >
         <span class="hidden sm:inline">下一題</span>
@@ -156,46 +155,48 @@
     </div>
   </footer>
 
-  <!-- ================= 彈窗 1：載入題庫（輸入測驗代碼 / 標籤篩選） ================= -->
+  <!-- ================= 彈窗 1：從正式題庫載入題目 ================= -->
   <div id="bankModal" class="hidden fixed inset-0 z-50 bg-[#4b3629]/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="paper-card w-full max-w-lg p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between border-b-2 border-dashed border-[#4b3629]/20 pb-3">
-        <h2 class="text-lg sm:text-xl font-black text-[#4b3629]">📚 載入題庫</h2>
+        <h2 class="text-lg sm:text-xl font-black text-[#4b3629]">📚 從雲端題庫載入</h2>
         <button type="button" class="close-modal w-9 h-9 rounded-full bg-[#fcf6e8] border-2 border-[#4b3629] font-black cursor-pointer" aria-label="關閉">✕</button>
       </div>
 
-      <!-- 1. 測驗代碼輸入＋快選 -->
+      <!-- 方式 1：依「測驗代碼」或「單元名稱」抓題（對應 Code.gs 的 unit 參數） -->
       <div class="space-y-2">
-        <label for="inputQuizCode" class="block text-sm font-black text-[#4b3629]">測驗代碼</label>
+        <label for="inputQuizCode" class="block text-sm font-black text-[#4b3629]">
+          測驗代碼 ／ 單元名稱
+        </label>
         <div class="flex gap-2">
           <input
             id="inputQuizCode"
             type="text"
-            placeholder="例如：T001、T002、T003"
-            class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-[#4b3629] bg-white font-display font-bold text-base uppercase focus:outline-none focus:bg-[#fef4cc]"
+            placeholder="輸入「測驗設定」的測驗代碼，或「題庫」的單元名稱"
+            class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-[#4b3629] bg-white font-bold text-sm sm:text-base focus:outline-none focus:bg-[#fef4cc]"
           />
-          <button id="btnLoadByCode" type="button" class="retro-btn bg-[#7ec49f] text-[#4b3629] px-5 py-2 rounded-xl text-sm">
+          <button id="btnLoadByCode" type="button" class="retro-btn bg-[#7ec49f] text-[#4b3629] px-5 py-2 rounded-xl text-sm shrink-0">
             載入
           </button>
         </div>
-        <!-- 常用代碼快選按鈕 -->
-        <div class="flex flex-wrap gap-1.5 pt-1" id="quickCodeChips">
-          <!-- 由 js/main.js 渲染 -->
-        </div>
+        <!-- 常用代碼快選區（有在 data.js 設定 QUICK_CODES 才會顯示） -->
+        <div class="flex flex-wrap gap-1.5 pt-1" id="quickCodeChips"></div>
       </div>
 
-      <!-- 2. 依章節／標籤直接篩選 -->
+      <!-- 方式 2：依「指定題號」精準抓題（對應 Code.gs 的 ids 參數） -->
       <div class="p-3.5 rounded-xl bg-[#f6eedc] border-2 border-dashed border-[#4b3629]/30 space-y-2">
-        <label for="inputTagFilter" class="block text-xs font-black text-[#8a7262]">🏷️ 依章節或標籤篩選（例如：3-1、儲蓄、三下U3）</label>
+        <label for="inputIdsFilter" class="block text-xs font-black text-[#8a7262]">
+          🎯 指定題號抓題（多題用逗號或空白分隔，不受開放／審核狀態限制）
+        </label>
         <div class="flex gap-2">
           <input
-            id="inputTagFilter"
+            id="inputIdsFilter"
             type="text"
-            placeholder="輸入標籤關鍵字"
+            placeholder="例如：Q001, Q002, Q005"
             class="flex-1 px-3 py-2 rounded-xl border-2 border-[#4b3629] bg-white font-bold text-sm focus:outline-none focus:bg-[#fef4cc]"
           />
-          <button id="btnFilterByTag" type="button" class="retro-btn bg-[#f7cf54] text-[#4b3629] px-4 py-2 rounded-xl text-xs sm:text-sm">
-            依標籤抓題
+          <button id="btnLoadByIds" type="button" class="retro-btn bg-[#f7cf54] text-[#4b3629] px-4 py-2 rounded-xl text-xs sm:text-sm shrink-0">
+            依題號抓題
           </button>
         </div>
       </div>
@@ -218,10 +219,10 @@
     id="toast"
     role="status"
     aria-live="polite"
-    class="fixed top-16 left-1/2 -translate-x-1/2 bg-[#4b3629] text-[#fcf6e8] border-2 border-[#f7cf54] px-5 py-2 rounded-full text-sm font-black shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap"
+    class="fixed top-16 left-1/2 -translate-x-1/2 bg-[#4b3629] text-[#fcf6e8] border-2 border-[#f7cf54] px-5 py-2 rounded-full text-sm font-black shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap max-w-[92vw] overflow-hidden text-ellipsis"
   ></div>
 
-  <!-- 先載入設定與備援題庫，再載入答題簡報主程式 -->
+  <!-- 先載入設定檔，再載入答題簡報主程式 -->
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
 </body>
