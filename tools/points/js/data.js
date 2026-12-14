@@ -51,7 +51,7 @@ const SHOP_ITEMS = [
     icon: '😈',
     name: '出題大魔王',
     cost: 10,
-    desc: '在「考考人」系統裡親自出一題考大家！',
+    desc: '出一題選擇題進老師的題庫裡！',
     color: '#e86c3a',
     pattern: 'pat-dot'
   },
@@ -59,8 +59,8 @@ const SHOP_ITEMS = [
     id: 'one_min_stage',
     icon: '🎤',
     name: '一分鐘舞台',
-    cost: 15,
-    desc: '上課擁有專屬一分鐘，唱歌、講笑話或分享自由發揮！',
+    cost: 30,
+    desc: '上課擁有專屬一分鐘，唱歌、講笑話或分享自由發揮（要經過老師審核）！',
     color: '#f7c53b',
     pattern: 'pat-stripe'
   },
@@ -68,8 +68,8 @@ const SHOP_ITEMS = [
     id: 'game_streamer',
     icon: '🎮',
     name: '遊戲實況主',
-    cost: 12,
-    desc: '上課玩老師的互動教學遊戲時，由你上台當操作員！',
+    cost: 40,
+    desc: '上課玩老師的教學遊戲時，由你上台當操作員！',
     color: '#8ec7b7',
     pattern: 'pat-chevron'
   },
@@ -77,8 +77,8 @@ const SHOP_ITEMS = [
     id: 'skip_one_q',
     icon: '✂️',
     name: '學單少一題',
-    cost: 8,
-    desc: '指定本次學習單免寫一題（基本題或指定題目適用）。',
+    cost: 30,
+    desc: '指定學習單免寫一題（需要經過老師同意）。',
     color: '#f4a8b8',
     pattern: 'pat-ring'
   },
@@ -86,7 +86,7 @@ const SHOP_ITEMS = [
     id: 'shield_pass',
     icon: '🛡️',
     name: '單次免罰券',
-    cost: 10,
+    cost: 30,
     desc: '免除一次小處罰或補寫作業，關鍵時刻救命神卡！',
     color: '#c9b3e0',
     pattern: 'pat-lavender'
