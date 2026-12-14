@@ -39,10 +39,13 @@ const LOTTERY_CONFIG = {
      - absentSeats：預設請假座號（平常保持 []，上課時直接在畫面按「設定」填即可）
      ======================================================================= */
   DEFAULT_CLASSES: {
-    '601': { name: '601 班', maxSeat: 26, missingSeats: [7, 19], absentSeats: [] },
-    '602': { name: '602 班', maxSeat: 25, missingSeats: [12], absentSeats: [] },
-    '301': { name: '301 班', maxSeat: 22, missingSeats: [], absentSeats: [] },
-    'group4': { name: '每組 1～4 號', maxSeat: 4, missingSeats: [], absentSeats: [] },
+     '301': { name: '301 班', maxSeat: 25, missingSeats: [], absentSeats: [] },
+     '302': { name: '302 班', maxSeat: 24, missingSeats: [], absentSeats: [] },
+     '303': { name: '303 班', maxSeat: 23, missingSeats: [], absentSeats: [] },
+    '601': { name: '601 班', maxSeat: 23, missingSeats: [9], absentSeats: [] },
+    '602': { name: '602 班', maxSeat: 22, missingSeats: [], absentSeats: [] },
+    '603': { name: '603 班', maxSeat: 23, missingSeats: [], absentSeats: [] },
+    'group4': { name: '每組 1～6 號', maxSeat: 6, missingSeats: [], absentSeats: [] },
     'custom': { name: '自訂數字', maxSeat: 10, missingSeats: [], absentSeats: [] }
   }
 };
