@@ -17,7 +17,7 @@ const LOTTERY_CONFIG = {
   ROSTER_API_PIN: '',
 
   // 預設啟動時顯示的班級代號（需對應下方 DEFAULT_CLASSES 的鍵值）
-  DEFAULT_CLASS_ID: '601',
+  DEFAULT_CLASS_ID: '301',
 
   // 復古扭蛋球 7 種配色（每班每個座號會依雜湊值永久綁定其中一色）
   BALL_COLORS: [
@@ -42,10 +42,10 @@ const LOTTERY_CONFIG = {
      '301': { name: '301 班', maxSeat: 25, missingSeats: [], absentSeats: [] },
      '302': { name: '302 班', maxSeat: 24, missingSeats: [], absentSeats: [] },
      '303': { name: '303 班', maxSeat: 23, missingSeats: [], absentSeats: [] },
-    '601': { name: '601 班', maxSeat: 23, missingSeats: [9], absentSeats: [] },
-    '602': { name: '602 班', maxSeat: 22, missingSeats: [], absentSeats: [] },
-    '603': { name: '603 班', maxSeat: 23, missingSeats: [], absentSeats: [] },
-    'group4': { name: '每組 1～6 號', maxSeat: 6, missingSeats: [], absentSeats: [] },
-    'custom': { name: '自訂數字', maxSeat: 10, missingSeats: [], absentSeats: [] }
+     '601': { name: '601 班', maxSeat: 23, missingSeats: [9], absentSeats: [] },
+     '602': { name: '602 班', maxSeat: 22, missingSeats: [], absentSeats: [] },
+     '603': { name: '603 班', maxSeat: 23, missingSeats: [], absentSeats: [] },
+     'group6': { name: '每組 1～6 號', maxSeat: 6, missingSeats: [], absentSeats: [] },
+     'custom': { name: '自訂數字1-50', maxSeat: 50, missingSeats: [], absentSeats: [] }
   }
 };
