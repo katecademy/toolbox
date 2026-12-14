@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>題目練習器｜KateCademy</title>
+
+  <!-- Google Fonts：Fredoka（圓潤英數）＋ Noto Sans TC（高辨識中文投影字體） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS（輔助排版網格與間距） -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 先載入全站視覺變數，再載入主樣式 -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="flex flex-col min-h-[100dvh]">
+
+  <!-- ================= 1. 頂部極簡簡報控制列 ================= -->
+  <header class="top-bar sticky top-0 z-30 bg-[#fffdf8]/95 backdrop-blur-sm border-b-[2.5px] border-[#4b3629] px-3 sm:px-5 py-2.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+
+      <!-- 左側：目前題庫代碼切換鈕 -->
+      <div class="flex items-center gap-2">
+        <button
+          id="btnOpenBankModal"
+          type="button"
+          class="retro-btn bg-[#f7cf54] text-[#4b3629] px-3.5 py-1.5 rounded-full text-xs sm:text-sm flex items-center gap-1.5"
+        >
+          <span>📚</span>
+          <span id="currentQuizTitle" class="max-w-[170px] sm:max-w-[260px] truncate">載入題庫中...</span>
+          <span class="text-[10px] opacity-75">▼</span>
+        </button>
+
+        <span
+          id="sourceBadge"
+          class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-[#f6eedc] border border-[#4b3629]/30 text-[11px] font-black text-[#8a7262]"
+        >
+          本機示範
+        </span>
+      </div>
+
+      <!-- 中央：題號進度膠囊（點擊可開啟九宮格快速跳題） -->
+      <button
+        id="btnOpenJumpModal"
+        type="button"
+        class="retro-btn bg-[#fffdf8] text-[#4b3629] px-4 py-1.5 rounded-full text-xs sm:text-sm flex items-center gap-2"
+      >
+        <span id="progressCounter" class="font-display text-sm sm:text-base">1 / 10</span>
+        <span class="text-[11px] text-[#8a7262]">☰ 跳題</span>
+      </button>
+
+      <!-- 右側：字級縮放、洗牌、全螢幕 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnFontDown" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-2.5 py-1.5 rounded-xl text-xs sm:text-sm" aria-label="縮小字體">
+          A−
+        </button>
+        <button id="btnFontUp" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-2.5 py-1.5 rounded-xl text-xs sm:text-sm" aria-label="放大字體">
+          A+
+        </button>
+        <button id="btnShuffleNow" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-2.5 py-1.5 rounded-xl text-xs sm:text-sm" aria-label="打亂題序">
+          🔀
+        </button>
+        <button id="btnFullscreen" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-2.5 py-1.5 rounded-xl text-xs sm:text-sm" aria-label="全螢幕">
+          ⛶
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= 2. 滿版答題簡報主舞台 ================= -->
+  <main class="main-stage flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+    <article id="slideCard" class="paper-card w-full p-5 sm:p-8 lg:p-10 flex flex-col gap-5 sm:gap-7">
+
+      <!-- 題號標籤與範圍標籤列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-[#4b3629]/20">
+        <div class="flex flex-wrap items-center gap-2" id="tagsRow">
+          <!-- 由 js/main.js 動態填入題號與標籤 -->
+        </div>
+        <button
+          id="btnClearPick"
+          type="button"
+          class="hidden text-xs font-black text-[#8a7262] hover:text-[#4b3629] underline cursor-pointer"
+        >
+          清除點選
+        </button>
+      </div>
+
+      <!-- 題目內容（若有附圖會自動以俐落雙欄或上方圖片框呈現） -->
+      <div id="stemLayout" class="flex flex-col lg:flex-row gap-5 items-start">
+        <div class="flex-1 w-full">
+          <h1 id="questionText" class="question-stem">題目載入中...</h1>
+        </div>
+        <div id="questionImageWrap" class="hidden w-full lg:w-[340px] shrink-0">
+          <img
+            id="questionImage"
+            src=""
+            alt="題目附圖"
+            class="w-full max-h-[260px] object-contain rounded-2xl border-2 border-[#4b3629] bg-white p-1.5"
+          />
+        </div>
+      </div>
+
+      <!-- 四大選項卡片區（2x2 寬敞好點） -->
+      <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+        <!-- 由 js/main.js 動態渲染 -->
+      </div>
+
+      <!-- 詳解區（按「顯示答案」後展開） -->
+      <div id="explanationBox" class="hidden explanation-card p-4 sm:p-5 text-[#4b3629] font-bold">
+        <div class="flex items-start gap-2.5">
+          <span class="text-xl shrink-0">💡</span>
+          <div id="explanationText" class="leading-relaxed"></div>
+        </div>
+      </div>
+
+    </article>
+  </main>
+
+  <!-- ================= 3. 底部簡報切換控制列 ================= -->
+  <footer class="sticky bottom-0 z-20 bg-[#fcf6e8]/95 backdrop-blur-sm border-t-[2.5px] border-[#4b3629] px-3 sm:px-6 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <button
+        id="btnPrev"
+        type="button"
+        class="retro-btn bg-[#fffdf8] text-[#4b3629] px-4 sm:px-7 py-2.5 sm:py-3 rounded-full text-sm sm:text-base flex items-center gap-1.5"
+      >
+        <span>◀</span>
+        <span class="hidden sm:inline">上一題</span>
+      </button>
+
+      <button
+        id="btnReveal"
+        type="button"
+        class="retro-btn bg-[#f7cf54] text-[#4b3629] px-6 sm:px-10 py-2.5 sm:py-3 rounded-full text-sm sm:text-lg flex items-center gap-2"
+      >
+        <span>👁️</span>
+        <span>顯示答案與詳解</span>
+      </button>
+
+      <button
+        id="btnNext"
+        type="button"
+        class="retro-btn bg-[#7ec49f] text-[#4b3629] px-4 sm:px-7 py-2.5 sm:py-3 rounded-full text-sm sm:text-base flex items-center gap-1.5"
+      >
+        <span class="hidden sm:inline">下一題</span>
+        <span>▶</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ================= 彈窗 1：載入題庫（輸入測驗代碼 / 標籤篩選） ================= -->
+  <div id="bankModal" class="hidden fixed inset-0 z-50 bg-[#4b3629]/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="paper-card w-full max-w-lg p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+        <h2 class="text-lg sm:text-xl font-black text-[#4b3629]">📚 載入題庫</h2>
+        <button type="button" class="close-modal w-9 h-9 rounded-full bg-[#fcf6e8] border-2 border-[#4b3629] font-black cursor-pointer" aria-label="關閉">✕</button>
+      </div>
+
+      <!-- 1. 測驗代碼輸入＋快選 -->
+      <div class="space-y-2">
+        <label for="inputQuizCode" class="block text-sm font-black text-[#4b3629]">測驗代碼</label>
+        <div class="flex gap-2">
+          <input
+            id="inputQuizCode"
+            type="text"
+            placeholder="例如：T001、T002、T003"
+            class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-[#4b3629] bg-white font-display font-bold text-base uppercase focus:outline-none focus:bg-[#fef4cc]"
+          />
+          <button id="btnLoadByCode" type="button" class="retro-btn bg-[#7ec49f] text-[#4b3629] px-5 py-2 rounded-xl text-sm">
+            載入
+          </button>
+        </div>
+        <!-- 常用代碼快選按鈕 -->
+        <div class="flex flex-wrap gap-1.5 pt-1" id="quickCodeChips">
+          <!-- 由 js/main.js 渲染 -->
+        </div>
+      </div>
+
+      <!-- 2. 依章節／標籤直接篩選 -->
+      <div class="p-3.5 rounded-xl bg-[#f6eedc] border-2 border-dashed border-[#4b3629]/30 space-y-2">
+        <label for="inputTagFilter" class="block text-xs font-black text-[#8a7262]">🏷️ 依章節或標籤篩選（例如：3-1、儲蓄、三下U3）</label>
+        <div class="flex gap-2">
+          <input
+            id="inputTagFilter"
+            type="text"
+            placeholder="輸入標籤關鍵字"
+            class="flex-1 px-3 py-2 rounded-xl border-2 border-[#4b3629] bg-white font-bold text-sm focus:outline-none focus:bg-[#fef4cc]"
+          />
+          <button id="btnFilterByTag" type="button" class="retro-btn bg-[#f7cf54] text-[#4b3629] px-4 py-2 rounded-xl text-xs sm:text-sm">
+            依標籤抓題
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 2：快速跳題九宮格 ================= -->
+  <div id="jumpModal" class="hidden fixed inset-0 z-50 bg-[#4b3629]/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="paper-card w-full max-w-md p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+        <h2 class="text-lg font-black text-[#4b3629]">☰ 快速跳題</h2>
+        <button type="button" class="close-modal w-9 h-9 rounded-full bg-[#fcf6e8] border-2 border-[#4b3629] font-black cursor-pointer" aria-label="關閉">✕</button>
+      </div>
+      <div id="jumpGrid" class="grid grid-cols-5 gap-2.5 max-h-[320px] overflow-y-auto p-1"></div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司（取代 alert） -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-16 left-1/2 -translate-x-1/2 bg-[#4b3629] text-[#fcf6e8] border-2 border-[#f7cf54] px-5 py-2 rounded-full text-sm font-black shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap"
+  ></div>
+
+  <!-- 先載入設定與備援題庫，再載入答題簡報主程式 -->
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
