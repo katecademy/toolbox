@@ -1,0 +1,163 @@
+/* =========================================================================
+KateCademy 題目練習器｜滿版答題簡報樣式與動態切換
+所有色碼皆引用自 css/variables.css
+========================================================================= */
+
+{
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+margin: 0;
+padding: 0;
+min-height: 100dvh;
+background-color: var(--bg-cream);
+/* 極淡暖色筆記紙點陣底紋，護眼不搶戲 */
+background-image: radial-gradient(rgba(75, 54, 41, 0.08) 1.1px, transparent 1.1px);
+background-size: 24px 24px;
+color: var(--ink-brown);
+font-family: var(--font-sans);
+overflow-x: hidden;
+}
+
+.font-display {
+font-family: var(--font-display);
+}
+
+/* ================= 復古紙卡與硬邊立體按鈕 ================= */
+.paper-card {
+background-color: var(--paper-card);
+border: 2.5px solid var(--ink-brown);
+border-radius: 20px;
+box-shadow: 5px 5px 0 rgba(75, 54, 41, 0.16);
+}
+
+.retro-btn {
+border: 2.5px solid var(--ink-brown);
+box-shadow: 0 3px 0 var(--ink-brown);
+font-weight: 800;
+cursor: pointer;
+user-select: none;
+transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.retro-btn:hover:not(:disabled) {
+transform: translateY(-1px);
+box-shadow: 0 4px 0 var(--ink-brown);
+}
+
+.retro-btn:active:not(:disabled) {
+transform: translateY(2px);
+box-shadow: 0 1px 0 var(--ink-brown);
+}
+
+.retro-btn:disabled {
+opacity: 0.38;
+cursor: not-allowed;
+box-shadow: none;
+transform: none;
+}
+
+/* ================= 答題簡報題幹與選項（支援動態字級縮放） ================= */
+.question-stem {
+font-size: calc(clamp(1.35rem, 2.8vw, 2.2rem) * var(--q-scale));
+line-height: 1.48;
+font-weight: 900;
+color: var(--ink-brown);
+word-break: break-word;
+}
+
+.option-btn {
+border: 2.5px solid var(--ink-brown);
+border-radius: 16px;
+background-color: #ffffff;
+color: var(--ink-brown);
+box-shadow: 0 3px 0 rgba(75, 54, 41, 0.16);
+text-align: left;
+cursor: pointer;
+user-select: none;
+transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, opacity 0.2s ease;
+font-size: calc(clamp(1.05rem, 1.9vw, 1.45rem) * var(--q-scale));
+line-height: 1.42;
+font-weight: 700;
+}
+
+.option-btn:hover {
+background-color: var(--accent-yellow-soft);
+transform: translateY(-2px);
+box-shadow: 0 5px 0 rgba(75, 54, 41, 0.22);
+}
+
+/* 老師點選學生猜測的選項 */
+.option-btn.is-picked {
+background-color: var(--accent-yellow-soft);
+border-color: var(--ink-brown);
+box-shadow: 0 4px 0 var(--ink-brown);
+}
+
+.option-btn.is-picked .opt-badge {
+background-color: var(--accent-yellow);
+}
+
+/* 揭示答案後的正解樣式 */
+.option-btn.is-correct {
+background-color: var(--accent-mint) !important;
+border-color: var(--ink-brown) !important;
+box-shadow: 0 4px 0 var(--ink-brown) !important;
+opacity: 1 !important;
+}
+
+.option-btn.is-correct .opt-badge {
+background-color: #ffffff !important;
+color: #266b47 !important;
+}
+
+/* 揭示答案後：沒選到的錯誤選項柔和退後 */
+.option-btn.is-dimmed {
+opacity: 0.48;
+box-shadow: none;
+}
+
+/* 揭示答案後：學生猜錯的選項給予柔和珊瑚紅提示 */
+.option-btn.is-wrong-picked {
+background-color: var(--accent-coral-soft) !important;
+border-style: dashed !important;
+opacity: 0.85;
+}
+
+.option-btn.is-wrong-picked .opt-badge {
+background-color: var(--accent-coral) !important;
+color: #ffffff !important;
+}
+
+/* ================= 詳解卡片與切題動畫 ================= */
+.explanation-card {
+background-color: var(--accent-blue-soft);
+border: 2.5px dashed var(--ink-brown);
+border-radius: 16px;
+font-size: calc(clamp(0.98rem, 1.45vw, 1.2rem) * var(--q-scale));
+line-height: 1.6;
+animation: fadeSlideUp 0.25s ease-out forwards;
+}
+
+@keyframes fadeSlideUp {
+from { opacity: 0; transform: translateY(8px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+
+.slide-enter {
+animation: fadeSlideUp 0.22s ease-out forwards;
+}
+
+/* ================= 嵌入「三合一課堂駕駛艙」(?embed=1) 精簡外距 ================= */
+body.is-embedded .top-bar {
+padding-top: 6px;
+padding-bottom: 6px;
+}
+
+body.is-embedded .main-stage {
+padding-top: 10px;
+padding-bottom: 10px;
+}
