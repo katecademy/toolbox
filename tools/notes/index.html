@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>大字報輸入框｜KateCademy</title>
+
+  <!-- Google Fonts：Noto Sans TC 確保教室投影中文字體清晰粗黑 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =========================================================================
+       1. 三大高對比投影主題變數（奶油紙 / 深綠黑板 / 醒目警示黃）
+       ========================================================================= */
+    :root {
+      --bg-color: #fcf6e8;
+      --bar-bg: rgba(255, 253, 248, 0.92);
+      --ink-color: #3a2a20;
+      --muted-color: #8c7767;
+      --border-color: #4b3629;
+      --chip-bg: #ffffff;
+      --chip-hover: #f7cf54;
+      --accent-bg: #f7cf54;
+      --accent-ink: #3a2a20;
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body[data-theme="chalk"] {
+      --bg-color: #1c3128;
+      --bar-bg: rgba(20, 37, 30, 0.92);
+      --ink-color: #fffef5;
+      --muted-color: #9ab5a8;
+      --border-color: #9ab5a8;
+      --chip-bg: #264236;
+      --chip-hover: #355c4b;
+      --accent-bg: #f7cf54;
+      --accent-ink: #1c3128;
+    }
+
+    body[data-theme="alert"] {
+      --bg-color: #f7cf54;
+      --bar-bg: rgba(255, 224, 117, 0.94);
+      --ink-color: #1f242d;
+      --muted-color: #6b5820;
+      --border-color: #1f242d;
+      --chip-bg: #fff8dc;
+      --chip-hover: #ffffff;
+      --accent-bg: #e56256;
+      --accent-ink: #ffffff;
+    }
+
+    /* =========================================================================
+       2. 滿版版面結構
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      color: var(--ink-color);
+      font-family: var(--font-sans);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 頂部極簡工具列 */
+    .top-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--bar-bg);
+      border-bottom: 2px solid var(--border-color);
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 主題切換圓點 */
+    .theme-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid var(--border-color);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      padding: 0;
+    }
+
+    .theme-dot:hover {
+      transform: scale(1.1);
+    }
+
+    .theme-dot.is-active {
+      box-shadow: 0 0 0 2px var(--bg-color), 0 0 0 4.5px var(--border-color);
+    }
+
+    /* 復古硬邊小按鈕 */
+    .tool-btn {
+      appearance: none;
+      border: 2px solid var(--border-color);
+      background: var(--chip-bg);
+      color: var(--ink-color);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 0 var(--border-color);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .tool-btn:hover {
+      background: var(--chip-hover);
+      color: #2b221c;
+    }
+
+    .tool-btn:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0.5px 0 var(--border-color);
+    }
+
+    .tool-btn.is-active {
+      background: var(--accent-bg);
+      color: var(--accent-ink);
+    }
+
+    .tool-btn.is-danger {
+      background: #e56256;
+      color: #ffffff;
+      border-color: var(--border-color);
+    }
+
+    .tool-btn.is-danger:hover {
+      background: #d44d41;
+      color: #ffffff;
+    }
+
+    /* 滿版大字報輸入舞台 */
+    .board-stage {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+    }
+
+    #bigBoard {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      color: var(--ink-color);
+      font-family: var(--font-sans);
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: 0.03em;
+      padding: 28px 40px;
+      text-align: center;
+      overflow-y: auto;
+    }
+
+    #bigBoard.align-left {
+      text-align: left;
+    }
+
+    #bigBoard::placeholder {
+      color: var(--muted-color);
+      opacity: 0.55;
+      font-weight: 700;
+    }
+
+    /* 隱藏量測鏡像盒（確保中文輸入法零閃爍、精準自動縮放＋垂直置中） */
+    #measureMirror {
+      position: fixed;
+      top: -99999px;
+      left: -99999px;
+      visibility: hidden;
+      pointer-events: none;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      font-family: var(--font-sans);
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: 0.03em;
+    }
+
+    /* 底部一鍵快捷詞列 */
+    .bottom-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--bar-bg);
+      border-top: 2px solid var(--border-color);
+      overflow-x: auto;
+      z-index: 20;
+    }
+
+    .quick-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .quick-chip {
+      flex-shrink: 0;
+      border: 2px solid var(--border-color);
+      background: var(--chip-bg);
+      color: var(--ink-color);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .quick-chip:hover {
+      background: var(--chip-hover);
+      color: #2b221c;
+      transform: translateY(-1px);
+    }
+
+    .quick-chip:active {
+      transform: translateY(1px);
+    }
+
+    .font-indicator {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--muted-color);
+      font-variant-numeric: tabular-nums;
+      padding-left: 8px;
+    }
+
+    /* 輕量提示吐司（附復原按鈕，完全免 confirm） */
+    .toast {
+      position: fixed;
+      bottom: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: #2b3340;
+      color: #ffffff;
+      border: 2px solid #f7cf54;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo {
+      background: #f7cf54;
+      color: #2b3340;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 未來嵌入三合一駕駛艙 (?embed=1) 的精簡模式 */
+    body.is-embedded .top-bar {
+      padding: 6px 12px;
+    }
+
+    body.is-embedded .bottom-bar {
+      padding: 6px 12px;
+    }
+
+    @media (max-width: 640px) {
+      #bigBoard {
+        padding: 20px 18px;
+      }
+      .tool-btn {
+        padding: 5px 9px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body data-theme="cream">
+
+  <!-- ================= 1. 頂部極簡控制列 ================= -->
+  <header class="top-bar">
+    <!-- 左側：主題切換 ＋ 對齊方式 -->
+    <div class="bar-group">
+      <button type="button" class="theme-dot is-active" data-theme="cream" style="background:#fcf6e8;" aria-label="奶油紙主題"></button>
+      <button type="button" class="theme-dot" data-theme="chalk" style="background:#1c3128;" aria-label="黑板主題"></button>
+      <button type="button" class="theme-dot" data-theme="alert" style="background:#f7cf54;" aria-label="警示黃主題"></button>
+
+      <button id="btnAlignToggle" type="button" class="tool-btn">↔ 置中</button>
+      <button id="btnFontMode" type="button" class="tool-btn is-active">✨ 自動縮放</button>
+      <button id="btnFontMinus" type="button" class="tool-btn">A−</button>
+      <button id="btnFontPlus" type="button" class="tool-btn">A+</button>
+    </div>
+
+    <!-- 右側：全螢幕 ＋ 清空 -->
+    <div class="bar-group">
+      <button id="btnFullscreen" type="button" class="tool-btn">⛶ 全螢幕</button>
+      <button id="btnClear" type="button" class="tool-btn is-danger">🗑️ 清空</button>
+    </div>
+  </header>
+
+  <!-- ================= 2. 滿版大字報輸入區 ================= -->
+  <main class="board-stage">
+    <textarea
+      id="bigBoard"
+      spellcheck="false"
+      placeholder="點這裡直接打字..."
+      aria-label="大字報輸入區"
+    ></textarea>
+    <div id="measureMirror" aria-hidden="true"></div>
+  </main>
+
+  <!-- ================= 3. 底部一鍵快捷詞列（喉嚨救星） ================= -->
+  <footer class="bottom-bar">
+    <div class="quick-list" id="quickList">
+      <button type="button" class="quick-chip" data-text="🤫 請安靜！">🤫 請安靜</button>
+      <button type="button" class="quick-chip" data-text="👀 看前面！">👀 看前面</button>
+      <button type="button" class="quick-chip" data-text="📖 翻開課本第  頁">📖 翻開課本</button>
+      <button type="button" class="quick-chip" data-text="✋ 想發言請舉手">✋ 舉手發言</button>
+      <button type="button" class="quick-chip" data-text="⏰ 剩下 3 分鐘！">⏰ 剩 3 分鐘</button>
+      <button type="button" class="quick-chip" data-text="👏 這組很棒！">👏 很棒</button>
+    </div>
+    <div id="fontIndicator" class="font-indicator">AUTO</div>
+  </footer>
+
+  <!-- 輕量提示吐司（附一鍵復原） -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" class="toast-undo" style="display:none;">↩️ 復原</button>
+  </div>
+
+  <script>
+    /* =========================================================================
+       KateCademy 喉嚨救星｜滿版大字報主邏輯
+       ========================================================================= */
+    const STORAGE_KEY = 'katecademy_bigboard_v1';
+
+    const state = {
+      text: '',
+      theme: 'cream',      // 'cream' | 'chalk' | 'alert'
+      align: 'center',     // 'center' | 'left'
+      autoScale: true,     // true = 自動填滿畫面；false = 手動字級
+      manualFontSize: 72,
+      lastClearedText: ''
+    };
+
+    const boardEl = document.getElementById('bigBoard');
+    const mirrorEl = document.getElementById('measureMirror');
+    const fontIndicatorEl = document.getElementById('fontIndicator');
+
+    /* ================= 1. 狀態讀取與本機暫存 ================= */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.text === 'string') state.text = parsed.text;
+        if (['cream', 'chalk', 'alert'].includes(parsed.theme)) state.theme = parsed.theme;
+        if (['center', 'left'].includes(parsed.align)) state.align = parsed.align;
+        if (typeof parsed.autoScale === 'boolean') state.autoScale = parsed.autoScale;
+        if (typeof parsed.manualFontSize === 'number') state.manualFontSize = parsed.manualFontSize;
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            text: state.text,
+            theme: state.theme,
+            align: state.align,
+            autoScale: state.autoScale,
+            manualFontSize: state.manualFontSize
+          })
+        );
+      } catch (e) {}
+    }
+
+    /* ================= 2. 精準自動縮放字級 ＋ 智慧垂直置中 ================= */
+    function updateLayoutAndFont() {
+      const stage = boardEl.parentElement;
+      if (!stage) return;
+
+      const stageW = stage.clientWidth;
+      const stageH = stage.clientHeight;
+      const padX = window.innerWidth <= 640 ? 18 : 40;
+      const minPadY = window.innerWidth <= 640 ? 20 : 28;
+      const availW = Math.max(120, stageW - padX * 2);
+      const availH = Math.max(100, stageH - minPadY * 2);
+
+      const content = boardEl.value;
+
+      // 空白狀態：給予舒服的 placeholder 大小並垂直置中
+      if (!content.trim()) {
+        const emptySize = Math.min(56, Math.max(28, Math.floor(availW / 12)));
+        boardEl.style.fontSize = `${emptySize}px`;
+        boardEl.style.paddingTop =
+          state.align === 'center' ? `${Math.max(minPadY, Math.floor((stageH - emptySize * 1.4) / 2))}px` : `${minPadY}px`;
+        fontIndicatorEl.textContent = state.autoScale ? 'AUTO' : `${state.manualFontSize}px`;
+        return;
+      }
+
+      // 設定鏡像盒寬度，確保換行與實際 textarea 完全一致
+      mirrorEl.style.width = `${availW}px`;
+      // 保留結尾換行高度（若最後一個字是換行，補一個零寬空格讓鏡像算進最後一行）
+      mirrorEl.textContent = content.endsWith('\n') ? content + '\u200B' : content;
+
+      let finalSize = state.manualFontSize;
+
+      if (state.autoScale) {
+        // 使用二分搜尋快速找到「撐滿畫面且不超出高度」的最大字級
+        let low = 24;
+        let high = Math.min(240, Math.max(64, Math.floor(availH * 0.52)));
+        let best = low;
+
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          mirrorEl.style.fontSize = `${mid}px`;
+
+          if (mirrorEl.scrollHeight <= availH && mirrorEl.scrollWidth <= availW + 2) {
+            best = mid;
+            low = mid + 1;
+          } else {
+            high = mid - 1;
+          }
+        }
+        finalSize = best;
+        state.manualFontSize = best; // 順便同步，若改切手動模式能無縫接軌
+      } else {
+        mirrorEl.style.fontSize = `${finalSize}px`;
+      }
+
+      boardEl.style.fontSize = `${finalSize}px`;
+      mirrorEl.style.fontSize = `${finalSize}px`;
+
+      // 置中模式且文字未滿版時，自動計算上方留白達成視覺垂直置中
+      const measuredH = mirrorEl.scrollHeight;
+      if (state.align === 'center' && measuredH < availH) {
+        const topPad = Math.max(minPadY, Math.floor((stageH - measuredH) / 2));
+        boardEl.style.paddingTop = `${topPad}px`;
+      } else {
+        boardEl.style.paddingTop = `${minPadY}px`;
+      }
+
+      fontIndicatorEl.textContent = state.autoScale ? `AUTO · ${finalSize}px` : `${finalSize}px`;
+    }
+
+    /* ================= 3. 介面同步（主題、對齊、字級模式） ================= */
+    function applyUIState() {
+      document.body.dataset.theme = state.theme;
+      document.querySelectorAll('.theme-dot').forEach((dot) => {
+        dot.classList.toggle('is-active', dot.dataset.theme === state.theme);
+      });
+
+      const isLeft = state.align === 'left';
+      boardEl.classList.toggle('align-left', isLeft);
+      document.getElementById('btnAlignToggle').textContent = isLeft ? '⫷ 靠左' : '↔ 置中';
+
+      const modeBtn = document.getElementById('btnFontMode');
+      modeBtn.classList.toggle('is-active', state.autoScale);
+      modeBtn.textContent = state.autoScale ? '✨ 自動縮放' : '🔧 手動字級';
+
+      updateLayoutAndFont();
+    }
+
+    /* ================= 4. 輕量提示吐司（支援一鍵復原） ================= */
+    let toastTimer = null;
+    function showToast(msg, withUndo = false) {
+      const toast = document.getElementById('toast');
+      const textEl = document.getElementById('toastText');
+      const undoBtn = document.getElementById('toastUndoBtn');
+
+      textEl.textContent = msg;
+      undoBtn.style.display = withUndo ? 'inline-block' : 'none';
+      toast.classList.add('show');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, withUndo ? 4500 : 2000);
+    }
+
+    /* ================= 5. 事件綁定 ================= */
+    function bindEvents() {
+      // 打字即時縮放與暫存
+      boardEl.addEventListener('input', () => {
+        state.text = boardEl.value;
+        saveState();
+        updateLayoutAndFont();
+      });
+
+      window.addEventListener('resize', updateLayoutAndFont);
+
+      // 主題切換
+      document.querySelectorAll('.theme-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          state.theme = dot.dataset.theme;
+          saveState();
+          applyUIState();
+          boardEl.focus();
+        });
+      });
+
+      // 對齊切換（置中 ↔ 靠左）
+      document.getElementById('btnAlignToggle').addEventListener('click', () => {
+        state.align = state.align === 'center' ? 'left' : 'center';
+        saveState();
+        applyUIState();
+        boardEl.focus();
+      });
+
+      // 自動縮放開關
+      document.getElementById('btnFontMode').addEventListener('click', () => {
+        state.autoScale = !state.autoScale;
+        saveState();
+        applyUIState();
+        boardEl.focus();
+      });
+
+      // 手動縮小 / 放大字級
+      document.getElementById('btnFontMinus').addEventListener('click', () => {
+        state.autoScale = false;
+        state.manualFontSize = Math.max(20, state.manualFontSize - 10);
+        saveState();
+        applyUIState();
+      });
+
+      document.getElementById('btnFontPlus').addEventListener('click', () => {
+        state.autoScale = false;
+        state.manualFontSize = Math.min(260, state.manualFontSize + 10);
+        saveState();
+        applyUIState();
+      });
+
+      // 全螢幕切換
+      document.getElementById('btnFullscreen').addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (err) {
+          showToast('目前視窗不支援全螢幕切換');
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        const btn = document.getElementById('btnFullscreen');
+        btn.textContent = document.fullscreenElement ? '✕ 退出全螢幕' : '⛶ 全螢幕';
+        setTimeout(updateLayoutAndFont, 80);
+      });
+
+      // 清空（保留一鍵復原，不跳擾人 confirm）
+      document.getElementById('btnClear').addEventListener('click', () => {
+        if (!boardEl.value.trim()) return;
+        state.lastClearedText = boardEl.value;
+        boardEl.value = '';
+        state.text = '';
+        saveState();
+        updateLayoutAndFont();
+        boardEl.focus();
+        showToast('已清空畫面', true);
+      });
+
+      // 吐司「復原」按鈕
+      document.getElementById('toastUndoBtn').addEventListener('click', () => {
+        if (!state.lastClearedText) return;
+        boardEl.value = state.lastClearedText;
+        state.text = state.lastClearedText;
+        state.lastClearedText = '';
+        saveState();
+        updateLayoutAndFont();
+        document.getElementById('toast').classList.remove('show');
+        boardEl.focus();
+      });
+
+      // 底部一鍵快捷詞
+      document.getElementById('quickList').addEventListener('click', (e) => {
+        const chip = e.target.closest('.quick-chip');
+        if (!chip) return;
+        const phrase = chip.dataset.text || '';
+        if (boardEl.value.trim()) {
+          state.lastClearedText = boardEl.value;
+        }
+        boardEl.value = phrase;
+        state.text = phrase;
+        state.autoScale = true;
+        saveState();
+        applyUIState();
+        boardEl.focus();
+        // 若是「翻開課本第  頁」，自動把游標移到空格中間方便直接打頁碼
+        const pagePos = phrase.indexOf('第  頁');
+        if (pagePos !== -1) {
+          boardEl.setSelectionRange(pagePos + 2, pagePos + 2);
+        }
+        if (state.lastClearedText) {
+          showToast('已切換大字報', true);
+        }
+      });
+    }
+
+    /* ================= 6. 啟動初始化 ================= */
+    window.onload = function () {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('embed') === '1') {
+          document.body.classList.add('is-embedded');
+        }
+
+        loadState();
+        boardEl.value = state.text;
+        bindEvents();
+        applyUIState();
+        boardEl.focus();
+      } catch (err) {
+        console.error('大字報初始化失敗：', err);
+      }
+    };
+  </script>
+</body>
+</html>
