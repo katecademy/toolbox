@@ -34,7 +34,7 @@ const TOOLS_DATA = [
   },
     {
     id: 'lottery',
-    icon: '⭐️',
+    icon: '🌠',
     title: '抽抽誰',
     desc: '待補',
     url: './tools/lottery/',
@@ -42,8 +42,8 @@ const TOOLS_DATA = [
     status: 'ready'
   },
    {
-    id: 'lottery',
-    icon: '⭐️',
+    id: 'notes',
+    icon: '🈂️',
     title: '大字報',
     desc: '待補',
     url: './tools/notes/',
@@ -96,12 +96,12 @@ const TOOLS_DATA = [
     status: 'ready'
   },
    {
-    id: 'classroom-projector',
+    id: 'quiz_slides',
     icon: '📽️',
     title: '考考人來襲',
     desc: '全班一起練習題目｜老師可以打字｜可以抽人回答',
-    url: './tools/projector/',
-    tags: ['投影', '題庫', '抽籤', '複習'],
+    url: './tools/quiz_slides/',
+    tags: ['投影', '題庫', '複習'],
     status: 'ready'
   }, 
   {
@@ -110,7 +110,7 @@ const TOOLS_DATA = [
     title: '抽獎機',
     desc: '集滿15點可抽獎，具備本機暫存功能，重新整理不消失。',
     url: './tools/point_gacha/',
-    tags: ['抽籤', '集點', '抽獎','積分'],
+    tags: ['抽籤', '集點', '抽獎', '積分'],
     status: 'ready'
   },
   {
