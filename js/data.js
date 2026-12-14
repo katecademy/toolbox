@@ -42,6 +42,15 @@ const TOOLS_DATA = [
     status: 'ready'
   },
    {
+    id: 'lottery',
+    icon: '⭐️',
+    title: '大字報',
+    desc: '待補',
+    url: './tools/notes/',
+    tags: ['打字', '破喉嚨專用'],
+    status: 'ready'
+  },
+   {
     id: 'child_rights_rpg',
     icon: '👧',
     title: '兒童權利',
