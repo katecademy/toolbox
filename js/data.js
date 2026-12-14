@@ -32,6 +32,15 @@ const TOOLS_DATA = [
     tags: ['積分', '兌換'],
     status: 'ready'
   },
+    {
+    id: 'lottery',
+    icon: '⭐️',
+    title: '抽抽誰',
+    desc: '待補',
+    url: './tools/lottery/',
+    tags: ['隨機', '抽籤'],
+    status: 'ready'
+  },
    {
     id: 'child_rights_rpg',
     icon: '👧',
