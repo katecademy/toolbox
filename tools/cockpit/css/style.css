@@ -1,0 +1,291 @@
+/* =========================================================================
+KateCademy 上課駕駛艙｜滿版舞台、可拖曳秩序星、懸浮膠囊與工具浮窗樣式
+所有變數皆引用自 css/variables.css
+========================================================================= */
+
+{
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+margin: 0;
+padding: 0;
+width: 100%;
+height: 100dvh;
+overflow: hidden;
+background-color: var(--bg-cream);
+color: var(--ink);
+font-family: var(--font-sans);
+}
+
+.font-display {
+font-family: var(--font-display);
+}
+
+/* ================= 1. 100% 滿版主舞台與 iframe ================= */
+.stage-layer {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+z-index: 1;
+}
+
+.stage-pane {
+width: 100%;
+height: 100%;
+position: relative;
+}
+
+.stage-iframe,
+.tool-iframe {
+width: 100%;
+height: 100%;
+border: none;
+display: block;
+background: var(--bg-cream);
+}
+
+.stage-empty {
+position: absolute;
+inset: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+background-color: var(--bg-cream);
+color: var(--ink-muted);
+}
+
+/* ================= 2. 頂部可拖曳「秩序星」小條 ================= */
+#starsFloatingBar {
+position: fixed;
+top: 14px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 40;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 6px 10px 6px 8px;
+background: rgba(255, 253, 248, 0.94);
+backdrop-filter: blur(8px);
+border: var(--border-w) solid var(--ink);
+border-radius: 999px;
+box-shadow: 0 4px 0 rgba(75, 54, 41, 0.22);
+user-select: none;
+width: fit-content;
+max-width: calc(100vw - 24px);
+}
+
+#starsFloatingBar.is-dragging {
+box-shadow: 0 8px 18px rgba(75, 54, 41, 0.26);
+cursor: grabbing;
+}
+
+.drag-handle {
+cursor: grab;
+touch-action: none;
+padding: 4px 6px;
+border-radius: 999px;
+color: var(--ink-muted);
+font-size: 14px;
+line-height: 1;
+display: inline-flex;
+align-items: center;
+}
+
+.drag-handle:hover {
+background: var(--paper-soft);
+color: var(--ink);
+}
+
+.drag-handle:active {
+cursor: grabbing;
+}
+
+.star-btn {
+background: transparent;
+border: none;
+padding: 2px;
+cursor: pointer;
+transition: transform 0.14s ease;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+
+.star-btn:hover:not(.is-lost) {
+transform: scale(1.16);
+}
+
+@keyframes starWarnBlink {
+0%, 100% {
+transform: scale(1.16) rotate(-6deg);
+filter: drop-shadow(0 0 7px rgba(232, 108, 58, 0.85));
+opacity: 1;
+}
+50% {
+transform: scale(0.9) rotate(6deg);
+opacity: 0.3;
+}
+}
+
+.star-btn.is-warning svg {
+animation: starWarnBlink 0.42s ease-in-out infinite;
+}
+
+.star-btn.is-lost {
+cursor: default;
+opacity: 0.24;
+transform: scale(0.84);
+}
+
+/* ================= 3. 底部懸浮工具膠囊 ================= */
+#dockWrapper {
+position: fixed;
+bottom: 16px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 45;
+max-width: calc(100vw - 20px);
+}
+
+.dock-pill {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 7px 10px;
+background: rgba(255, 253, 248, 0.94);
+backdrop-filter: blur(10px);
+border: var(--border-w) solid var(--ink);
+border-radius: 999px;
+box-shadow: var(--shadow-pill);
+overflow-x: auto;
+max-width: 100%;
+}
+
+.dock-btn {
+flex-shrink: 0;
+display: inline-flex;
+align-items: center;
+gap: 5px;
+padding: 7px 13px;
+border-radius: 999px;
+border: 2px solid transparent;
+background: transparent;
+color: var(--ink);
+font-weight: 800;
+font-size: 0.88rem;
+cursor: pointer;
+user-select: none;
+transition: background-color 0.14s ease, transform 0.1s ease, border-color 0.14s ease;
+}
+
+.dock-btn:hover {
+background: var(--paper-soft);
+}
+
+.dock-btn:active {
+transform: translateY(1px);
+}
+
+.dock-btn.is-active {
+background: var(--yellow);
+border-color: var(--ink);
+box-shadow: 0 2px 0 var(--ink);
+}
+
+.dock-btn.is-tool-open {
+background: var(--mint);
+border-color: var(--ink);
+box-shadow: 0 2px 0 var(--ink);
+}
+
+.dock-divider {
+width: 2px;
+height: 22px;
+background: rgba(75, 54, 41, 0.18);
+flex-shrink: 0;
+margin: 0 2px;
+}
+
+#dockMiniRestore {
+position: fixed;
+bottom: 16px;
+right: 16px;
+z-index: 45;
+border: var(--border-w) solid var(--ink);
+background: var(--yellow);
+color: var(--ink);
+border-radius: 999px;
+width: 46px;
+height: 46px;
+font-size: 1.2rem;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 4px 0 var(--ink);
+cursor: pointer;
+}
+
+/* ================= 4. 簡報向上展開選單與 88% 工具浮窗 ================= */
+#slidesPopover {
+position: fixed;
+bottom: 78px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 46;
+width: min(440px, calc(100vw - 24px));
+background: var(--paper-card);
+border: var(--border-w) solid var(--ink);
+border-radius: 20px;
+box-shadow: 6px 6px 0 rgba(75, 54, 41, 0.22);
+padding: 16px;
+animation: popUp 0.18s ease-out forwards;
+}
+
+#toolOverlayBackdrop {
+position: fixed;
+inset: 0;
+z-index: 35;
+background: rgba(43, 51, 64, 0.42);
+backdrop-filter: blur(3px);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 64px 18px 84px;
+}
+
+.tool-window {
+width: min(1200px, 94vw);
+height: 100%;
+background: var(--paper-card);
+border: 3px solid var(--ink);
+border-radius: 22px;
+box-shadow: var(--shadow-window);
+display: flex;
+flex-direction: column;
+overflow: hidden;
+animation: popUp 0.18s ease-out forwards;
+}
+
+@keyframes popUp {
+from { opacity: 0; transform: translateY(10px) scale(0.98); }
+to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.retro-btn {
+border: 2px solid var(--ink);
+box-shadow: 0 2.5px 0 var(--ink);
+font-weight: 800;
+cursor: pointer;
+transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.retro-btn:active {
+transform: translateY(1.5px);
+box-shadow: 0 1px 0 var(--ink);
+}
