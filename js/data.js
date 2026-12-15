@@ -25,6 +25,15 @@ const TOOLBOX_CONFIG = {
 const TOOLS_DATA = [
    {
     id: 'points',
+    icon: '🚀',
+    title: '開火箭囉駕駛艙',
+    desc: '待補',
+    url: './tools/cockpit/',
+    tags: ['上課', '火箭', '簡報'],
+    status: 'ready'
+  },
+   {
+    id: 'points',
     icon: '⭐️',
     title: '積分與商店',
     desc: '待補',
