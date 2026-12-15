@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KateCademy 上課駕駛艙</title>
+
+  <!-- Google Fonts：Fredoka（圓潤英數）＋ Noto Sans TC（高辨識中文） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS（輔助排版與間距） -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 先載入設計變數，再載入主樣式 -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. 100% 滿版主舞台（常駐不重整 iframe）
+       ========================================================================= -->
+  <main class="stage-layer">
+    <!-- 舞台 A：簡報播放器 -->
+    <section id="stage-slides" class="stage-pane">
+      <iframe
+        id="iframe-slides"
+        class="stage-iframe"
+        title="簡報舞台"
+        allowfullscreen
+      ></iframe>
+      <div id="slidesEmptyState" class="hidden stage-empty">
+        <div class="text-4xl mb-2">📂</div>
+        <div class="text-lg font-black">請由下方選擇簡報或貼上網址</div>
+      </div>
+    </section>
+
+    <!-- 舞台 B：題目練習器（常駐不重整） -->
+    <section id="stage-quiz" class="stage-pane hidden">
+      <iframe
+        id="iframe-quiz"
+        class="stage-iframe"
+        title="題目練習器"
+        allowfullscreen
+      ></iframe>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       2. 頂部可拖曳「秩序星」精巧小條（10 秒秘密碼錶）
+       ========================================================================= -->
+  <div id="starsFloatingBar" role="region" aria-label="秩序星">
+    <div id="starsDragHandle" class="drag-handle" aria-label="拖曳位置">⠿</div>
+
+    <span
+      id="starStopwatch"
+      class="hidden items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#fff1eb] border-2 border-[#e86c3a] text-[#e86c3a] font-display font-bold text-xs tabular-nums"
+    >
+      ⏱️<span id="starStopwatchSec">0</span>s
+    </span>
+
+    <div id="starsContainer" class="flex items-center gap-0.5"></div>
+
+    <button
+      id="btnResetStars"
+      type="button"
+      class="w-7 h-7 rounded-full hover:bg-[#f6eedc] text-xs font-black text-[#8a7262] hover:text-[#4b3629] flex items-center justify-center cursor-pointer transition"
+      aria-label="重置秩序星"
+    >
+      ↺
+    </button>
+  </div>
+
+  <!-- =========================================================================
+       3. 置中 88% 工具浮窗層（每個工具各自常駐不重整）
+       ========================================================================= -->
+  <div id="toolOverlayBackdrop" class="hidden">
+    <div class="tool-window">
+      <div class="flex items-center justify-between px-4 py-2 bg-[#fcf6e8] border-b-2 border-[#4b3629]">
+        <div class="flex items-center gap-2">
+          <span id="toolWindowIcon" class="text-lg">🎱</span>
+          <span id="toolWindowTitle" class="font-black text-sm sm:text-base text-[#4b3629]">工具</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="btnReloadTool"
+            type="button"
+            class="retro-btn bg-[#fffdf8] text-[#4b3629] w-8 h-8 rounded-full text-sm flex items-center justify-center"
+            aria-label="重新整理此工具"
+          >
+            ↻
+          </button>
+          <button
+            id="btnCloseToolOverlay"
+            type="button"
+            class="retro-btn bg-[#e56256] text-white w-8 h-8 rounded-full text-sm flex items-center justify-center"
+            aria-label="關閉"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 relative overflow-hidden bg-[#fcf6e8]">
+        <iframe id="iframe-lottery" class="tool-iframe hidden" title="物理扭蛋球抽籤機"></iframe>
+        <iframe id="iframe-notes" class="tool-iframe hidden" title="大字報輸入框"></iframe>
+        <iframe id="iframe-points" class="tool-iframe hidden" title="課堂積分系統"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       4. 簡報向上展開選單（含 slides/ 清單 ＋ 臨時網址 ＋ 該班進度備忘）
+       ========================================================================= -->
+  <div id="slidesPopover" class="hidden">
+    <div class="flex items-center justify-between border-b-2 border-dashed border-[#4b3629]/20 pb-2.5 mb-3">
+      <div class="font-black text-sm text-[#4b3629]">
+        📂 簡報（<span id="popoverClassLabel" class="text-[#e56256]">--</span>）
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="btnScanSlides"
+          type="button"
+          class="px-2.5 py-0.5 rounded-full bg-[#f6eedc] hover:bg-[#f7cf54] border border-[#4b3629] text-xs font-black cursor-pointer transition"
+        >
+          🔄 掃描
+        </button>
+        <button id="btnClosePopover" type="button" class="text-sm font-black text-[#8a7262] hover:text-[#4b3629] cursor-pointer" aria-label="關閉">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="slidesMenuList" class="space-y-2 max-h-[220px] overflow-y-auto pr-1 mb-3"></div>
+
+    <div class="pt-3 border-t-2 border-dashed border-[#4b3629]/20 space-y-2">
+      <div class="flex gap-2">
+        <input
+          id="inputCustomUrl"
+          type="url"
+          placeholder="貼上臨時網址..."
+          class="flex-1 px-3 py-1.5 rounded-xl border-2 border-[#4b3629] bg-white text-xs font-bold focus:outline-none focus:bg-[#fef4cc]"
+        />
+        <button id="btnLoadCustomUrl" type="button" class="retro-btn bg-[#7ec49f] px-3.5 py-1.5 rounded-xl text-xs shrink-0">
+          開啟
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-3 pt-2.5 border-t-2 border-dashed border-[#4b3629]/20 flex items-center justify-between gap-2">
+      <label for="inputClassNote" class="text-xs font-black text-[#8a7262] shrink-0">📌 進度：</label>
+      <input
+        id="inputClassNote"
+        type="text"
+        placeholder="例：P.8"
+        class="flex-1 px-2.5 py-1 rounded-lg border-2 border-[#4b3629]/40 bg-[#fcf6e8] text-xs font-bold focus:outline-none focus:bg-white"
+      />
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       5. 底部懸浮工具膠囊
+       ========================================================================= -->
+  <nav id="dockWrapper" aria-label="駕駛艙工具列">
+    <div class="dock-pill">
+      <select
+        id="cockpitClassSelect"
+        aria-label="切換班級"
+        class="px-2.5 py-1.5 rounded-full bg-[#fcf6e8] border-2 border-[#4b3629] font-black text-xs sm:text-sm text-[#4b3629] cursor-pointer focus:outline-none shrink-0"
+      ></select>
+
+      <div class="dock-divider"></div>
+
+      <button id="btnDockSlides" type="button" class="dock-btn is-active">
+        <span>📂</span>
+        <span id="dockSlideShortName" class="max-w-[96px] truncate">簡報</span>
+        <span class="text-[10px] opacity-70">▲</span>
+      </button>
+
+      <button id="btnDockQuiz" type="button" class="dock-btn">
+        <span>📽️</span>
+        <span>題目</span>
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <button type="button" data-tool="lottery" class="dock-btn dock-tool-btn">
+        <span>🎱</span>
+        <span>抽籤</span>
+      </button>
+
+      <button type="button" data-tool="notes" class="dock-btn dock-tool-btn">
+        <span>📝</span>
+        <span>大字報</span>
+      </button>
+
+      <button type="button" data-tool="points" class="dock-btn dock-tool-btn">
+        <span>⭐</span>
+        <span>積分</span>
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <button id="btnFullscreen" type="button" class="dock-btn px-2.5" aria-label="全螢幕">⛶</button>
+      <button id="btnMinimizeDock" type="button" class="dock-btn px-2.5 text-[#8a7262]" aria-label="收合工具列">▾</button>
+    </div>
+  </nav>
+
+  <!-- 收合後躲在右下角的迷你鈕 -->
+  <button id="dockMiniRestore" type="button" class="hidden">🎛️</button>
+
+  <!-- 輕量提示吐司 -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-20 left-1/2 -translate-x-1/2 bg-[#4b3629] text-[#fcf6e8] border-2 border-[#f7cf54] px-4 py-1.5 rounded-full text-xs sm:text-sm font-black shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap"
+  ></div>
+
+  <!-- 先載入純設定與簡報清單，再載入主控邏輯 -->
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
