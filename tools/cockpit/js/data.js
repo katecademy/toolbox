@@ -9,7 +9,7 @@ const COCKPIT_CONFIG = {
   STORAGE_KEY: 'katecademy_cockpit_state_v1',
 
   // 秩序星閃爍滿幾毫秒後再點會恢復（10000 = 10 秒）
-  STAR_RECOVER_MS: 10000,
+  STAR_RECOVER_MS: 7000,
 
   // 預設啟動班級（須對應下方 COCKPIT_CLASSES 的代碼）
   DEFAULT_CLASS: '301',
@@ -23,8 +23,11 @@ const COCKPIT_CONFIG = {
 // 👇 班級切換選單（依你本學期任教班級自由增減）
 const COCKPIT_CLASSES = [
   { id: '301', label: '301 班' },
+  { id: '302', label: '302 班' },
+  { id: '303', label: '303 班' },
   { id: '601', label: '601 班' },
-  { id: '602', label: '602 班' }
+  { id: '602', label: '602 班' },
+  { id: '603', label: '603 班' }
 ];
 
 // 👇 slides/ 資料夾簡報清單（相對於 toolbox/tools/cockpit/ 的路徑）
@@ -43,22 +46,22 @@ const SLIDES_LIST = [
 const TOOLS_CONFIG = {
   quiz: {
     icon: '📽️',
-    title: '題目練習器',
+    title: '題目練習',
     url: '../quiz_slides/?embed=1'
   },
   lottery: {
     icon: '🎱',
-    title: '物理扭蛋球抽籤機',
+    title: '抽籤機',
     url: '../lottery/?embed=1'
   },
   notes: {
     icon: '📝',
-    title: '大字報輸入框',
+    title: '大字報',
     url: '../notes/?embed=1'
   },
   points: {
     icon: '⭐',
-    title: '星光課堂積分系統',
+    title: '課堂積分系統',
     url: '../points/'
   }
 };
