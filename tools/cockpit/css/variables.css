@@ -1,0 +1,28 @@
+/* =========================================================================
+KateCademy 上課駕駛艙｜全站色彩、字體與圓角總控台
+========================================================================= */
+
+:root {
+/* 1. 底色與墨水字色 */
+--bg-cream: #fcf6e8;
+--paper-card: #fffdf8;
+--paper-soft: #f6eedc;
+--ink: #4b3629;
+--ink-muted: #8a7262;
+
+/* 2. 重點亮色 */
+--yellow: #f7cf54;
+--yellow-soft: #fef4cc;
+--mint: #7ec49f;
+--coral: #e56256;
+--blue: #6aaee0;
+
+/* 3. 字體設定 */
+--font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+--font-display: 'Fredoka', 'Noto Sans TC', sans-serif;
+
+/* 4. 邊框與陰影 */
+--border-w: 2.5px;
+--shadow-pill: 0 5px 0 rgba(75, 54, 41, 0.24);
+--shadow-window: 8px 8px 0 rgba(75, 54, 41, 0.28);
+}
