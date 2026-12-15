@@ -70,8 +70,7 @@ display: inline-flex;
 align-items: center;
 gap: 6px;
 padding: 6px 10px 6px 8px;
-background: rgba(255, 253, 248, 0.94);
-backdrop-filter: blur(8px);
+background: var(--paper-card);
 border: var(--border-w) solid var(--ink);
 border-radius: 999px;
 box-shadow: 0 4px 0 rgba(75, 54, 41, 0.22);
@@ -124,7 +123,6 @@ transform: scale(1.16);
 @keyframes starWarnBlink {
 0%, 100% {
 transform: scale(1.16) rotate(-6deg);
-filter: drop-shadow(0 0 7px rgba(232, 108, 58, 0.85));
 opacity: 1;
 }
 50% {
@@ -158,8 +156,7 @@ display: inline-flex;
 align-items: center;
 gap: 6px;
 padding: 7px 10px;
-background: rgba(255, 253, 248, 0.94);
-backdrop-filter: blur(10px);
+background: var(--paper-card);
 border: var(--border-w) solid var(--ink);
 border-radius: 999px;
 box-shadow: var(--shadow-pill);
@@ -251,8 +248,7 @@ animation: popUp 0.18s ease-out forwards;
 position: fixed;
 inset: 0;
 z-index: 35;
-background: rgba(43, 51, 64, 0.42);
-backdrop-filter: blur(3px);
+background: rgba(43, 51, 64, 0.5);
 display: flex;
 align-items: center;
 justify-content: center;
@@ -288,4 +284,9 @@ transition: transform 0.1s ease, box-shadow 0.1s ease;
 .retro-btn:active {
 transform: translateY(1.5px);
 box-shadow: 0 1px 0 var(--ink);
+}
+
+/* 確保 .hidden 永遠優先於 ID 選擇器的 display: flex / block */
+.hidden {
+display: none !important;
 }
