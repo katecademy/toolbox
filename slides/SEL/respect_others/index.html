@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>當作品跟大家不一樣時｜三年級社會互動簡報</title>
+
+  <!-- Google Fonts：Fredoka（圓潤標題與數字）＋ Noto Sans TC（國小教室投影高辨識中文） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. 奶油紙復古風（Cream Paper Retro）全站視覺變數
+       與 KateCademy 駕駛艙、扭蛋球、題目練習器統一視覺，長時間投影護眼柔和
+       ========================================================================= */
+    :root {
+      --bg-cream: #fcf6e8;
+      --paper-card: #fffdf8;
+      --paper-soft: #f6eedc;
+      --ink: #4b3629;
+      --ink-muted: #7f6757;
+
+      --yellow: #f7cf54;
+      --yellow-soft: #fef4cc;
+      --mint: #7ec49f;
+      --mint-soft: #e2f5ea;
+      --coral: #e56256;
+      --coral-soft: #fde8e6;
+      --blue: #6aaee0;
+      --blue-soft: #e7f3fc;
+      --lavender: #c9b3e0;
+      --lavender-soft: #f5effb;
+
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(rgba(75, 54, 41, 0.08) 1.2px, transparent 1.2px);
+      background-size: 26px 26px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* ================= 2. 復古紙卡與硬邊立體按鈕 ================= */
+    .paper-card {
+      background-color: var(--paper-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 5px 5px 0 rgba(75, 54, 41, 0.16);
+    }
+
+    .retro-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .retro-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .retro-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .retro-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* ================= 3. 簡報切換動畫與排版 ================= */
+    .slide-viewport {
+      height: calc(100dvh - 68px);
+      overflow-y: auto;
+      padding: 18px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-page {
+      width: 100%;
+      max-width: 1120px;
+      margin: auto;
+      display: none;
+    }
+
+    .slide-page.is-active {
+      display: block;
+      animation: slideFadeIn 0.24s ease-out forwards;
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 可點開揭曉的互動卡片 */
+    .reveal-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      background-color: #ffffff;
+      box-shadow: 4px 4px 0 rgba(75, 54, 41, 0.14);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.18s ease;
+    }
+
+    .reveal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 5px 6px 0 rgba(75, 54, 41, 0.2);
+    }
+
+    .reveal-card.is-open {
+      background-color: var(--yellow-soft);
+    }
+
+    /* 第 (1) 小題習作勾選框 */
+    .check-option {
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .check-option:hover {
+      background-color: var(--yellow-soft);
+      transform: translateX(3px);
+    }
+
+    .check-option.is-checked {
+      background-color: var(--mint-soft);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .check-box {
+      width: 30px;
+      height: 30px;
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #266b47;
+      flex-shrink: 0;
+    }
+
+    .check-option.is-checked .check-box {
+      background-color: var(--mint);
+      color: #ffffff;
+    }
+
+    /* 5 關找碴頁籤 */
+    .case-tab {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .case-tab.is-active {
+      background: var(--yellow);
+      box-shadow: 0 2.5px 0 var(--ink);
+    }
+
+    /* 螢光筆底線強調 */
+    .marker-yellow {
+      background: linear-gradient(transparent 58%, var(--yellow) 58%);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    .marker-mint {
+      background: linear-gradient(transparent 58%, var(--mint) 58%);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    .marker-coral {
+      background: linear-gradient(transparent 58%, #f9b5ad 58%);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    /* 底部簡報控制列 */
+    .slide-footer {
+      height: 68px;
+      background: rgba(255, 253, 248, 0.96);
+      border-top: 2.5px solid var(--ink);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 30;
+    }
+
+    /* 3 方向卡片點擊聚焦 */
+    .dir-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow: 4px 4px 0 rgba(75, 54, 41, 0.16);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .dir-card.is-focused {
+      transform: scale(1.03);
+      box-shadow: 6px 6px 0 var(--ink);
+      opacity: 1 !important;
+    }
+
+    .dir-grid.has-focus .dir-card:not(.is-focused) {
+      opacity: 0.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .slide-viewport {
+        padding: 12px 12px 18px;
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- =========================================================================
+       主簡報舞台（共 9 頁互動簡報）
+       ========================================================================= -->
+  <main class="slide-viewport" id="slideViewport">
+
+    <!-- ==================== 第 1 頁：封面頁 ==================== -->
+    <section class="slide-page is-active" data-slide="1" data-title="封面｜當作品跟大家不一樣時">
+      <div class="paper-card p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#fef4cc] border-2 border-[#4b3629] text-xs sm:text-sm font-black">
+            <span>📘 國小三年級社會習作</span>
+            <span>·</span>
+            <span>互動討論課</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-black leading-tight text-[#4b3629]">
+            當作品跟大家<br />
+            <span class="marker-yellow">很不一樣</span>時……
+          </h1>
+
+          <p class="text-lg sm:text-2xl font-bold text-[#7f6757] leading-relaxed">
+            怎麼說話，才算是<span class="text-[#4b3629] marker-mint">「真正的尊重」</span>？
+          </p>
+
+          <div class="pt-2 flex flex-wrap gap-2.5 text-sm font-black">
+            <span class="px-3.5 py-1.5 rounded-xl bg-[#e7f3fc] border-2 border-[#4b3629]">① 讀懂同學的心情</span>
+            <span class="px-3.5 py-1.5 rounded-xl bg-[#fde8e6] border-2 border-[#4b3629]">② 抓出假好意地雷</span>
+            <span class="px-3.5 py-1.5 rounded-xl bg-[#e2f5ea] border-2 border-[#4b3629]">③ 練習尊重好句</span>
+          </div>
+        </div>
+
+        <!-- 原創 SVG 封面插畫：黏土小熊 vs 獨特抽象黏土 -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="w-full max-w-[360px] bg-[#fcf6e8] border-[2.5px] border-[#4b3629] rounded-3xl p-4 shadow-[5px_5px_0_rgba(75,54,41,0.15)]">
+            <svg viewBox="0 0 340 250" class="w-full h-auto" aria-label="黏土作品情境插圖">
+              <!-- 背景裝飾圓點與地板 -->
+              <ellipse cx="170" cy="222" rx="140" ry="18" fill="#efe2c8" />
+              <!-- 左邊：獨特抽象黏土（紫＋薄荷＋星星角） -->
+              <g transform="translate(26, 46)">
+                <rect x="6" y="138" width="104" height="18" rx="9" fill="#d7c2a3" stroke="#4b3629" stroke-width="3" />
+                <!-- 抽象外星小熊造型 -->
+                <path d="M58 28 C82 24, 102 48, 96 76 C108 92, 96 126, 78 138 L36 138 C16 126, 12 94, 24 74 C18 46, 36 32, 58 28 Z" fill="#c9b3e0" stroke="#4b3629" stroke-width="3.5" stroke-linejoin="round" />
+                <!-- 尖尖觸角與不對稱幾何耳 -->
+                <polygon points="32,38 22,12 46,26" fill="#7ec49f" stroke="#4b3629" stroke-width="3" stroke-linejoin="round" />
+                <circle cx="88" cy="24" r="12" fill="#f7cf54" stroke="#4b3629" stroke-width="3" />
+                <!-- 獨特大小眼與波浪微笑 -->
+                <circle cx="44" cy="76" r="7" fill="#ffffff" stroke="#4b3629" stroke-width="2.5" />
+                <circle cx="44" cy="76" r="3" fill="#4b3629" />
+                <circle cx="72" cy="72" r="5" fill="#4b3629" />
+                <path d="M46 98 Q58 108 70 96" fill="none" stroke="#4b3629" stroke-width="3" stroke-linecap="round" />
+                <!-- 身上圓點裝飾 -->
+                <circle cx="38" cy="118" r="6" fill="#e56256" />
+                <circle cx="76" cy="116" r="7" fill="#6aaee0" />
+                <text x="58" y="176" text-anchor="middle" font-size="13" font-weight="900" fill="#4b3629">獨特創意風格 ✨</text>
+              </g>
+
+              <!-- 中間 VS / 對話問號 -->
+              <g transform="translate(154, 96)">
+                <circle cx="16" cy="16" r="18" fill="#f7cf54" stroke="#4b3629" stroke-width="3" />
+                <text x="16" y="23" text-anchor="middle" font-size="18" font-weight="900" fill="#4b3629">？</text>
+              </g>
+
+              <!-- 右邊：兩隻可愛棕色標準小熊 -->
+              <g transform="translate(198, 52)">
+                <rect x="6" y="132" width="112" height="18" rx="9" fill="#d7c2a3" stroke="#4b3629" stroke-width="3" />
+                <!-- 小熊 1 -->
+                <g transform="translate(8, 22)">
+                  <circle cx="14" cy="18" r="10" fill="#b77b52" stroke="#4b3629" stroke-width="3" />
+                  <circle cx="48" cy="18" r="10" fill="#b77b52" stroke="#4b3629" stroke-width="3" />
+                  <circle cx="31" cy="36" r="24" fill="#c98d63" stroke="#4b3629" stroke-width="3" />
+                  <ellipse cx="31" cy="86" rx="22" ry="26" fill="#c98d63" stroke="#4b3629" stroke-width="3" />
+                  <ellipse cx="31" cy="41" rx="10" ry="7" fill="#f4dec2" />
+                  <circle cx="23" cy="34" r="2.8" fill="#4b3629" />
+                  <circle cx="39" cy="34" r="2.8" fill="#4b3629" />
+                  <circle cx="31" cy="39" r="3" fill="#4b3629" />
+                </g>
+                <!-- 小熊 2（相似造型） -->
+                <g transform="translate(56, 34) scale(0.86)">
+                  <circle cx="14" cy="18" r="10" fill="#b77b52" stroke="#4b3629" stroke-width="3" />
+                  <circle cx="48" cy="18" r="10" fill="#b77b52" stroke="#4b3629" stroke-width="3" />
+                  <circle cx="31" cy="36" r="24" fill="#c98d63" stroke="#4b3629" stroke-width="3" />
+                  <ellipse cx="31" cy="86" rx="22" ry="26" fill="#c98d63" stroke="#4b3629" stroke-width="3" />
+                  <ellipse cx="31" cy="41" rx="10" ry="7" fill="#f4dec2" />
+                  <circle cx="23" cy="34" r="2.8" fill="#4b3629" />
+                  <circle cx="39" cy="34" r="2.8" fill="#4b3629" />
+                  <circle cx="31" cy="39" r="3" fill="#4b3629" />
+                </g>
+                <text x="62" y="170" text-anchor="middle" font-size="13" font-weight="900" fill="#4b3629">大家的可愛小熊 🧸</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 2 頁：習作原題完整展示 ==================== -->
+    <section class="slide-page" data-slide="2" data-title="習作原題與情境插圖">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <span class="px-3.5 py-1 rounded-full bg-[#4b3629] text-[#fcf6e8] font-black text-xs sm:text-sm">
+            📖 習作原題完整內容
+          </span>
+          <span class="text-xs sm:text-sm font-bold text-[#7f6757]">先仔細觀察圖片裡，三位同學的表情和手上的作品！</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- 左側：原創 SVG 完整還原習作插圖情境 -->
+          <div class="lg:col-span-5">
+            <div class="bg-[#fcf6e8] border-[2.5px] border-[#4b3629] rounded-2xl p-3">
+              <svg viewBox="0 0 400 285" class="w-full h-auto" aria-label="習作情境插圖：左邊男同學低頭看抽象黏土，右邊一男一女開心拿著相似小熊">
+                <!-- 教室淡暖牆面與桌子 -->
+                <rect x="0" y="0" width="400" height="285" rx="16" fill="#fdf8ec" />
+                <rect x="0" y="210" width="400" height="75" fill="#ebd9be" />
+                <line x1="0" y1="210" x2="400" y2="210" stroke="#4b3629" stroke-width="3" />
+
+                <!-- ===== 左側：低頭看著獨特抽象黏土的男同學 ===== -->
+                <g transform="translate(22, 44)">
+                  <!-- 思考小雲朵 -->
+                  <circle cx="96" cy="14" r="5" fill="#ffffff" stroke="#4b3629" stroke-width="2" />
+                  <circle cx="106" cy="6" r="7" fill="#ffffff" stroke="#4b3629" stroke-width="2" />
+                  <ellipse cx="122" cy="-2" rx="16" ry="10" fill="#ffffff" stroke="#4b3629" stroke-width="2" />
+                  <text x="122" y="2" text-anchor="middle" font-size="11" font-weight="900" fill="#7f6757">...</text>
+
+                  <!-- 身體 -->
+                  <path d="M22 166 C22 118, 92 118, 92 166 Z" fill="#6aaee0" stroke="#4b3629" stroke-width="3" />
+                  <!-- 低頭的頭部 -->
+                  <circle cx="58" cy="78" r="34" fill="#ffe1c6" stroke="#4b3629" stroke-width="3" />
+                  <!-- 頭髮 -->
+                  <path d="M24 72 C24 38, 92 38, 92 72 C84 56, 36 56, 24 72 Z" fill="#4b3629" />
+                  <!-- 往下看的眼神與微微抿嘴 -->
+                  <path d="M44 82 Q48 87 52 82" fill="none" stroke="#4b3629" stroke-width="2.6" stroke-linecap="round" />
+                  <path d="M64 82 Q68 87 72 82" fill="none" stroke="#4b3629" stroke-width="2.6" stroke-linecap="round" />
+                  <path d="M52 96 Q58 93 64 96" fill="none" stroke="#4b3629" stroke-width="2.4" stroke-linecap="round" />
+
+                  <!-- 雙手捧著造型獨特、抽象的黏土作品 -->
+                  <circle cx="36" cy="154" r="10" fill="#ffe1c6" stroke="#4b3629" stroke-width="2.5" />
+                  <circle cx="80" cy="154" r="10" fill="#ffe1c6" stroke="#4b3629" stroke-width="2.5" />
+                  <g transform="translate(36, 114)">
+                    <path d="M22 6 C36 4, 46 18, 42 32 C46 42, 36 52, 22 52 C8 52, 0 40, 4 28 C2 16, 10 8, 22 6 Z" fill="#c9b3e0" stroke="#4b3629" stroke-width="2.8" />
+                    <polygon points="10,12 4,0 18,8" fill="#7ec49f" stroke="#4b3629" stroke-width="2.2" />
+                    <circle cx="38" cy="8" r="6" fill="#f7cf54" stroke="#4b3629" stroke-width="2.2" />
+                    <circle cx="16" cy="28" r="3" fill="#4b3629" />
+                    <circle cx="28" cy="25" r="2.2" fill="#4b3629" />
+                    <circle cx="22" cy="40" r="4" fill="#e56256" />
+                  </g>
+                </g>
+
+                <!-- 中間淡虛線區隔氛圍 -->
+                <line x1="168" y1="36" x2="168" y2="200" stroke="#4b3629" stroke-width="2" stroke-dasharray="6 6" opacity="0.25" />
+
+                <!-- ===== 右側：一男一女拿著相似棕色小熊開心互看 ===== -->
+                <!-- 開心小閃光 -->
+                <text x="278" y="34" text-anchor="middle" font-size="16" font-weight="900" fill="#e56256">♪ 好可愛！</text>
+
+                <!-- 女同學 -->
+                <g transform="translate(186, 48)">
+                  <!-- 雙馬尾 -->
+                  <circle cx="14" cy="64" r="12" fill="#5c4033" stroke="#4b3629" stroke-width="2.5" />
+                  <circle cx="76" cy="64" r="12" fill="#5c4033" stroke="#4b3629" stroke-width="2.5" />
+                  <path d="M16 162 C16 116, 74 116, 74 162 Z" fill="#f4a8b8" stroke="#4b3629" stroke-width="3" />
+                  <circle cx="45" cy="74" r="30" fill="#ffe1c6" stroke="#4b3629" stroke-width="3" />
+                  <path d="M15 70 C15 38, 75 38, 75 70 C65 56, 25 56, 15 70 Z" fill="#5c4033" />
+                  <!-- 開心笑眼 -->
+                  <path d="M34 74 Q38 69 42 74" fill="none" stroke="#4b3629" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M52 74 Q56 69 60 74" fill="none" stroke="#4b3629" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M40 84 Q47 92 54 84" fill="none" stroke="#e56256" stroke-width="2.6" stroke-linecap="round" />
+                  <!-- 棕色小熊黏土 -->
+                  <g transform="translate(30, 114)">
+                    <circle cx="8" cy="10" r="6" fill="#b77b52" stroke="#4b3629" stroke-width="2.2" />
+                    <circle cx="28" cy="10" r="6" fill="#b77b52" stroke="#4b3629" stroke-width="2.2" />
+                    <circle cx="18" cy="20" r="13" fill="#c98d63" stroke="#4b3629" stroke-width="2.2" />
+                    <ellipse cx="18" cy="40" rx="12" ry="12" fill="#c98d63" stroke="#4b3629" stroke-width="2.2" />
+                    <circle cx="14" cy="19" r="1.8" fill="#4b3629" />
+                    <circle cx="22" cy="19" r="1.8" fill="#4b3629" />
+                  </g>
+                </g>
+
+                <!-- 男同學 -->
+                <g transform="translate(292, 48)">
+                  <path d="M16 162 C16 116, 74 116, 74 162 Z" fill="#7ec49f" stroke="#4b3629" stroke-width="3" />
+                  <circle cx="45" cy="74" r="30" fill="#ffe1c6" stroke="#4b3629" stroke-width="3" />
+                  <path d="M15 70 C15 38, 75 38, 75 70 C63 54, 27 54, 15 70 Z" fill="#4b3629" />
+                  <!-- 開心笑眼 -->
+                  <path d="M30 74 Q34 69 38 74" fill="none" stroke="#4b3629" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M48 74 Q52 69 56 74" fill="none" stroke="#4b3629" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M36 84 Q43 92 50 84" fill="none" stroke="#e56256" stroke-width="2.6" stroke-linecap="round" />
+                  <!-- 相似棕色小熊黏土 -->
+                  <g transform="translate(8, 114)">
+                    <circle cx="8" cy="10" r="6" fill="#b77b52" stroke="#4b3629" stroke-width="2.2" />
+                    <circle cx="28" cy="10" r="6" fill="#b77b52" stroke="#4b3629" stroke-width="2.2" />
+                    <circle cx="18" cy="20" r="13" fill="#c98d63" stroke="#4b3629" stroke-width="2.2" />
+                    <ellipse cx="18" cy="40" rx="12" ry="12" fill="#c98d63" stroke="#4b3629" stroke-width="2.2" />
+                    <circle cx="14" cy="19" r="1.8" fill="#4b3629" />
+                    <circle cx="22" cy="19" r="1.8" fill="#4b3629" />
+                  </g>
+                </g>
+
+                <!-- 底部小說明條 -->
+                <text x="80" y="252" text-anchor="middle" font-size="13" font-weight="900" fill="#4b3629">低頭看著獨特的作品</text>
+                <text x="284" y="252" text-anchor="middle" font-size="13" font-weight="900" fill="#4b3629">開心地互看相似的棕色小熊</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 右側：習作完整題幹文字 -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="p-4 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629]">
+              <div class="text-lg sm:text-2xl font-black text-[#4b3629] leading-snug">
+                2. 同學做的作品和大家的風格很不一樣。
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-[#7f6757] mt-1">（學生依實際情況作答）</div>
+            </div>
+
+            <!-- 第 (1) 小題 -->
+            <div class="p-4 rounded-2xl bg-white border-2 border-[#4b3629] space-y-2.5">
+              <div class="text-base sm:text-lg font-black text-[#4b3629]">
+                (1) 當同學看到自己的作品跟別人不同時，你覺得他可能會怎麼想？請在 □ 中打 ✓。（可複選）
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm sm:text-base font-bold text-[#4b3629] pl-1">
+                <div>□ ㄅ. 想解釋為什麼這樣做。</div>
+                <div>□ ㄆ. 懷疑自己是不是做錯了。</div>
+                <div>□ ㄇ. 很開心自己做出特別的作品。</div>
+                <div>□ ㄈ. 其他：＿＿＿＿＿</div>
+              </div>
+            </div>
+
+            <!-- 第 (2) 小題 -->
+            <div class="p-4 rounded-2xl bg-[#e2f5ea] border-2 border-[#4b3629]">
+              <div class="text-base sm:text-lg font-black text-[#4b3629]">
+                (2) 你會對同學說什麼，讓他感覺被尊重？
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 3 頁：第 (1) 小題同理心互動勾選 ==================== -->
+    <section class="slide-page" data-slide="3" data-title="第(1)小題｜同理心討論與尊重本質">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-3.5 py-1 rounded-full bg-[#6aaee0] text-white font-black text-xs sm:text-sm">💭 第 (1) 小題引導</span>
+            <h2 class="text-lg sm:text-2xl font-black">如果我是他，心裡可能在想什麼？</h2>
+          </div>
+          <span class="text-xs font-bold text-[#7f6757]">點擊選項即可打 ✓（可複選）</span>
+        </div>
+
+        <!-- 4 個可點擊勾選的互動卡片 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="q1OptionsGrid">
+          <div class="check-option p-4 flex items-start gap-3.5" data-q1="b">
+            <span class="check-box"></span>
+            <div class="flex-1">
+              <div class="text-base sm:text-xl font-black">ㄅ. 想解釋為什麼這樣做。</div>
+              <div class="q1-sub hidden mt-1.5 text-sm font-bold text-[#266b47]">
+                💬「其實我做的是外星小熊，我想分享我的點子！」（想分享）
+              </div>
+            </div>
+          </div>
+
+          <div class="check-option p-4 flex items-start gap-3.5" data-q1="p">
+            <span class="check-box"></span>
+            <div class="flex-1">
+              <div class="text-base sm:text-xl font-black">ㄆ. 懷疑自己是不是做錯了。</div>
+              <div class="q1-sub hidden mt-1.5 text-sm font-bold text-[#b53e34]">
+                💬「大家的都長一樣……我會不會被笑或被扣分？」（不安懷疑）
+              </div>
+            </div>
+          </div>
+
+          <div class="check-option p-4 flex items-start gap-3.5" data-q1="m">
+            <span class="check-box"></span>
+            <div class="flex-1">
+              <div class="text-base sm:text-xl font-black">ㄇ. 很開心自己做出特別的作品。</div>
+              <div class="q1-sub hidden mt-1.5 text-sm font-bold text-[#3d6b99]">
+                💬「哇！全班只有我的最獨一無二，好酷喔！」（自豪開心）
+              </div>
+            </div>
+          </div>
+
+          <div class="check-option p-4 flex items-start gap-3.5" data-q1="f">
+            <span class="check-box"></span>
+            <div class="flex-1">
+              <div class="text-base sm:text-xl font-black mb-1.5">ㄈ. 其他想法（現場記錄）：</div>
+              <input
+                id="q1OtherInput"
+                type="text"
+                placeholder="點這裡輸入小朋友想到的其他心情..."
+                class="w-full px-3 py-1.5 rounded-xl border-2 border-[#4b3629]/40 bg-[#fcf6e8] font-bold text-sm sm:text-base focus:outline-none focus:bg-white focus:border-[#4b3629]"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 老師引導揭曉按鈕：核心教學觀念 -->
+        <div class="pt-1 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="btnToggleQ1Thoughts" type="button" class="retro-btn bg-[#f7cf54] text-[#4b3629] px-5 py-2 rounded-full text-sm sm:text-base">
+              👁️ 展開內心小劇場與核心觀念
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-[#7f6757]">💡 這題沒有標準答案！同一時間心裡也可能又期待又緊張。</span>
+          </div>
+
+          <div id="coreConceptBox" class="hidden p-4 sm:p-5 rounded-2xl bg-[#e7f3fc] border-[2.5px] border-[#4b3629]">
+            <div class="text-base sm:text-xl font-black text-[#4b3629] leading-relaxed">
+              🌟 尊重的本質：先看見對方的<span class="marker-yellow">「獨特選擇與用心」</span>，而不是先拿大家的標準去比對或評價「對錯／好不好看」。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 4 頁：重點辨析「好心提醒」為什麼不算尊重？ ==================== -->
+    <section class="slide-page" data-slide="4" data-title="重點辨析｜好心提醒算尊重嗎？">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3.5 py-1 rounded-full bg-[#e56256] text-white font-black text-xs sm:text-sm">⚠️ 常見地雷回答辨析</span>
+          <span class="text-xs font-bold text-[#7f6757]">點擊下方 3 張卡片逐一揭曉原因</span>
+        </div>
+
+        <!-- 地雷原句大框 -->
+        <div class="p-5 sm:p-6 rounded-2xl bg-[#fde8e6] border-[2.5px] border-[#e56256] text-center space-y-2">
+          <div class="text-xs sm:text-sm font-black text-[#b53e34]">很多同學可能會好心提醒：</div>
+          <div class="text-2xl sm:text-4xl font-black text-[#4b3629]">
+            「老師說要做的是小熊耶，你做錯了喔！」
+          </div>
+          <div class="text-sm sm:text-base font-bold text-[#7f6757]">
+            🤔 聽起來是在幫忙提醒，為什麼這樣<span class="text-[#b53e34] underline">不算尊重</span>呢？
+          </div>
+        </div>
+
+        <!-- 3 個切入點（逐一點開，不一次塞滿文字） -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="trapReasonsGrid">
+          <!-- 切入點 1 -->
+          <div class="reveal-card p-5 flex flex-col justify-between gap-3" data-reveal-card>
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-full bg-[#f7cf54] border-2 border-[#4b3629] font-display font-bold text-lg flex items-center justify-center">1</span>
+              <span class="reveal-hint text-xs font-black text-[#7f6757]">👆 點此揭曉</span>
+            </div>
+            <div class="reveal-body hidden space-y-2">
+              <h3 class="text-lg sm:text-xl font-black text-[#4b3629]">「風格不一樣」<br />不等於「做錯了」</h3>
+              <p class="text-sm sm:text-base font-bold text-[#7f6757] leading-relaxed">
+                同樣做小熊，有人做可愛風，也可能有人想做抽象小熊或外星小熊，不該用單一標準否定創意。
+              </p>
+            </div>
+            <div class="reveal-placeholder py-5 text-center text-base font-black text-[#7f6757]">
+              切入點一：標準只有一種嗎？
+            </div>
+          </div>
+
+          <!-- 切入點 2 -->
+          <div class="reveal-card p-5 flex flex-col justify-between gap-3" data-reveal-card>
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-full bg-[#6aaee0] text-white border-2 border-[#4b3629] font-display font-bold text-lg flex items-center justify-center">2</span>
+              <span class="reveal-hint text-xs font-black text-[#7f6757]">👆 點此揭曉</span>
+            </div>
+            <div class="reveal-body hidden space-y-2">
+              <h3 class="text-lg sm:text-xl font-black text-[#4b3629]">直接「糾正」，<br />跳過了「理解」</h3>
+              <p class="text-sm sm:text-base font-bold text-[#7f6757] leading-relaxed">
+                還沒聽對方說明就貼上「做錯了」的標籤，等於把對方的努力一筆勾銷。
+              </p>
+            </div>
+            <div class="reveal-placeholder py-5 text-center text-base font-black text-[#7f6757]">
+              切入點二：跳過了哪一步？
+            </div>
+          </div>
+
+          <!-- 切入點 3 -->
+          <div class="reveal-card p-5 flex flex-col justify-between gap-3" data-reveal-card>
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-full bg-[#7ec49f] border-2 border-[#4b3629] font-display font-bold text-lg flex items-center justify-center">3</span>
+              <span class="reveal-hint text-xs font-black text-[#7f6757]">👆 點此揭曉</span>
+            </div>
+            <div class="reveal-body hidden space-y-2">
+              <h3 class="text-lg sm:text-xl font-black text-[#4b3629]">要看「對方聽到的感受」，<br />不只看出發點</h3>
+              <p class="text-sm sm:text-base font-bold text-[#7f6757] leading-relaxed">
+                說的人可能是好心提醒規定，但聽的人感受到的是尷尬、被否定與挫敗。
+              </p>
+            </div>
+            <div class="reveal-placeholder py-5 text-center text-base font-black text-[#7f6757]">
+              切入點三：聽的人感覺如何？
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 5 頁：示範改寫（從糾正變好奇詢問） ==================== -->
+    <section class="slide-page" data-slide="5" data-title="示範改寫｜把糾正換成好奇詢問">
+      <div class="paper-card p-6 sm:p-10 space-y-6 text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#f5effb] border-2 border-[#4b3629] text-sm font-black">
+          ✨ 說話魔法變身：把「直接說錯」換成「好奇詢問」
+        </div>
+
+        <!-- 互動前後對照卡片 -->
+        <div class="max-w-3xl mx-auto space-y-5">
+          <!-- NG 原句 -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#fde8e6] border-[2.5px] border-dashed border-[#e56256] text-left flex items-start gap-4">
+            <span class="text-3xl sm:text-4xl shrink-0">❌</span>
+            <div>
+              <div class="text-xs font-black text-[#b53e34] mb-1">原本的說法（直接糾正）</div>
+              <div class="text-xl sm:text-3xl font-black text-[#4b3629] leading-snug">
+                「老師說要做的是小熊耶，你做錯了喔。」
+              </div>
+            </div>
+          </div>
+
+          <!-- 變身按鈕 -->
+          <div>
+            <button id="btnMagicTransform" type="button" class="retro-btn bg-[#f7cf54] text-[#4b3629] px-7 py-3 rounded-full text-base sm:text-lg">
+              🪄 按一下，施展「好奇詢問」魔法！
+            </button>
+          </div>
+
+          <!-- 尊重改寫版（預設隱藏，點擊揭曉） -->
+          <div id="magicResultCard" class="hidden p-5 sm:p-7 rounded-2xl bg-[#e2f5ea] border-[3px] border-[#4b3629] shadow-[5px_5px_0_#4b3629] text-left space-y-4">
+            <div class="flex items-start gap-4">
+              <span class="text-3xl sm:text-4xl shrink-0">⭕</span>
+              <div>
+                <div class="text-xs font-black text-[#266b47] mb-1">尊重改寫版（欣賞 ＋ 好奇詢問）</div>
+                <div class="text-xl sm:text-3xl font-black text-[#4b3629] leading-snug">
+                  「哇，你這個好特別喔！這也是小熊嗎？你可以跟我介紹一下嗎？」
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t-2 border-dashed border-[#4b3629]/20 text-xs sm:text-sm font-black">
+              <span class="px-3 py-1 rounded-full bg-white border-2 border-[#4b3629]">① 先欣賞特別</span>
+              <span class="px-3 py-1 rounded-full bg-white border-2 border-[#4b3629]">② 用好奇發問</span>
+              <span class="px-3 py-1 rounded-full bg-white border-2 border-[#4b3629]">③ 邀請對方介紹</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 6 頁：課堂互動延伸「5 種偽善意句型大改造」 ==================== -->
+    <section class="slide-page" data-slide="6" data-title="大家來找碴｜5種偽善意大改造">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <!-- 頂部標題與 5 關切換 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-[#f7cf54] border-2 border-[#4b3629] text-xs font-black">🕵️ 大家來找碴／句型改造</span>
+            <h2 class="text-lg sm:text-2xl font-black mt-1">5 種「聽起來像好意，其實不夠尊重」的說法</h2>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5" id="caseTabs">
+            <!-- 由 JS 渲染 1~5 關 -->
+          </div>
+        </div>
+
+        <!-- 關卡互動主舞台 -->
+        <div class="space-y-4">
+          <!-- 1. 常見 NG 說法 -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#fde8e6] border-[2.5px] border-[#4b3629] space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span id="caseTypeBadge" class="px-3 py-1 rounded-full bg-[#e56256] text-white text-xs sm:text-sm font-black">
+                第 1 關｜剝奪主導權的熱心
+              </span>
+              <span class="text-xs font-black text-[#b53e34]">❌ 常見 NG 說法</span>
+            </div>
+            <div id="caseNgText" class="text-2xl sm:text-4xl font-black text-[#4b3629] pt-1 leading-snug">
+              「我幫你修一下，這樣比較好看！」
+            </div>
+          </div>
+
+          <!-- 2. 互動揭曉按鈕列 -->
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="btnRevealCaseWhy" type="button" class="retro-btn bg-[#fef4cc] text-[#4b3629] px-5 py-2.5 rounded-full text-sm sm:text-base">
+              🔍 為什麼不夠尊重？
+            </button>
+            <button id="btnRevealCaseFix" type="button" class="retro-btn bg-[#7ec49f] text-[#4b3629] px-5 py-2.5 rounded-full text-sm sm:text-base">
+              ✨ 看尊重版改寫！
+            </button>
+          </div>
+
+          <!-- 3. 揭曉結果區（雙欄：原因 ＋ 尊重版改寫） -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="caseWhyCard" class="hidden p-4 sm:p-5 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] space-y-1.5">
+              <div class="text-xs sm:text-sm font-black text-[#8a6116]">🔍 為什麼不夠尊重？</div>
+              <div id="caseWhyText" class="text-base sm:text-xl font-bold text-[#4b3629] leading-relaxed"></div>
+            </div>
+
+            <div id="caseFixCard" class="hidden p-4 sm:p-5 rounded-2xl bg-[#e2f5ea] border-2 border-[#4b3629] space-y-1.5">
+              <div class="text-xs sm:text-sm font-black text-[#266b47]">⭕ 尊重版改寫範例</div>
+              <div id="caseFixText" class="text-base sm:text-xl font-black text-[#4b3629] leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 7 頁：第 (2) 小題正向示範 3 個說話方向 ==================== -->
+    <section class="slide-page" data-slide="7" data-title="第(2)小題示範｜3個正向說話方向">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <div>
+            <span class="px-3.5 py-1 rounded-full bg-[#7ec49f] border-2 border-[#4b3629] text-xs sm:text-sm font-black">💬 第 (2) 小題正向示範</span>
+            <h2 class="text-xl sm:text-3xl font-black mt-1">讓同學感覺被尊重的 3 個說話方向</h2>
+          </div>
+          <span class="text-xs font-bold text-[#7f6757]">點任一張卡片可聚焦放大帶讀</span>
+        </div>
+
+        <div class="dir-grid grid grid-cols-1 md:grid-cols-3 gap-4" id="dirGrid">
+          <!-- 方向 1 -->
+          <article class="dir-card p-5 flex flex-col justify-between gap-4" data-dir-card>
+            <div class="space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-[#fef4cc] border-2 border-[#4b3629] text-xs font-black">方向 1</span>
+              <h3 class="text-lg sm:text-xl font-black text-[#4b3629]">肯定獨特性與想法來源</h3>
+            </div>
+            <div class="p-4 rounded-xl bg-[#fcf6e8] border-2 border-dashed border-[#4b3629]/35 text-base sm:text-lg font-black text-[#4b3629] leading-relaxed">
+              「哇，這個跟大家完全是不同路線的耶！你是怎麼想到這樣做的？」
+            </div>
+          </article>
+
+          <!-- 方向 2 -->
+          <article class="dir-card p-5 flex flex-col justify-between gap-4" data-dir-card>
+            <div class="space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-[#e7f3fc] border-2 border-[#4b3629] text-xs font-black">方向 2</span>
+              <h3 class="text-lg sm:text-xl font-black text-[#4b3629]">具體指出觀察到的細節</h3>
+            </div>
+            <div class="p-4 rounded-xl bg-[#fcf6e8] border-2 border-dashed border-[#4b3629]/35 text-base sm:text-lg font-black text-[#4b3629] leading-relaxed">
+              「我注意到你在顏色／形狀的處理跟大家不太一樣，花了不少心思吧！」
+            </div>
+          </article>
+
+          <!-- 方向 3 -->
+          <article class="dir-card p-5 flex flex-col justify-between gap-4" data-dir-card>
+            <div class="space-y-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-[#e2f5ea] border-2 border-[#4b3629] text-xs font-black">方向 3</span>
+              <h3 class="text-lg sm:text-xl font-black text-[#4b3629]">給對方說明的主導權</h3>
+            </div>
+            <div class="p-4 rounded-xl bg-[#fcf6e8] border-2 border-dashed border-[#4b3629]/35 text-base sm:text-lg font-black text-[#4b3629] leading-relaxed">
+              「這跟大家常見的做法差滿多的，你可以跟我說說你當時的想法嗎？我想聽聽看。」
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第 8 頁：換你說說看！第 (2) 小題課堂發表紀錄板 ==================== -->
+    <section class="slide-page" data-slide="8" data-title="口語練習｜第(2)小題課堂紀錄板">
+      <div class="paper-card p-5 sm:p-8 flex flex-col gap-4 min-h-[460px]">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <div>
+            <span class="px-3.5 py-1 rounded-full bg-[#f7cf54] border-2 border-[#4b3629] text-xs sm:text-sm font-black">🎤 第 (2) 小題・口語表達練習</span>
+            <h2 class="text-xl sm:text-2xl font-black mt-1">換你說說看：你會對同學說什麼，讓他感覺被尊重？</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="hidden sm:inline text-xs font-bold text-[#7f6757]">打字時鎖定方向鍵（按 Esc 跳出）</span>
+            <button id="btnClearPracticeBoard" type="button" class="retro-btn bg-[#fde8e6] text-[#b53e34] px-3.5 py-1.5 rounded-full text-xs sm:text-sm">
+              🗑️ 換班清空
+            </button>
+          </div>
+        </div>
+
+        <!-- 老師即時記錄學生造句的大框 -->
+        <textarea
+          id="practiceBoard"
+          placeholder="點這裡直接記錄小朋友發表的「尊重好句」…&#10;例如：&#10;• 哇！你的小熊好有太空感喔，可以介紹給我看嗎？&#10;• 我覺得你配色好特別，是怎麼想到的？"
+          class="flex-1 w-full min-h-[300px] p-5 rounded-2xl border-2 border-dashed border-[#4b3629]/45 bg-[#fcf6e8] text-[#4b3629] font-black text-xl sm:text-3xl leading-relaxed resize-none focus:outline-none focus:bg-white focus:border-[#4b3629]"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- ==================== 第 9 頁：課堂總結檢核句（黃金法則） ==================== -->
+    <section class="slide-page" data-slide="9" data-title="黃金法則｜課堂總結檢核句">
+      <div class="paper-card p-6 sm:p-10 lg:p-12 text-center space-y-7">
+        <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#f7cf54] border-2 border-[#4b3629] text-sm sm:text-base font-black">
+          🏆 課堂總結・黃金法則
+        </div>
+
+        <div class="space-y-3">
+          <p class="text-base sm:text-xl font-bold text-[#7f6757]">講完一句話之前，先在心裡問自己：</p>
+          <h2 class="text-2xl sm:text-4xl lg:text-[2.6rem] font-black text-[#4b3629] leading-snug max-w-4xl mx-auto">
+            「這句話說完，對方會<span class="marker-mint">更想跟我分享</span>他的作品，<br class="hidden sm:inline" />
+            還是會<span class="marker-coral">想把作品藏起來</span>？」
+          </h2>
+        </div>
+
+        <!-- 雙邊視覺對比 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-3xl mx-auto pt-2">
+          <div class="p-5 rounded-2xl bg-[#e2f5ea] border-[2.5px] border-[#4b3629] flex flex-col items-center gap-2">
+            <span class="text-5xl">✨😊✨</span>
+            <div class="text-xl font-black text-[#266b47]">更想大方分享！</div>
+            <p class="text-sm font-bold text-[#4b3629]">因為他感受到好奇、欣賞與真正的尊重</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#fde8e6] border-[2.5px] border-dashed border-[#e56256] flex flex-col items-center gap-2">
+            <span class="text-5xl">🙈📦</span>
+            <div class="text-xl font-black text-[#b53e34]">想默默藏起來……</div>
+            <p class="text-sm font-bold text-[#7f6757]">先停一下！換成「好奇詢問」再說出口</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       底部極簡簡報控制列
+       ========================================================================= -->
+  <footer class="slide-footer">
+    <!-- 左側：頁面目錄 -->
+    <button id="btnOpenMenu" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-3.5 py-1.5 rounded-full text-xs sm:text-sm flex items-center gap-1.5">
+      <span>📑</span>
+      <span class="hidden sm:inline">頁面目錄</span>
+    </button>
+
+    <!-- 中央：上一頁 / 頁碼 / 下一頁 -->
+    <div class="flex items-center gap-2.5 sm:gap-4">
+      <button id="btnPrev" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-4 py-1.5 rounded-full text-sm">
+        ◀ 上一頁
+      </button>
+      <span id="pageIndicator" class="font-display font-bold text-base sm:text-lg min-w-[64px] text-center">
+        1 / 9
+      </span>
+      <button id="btnNext" type="button" class="retro-btn bg-[#7ec49f] text-[#4b3629] px-4 py-1.5 rounded-full text-sm">
+        下一頁 ▶
+      </button>
+    </div>
+
+    <!-- 右側：全螢幕 -->
+    <button id="btnFullscreen" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-3.5 py-1.5 rounded-full text-xs sm:text-sm">
+      ⛶ <span class="hidden sm:inline">全螢幕</span>
+    </button>
+  </footer>
+
+  <!-- ================= 頁面目錄彈窗 ================= -->
+  <div id="menuModal" class="hidden fixed inset-0 z-50 bg-[#4b3629]/50 flex items-center justify-center p-4">
+    <div class="paper-card w-full max-w-md p-5 space-y-3">
+      <div class="flex items-center justify-between border-b-2 border-dashed border-[#4b3629]/20 pb-2.5">
+        <h3 class="text-lg font-black">📑 簡報頁面目錄</h3>
+        <button id="btnCloseMenu" type="button" class="w-8 h-8 rounded-full bg-[#fcf6e8] border-2 border-[#4b3629] font-black cursor-pointer">✕</button>
+      </div>
+      <div id="menuList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司（取代 alert） -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-5 left-1/2 -translate-x-1/2 bg-[#4b3629] text-[#fcf6e8] border-2 border-[#f7cf54] px-5 py-2 rounded-full text-xs sm:text-sm font-black shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap"
+  ></div>
+
+  <script>
+    /* =========================================================================
+       國小三年級社會習作互動簡報｜主互動邏輯
+       ========================================================================= */
+    const STORAGE_KEY_NOTES = 'katecademy_respect_work_notes_v1';
+
+    // 第 6 頁：5 種「聽起來像好意，其實不夠尊重」互動資料庫
+    const PSEUDO_KINDNESS_CASES = [
+      {
+        num: 1,
+        type: '剝奪主導權的熱心',
+        ng: '「我幫你修一下，這樣比較好看！」',
+        why: '未經同意就動手，潛台詞是「你原本做得不好」。',
+        fix: '「你這裡的設計很有趣！如果你有想調整的地方需要幫忙，再跟我說喔。」'
+      },
+      {
+        num: 2,
+        type: '把認真當笑點',
+        ng: '「哈哈，你畫得好好笑喔，好可愛！」',
+        why: '若對方原本想做「帥氣」的風格，會覺得被嘲笑。',
+        fix: '「你的風格好有辨識度喔！你原本是想呈現什麼感覺？」'
+      },
+      {
+        num: 3,
+        type: '預設失敗的安慰',
+        ng: '「沒關係啦，你已經很努力了。」',
+        why: '前提是「你做得不好」，聽起來像居高臨下的同情。',
+        fix: '「我看得出你在這個細節花了很多心思，做得很仔細耶！」'
+      },
+      {
+        num: 4,
+        type: '先貶後褒的比較',
+        ng: '「雖然跟大家不一樣，但其實也還不錯啦。」',
+        why: '「雖然……但……」會把「不一樣」變成缺點。',
+        fix: '「你的想法跟大家很不一樣，我覺得這樣呈現很有創意！」'
+      },
+      {
+        num: 5,
+        type: '搬出權威施壓',
+        ng: '「你這樣會不會太奇怪？老師等一下會扣分喔。」',
+        why: '用「奇怪」貼標籤，又拿分數威脅，讓對方覺得不合群。',
+        fix: '「這個點子好大膽喔！你是怎麼把它跟這次的主題連在一起的？」'
+      }
+    ];
+
+    const state = {
+      currentSlide: 1,
+      totalSlides: 9,
+      q1ThoughtsVisible: false,
+      activeCaseIdx: 0
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    /* ================= 1. 頁面切換與目錄 ================= */
+    function goToSlide(num) {
+      const target = Math.max(1, Math.min(state.totalSlides, num));
+      state.currentSlide = target;
+
+      document.querySelectorAll('.slide-page').forEach((sec) => {
+        const isCurrent = Number(sec.dataset.slide) === target;
+        sec.classList.toggle('is-active', isCurrent);
+      });
+
+      document.getElementById('pageIndicator').textContent = `${target} / ${state.totalSlides}`;
+      document.getElementById('btnPrev').disabled = target <= 1;
+      document.getElementById('btnNext').disabled = target >= state.totalSlides;
+      document.getElementById('slideViewport').scrollTop = 0;
+    }
+
+    function renderMenuList() {
+      const list = document.getElementById('menuList');
+      const pages = [...document.querySelectorAll('.slide-page')];
+      list.innerHTML = pages
+        .map((p) => {
+          const num = Number(p.dataset.slide);
+          const title = p.dataset.title || `第 ${num} 頁`;
+          const active = num === state.currentSlide;
+          return `
+            <button
+              type="button"
+              data-jump="${num}"
+              class="menu-jump-btn w-full px-3.5 py-2.5 rounded-xl border-2 text-left font-black text-sm flex items-center justify-between cursor-pointer transition ${
+                active ? 'bg-[#fef4cc] border-[#4b3629]' : 'bg-white border-[#4b3629]/25 hover:border-[#4b3629]'
+              }"
+            >
+              <span><span class="font-display mr-2 text-[#e56256]">${num}.</span>${title}</span>
+              ${active ? '<span class="text-xs text-[#266b47]">目前</span>' : ''}
+            </button>`;
+        })
+        .join('');
+    }
+
+    /* ================= 2. 第 6 頁：5 關找碴互動舞台 ================= */
+    function renderCaseTabs() {
+      const wrap = document.getElementById('caseTabs');
+      wrap.innerHTML = PSEUDO_KINDNESS_CASES.map(
+        (c, idx) => `
+          <button
+            type="button"
+            data-case-idx="${idx}"
+            class="case-tab ${idx === state.activeCaseIdx ? 'is-active' : ''}"
+          >
+            第 ${c.num} 關
+          </button>`
+      ).join('');
+    }
+
+    function renderActiveCase() {
+      const c = PSEUDO_KINDNESS_CASES[state.activeCaseIdx];
+      document.getElementById('caseTypeBadge').textContent = `第 ${c.num} 關｜${c.type}`;
+      document.getElementById('caseNgText').textContent = c.ng;
+      document.getElementById('caseWhyText').textContent = c.why;
+      document.getElementById('caseFixText').textContent = c.fix;
+
+      // 切換關卡時先藏起原因與改寫，讓全班先討論！
+      document.getElementById('caseWhyCard').classList.add('hidden');
+      document.getElementById('caseFixCard').classList.add('hidden');
+      renderCaseTabs();
+    }
+
+    /* ================= 3. 本機暫存（第 3 頁「其他」與第 8 頁練習板） ================= */
+    function loadSavedNotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_NOTES);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.q1Other) document.getElementById('q1OtherInput').value = parsed.q1Other;
+        if (parsed.practiceBoard) document.getElementById('practiceBoard').value = parsed.practiceBoard;
+      } catch (e) {}
+    }
+
+    function saveNotes() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY_NOTES,
+          JSON.stringify({
+            q1Other: document.getElementById('q1OtherInput').value,
+            practiceBoard: document.getElementById('practiceBoard').value
+          })
+        );
+      } catch (e) {}
+    }
+
+    /* ================= 4. 全站事件綁定 ================= */
+    function bindEvents() {
+      // 上一頁 / 下一頁
+      document.getElementById('btnPrev').addEventListener('click', () => goToSlide(state.currentSlide - 1));
+      document.getElementById('btnNext').addEventListener('click', () => goToSlide(state.currentSlide + 1));
+
+      // 鍵盤與簡報翻頁筆（打字時自動鎖定，按 Esc 跳出）
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (e.key === 'Escape') {
+            document.activeElement.blur();
+            showToast('已跳出輸入框，可用方向鍵翻頁');
+          }
+          return;
+        }
+        if (!document.getElementById('menuModal').classList.contains('hidden')) {
+          if (e.key === 'Escape') document.getElementById('menuModal').classList.add('hidden');
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(state.currentSlide + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(state.currentSlide - 1);
+        }
+      });
+
+      // 頁面目錄彈窗
+      document.getElementById('btnOpenMenu').addEventListener('click', () => {
+        renderMenuList();
+        document.getElementById('menuModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseMenu').addEventListener('click', () => {
+        document.getElementById('menuModal').classList.add('hidden');
+      });
+      document.getElementById('menuModal').addEventListener('click', (e) => {
+        if (e.target.id === 'menuModal') document.getElementById('menuModal').classList.add('hidden');
+      });
+      document.getElementById('menuList').addEventListener('click', (e) => {
+        const btn = e.target.closest('.menu-jump-btn');
+        if (!btn) return;
+        goToSlide(Number(btn.dataset.jump));
+        document.getElementById('menuModal').classList.add('hidden');
+      });
+
+      // 全螢幕
+      document.getElementById('btnFullscreen').addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (err) {
+          showToast('目前視窗不支援全螢幕切換');
+        }
+      });
+
+      // 第 3 頁：第 (1) 小題勾選互動
+      document.getElementById('q1OptionsGrid').addEventListener('click', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        const card = e.target.closest('.check-option');
+        if (!card) return;
+        const checked = card.classList.toggle('is-checked');
+        const box = card.querySelector('.check-box');
+        if (box) box.textContent = checked ? '✓' : '';
+      });
+
+      document.getElementById('btnToggleQ1Thoughts').addEventListener('click', (e) => {
+        state.q1ThoughtsVisible = !state.q1ThoughtsVisible;
+        document.querySelectorAll('.q1-sub').forEach((el) => {
+          el.classList.toggle('hidden', !state.q1ThoughtsVisible);
+        });
+        document.getElementById('coreConceptBox').classList.toggle('hidden', !state.q1ThoughtsVisible);
+        e.currentTarget.textContent = state.q1ThoughtsVisible ? '🙈 收起內心小劇場與核心觀念' : '👁️ 展開內心小劇場與核心觀念';
+      });
+
+      // 第 4 頁：3 個切入點逐一點開
+      document.getElementById('trapReasonsGrid').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-reveal-card]');
+        if (!card) return;
+        const isOpen = card.classList.toggle('is-open');
+        card.querySelector('.reveal-body').classList.toggle('hidden', !isOpen);
+        card.querySelector('.reveal-placeholder').classList.toggle('hidden', isOpen);
+        card.querySelector('.reveal-hint').textContent = isOpen ? '✅ 已揭曉' : '👆 點此揭曉';
+      });
+
+      // 第 5 頁：施展尊重魔法按鈕
+      document.getElementById('btnMagicTransform').addEventListener('click', () => {
+        const box = document.getElementById('magicResultCard');
+        const isHidden = box.classList.toggle('hidden');
+        document.getElementById('btnMagicTransform').textContent = isHidden
+          ? '🪄 按一下，施展「好奇詢問」魔法！'
+          : '🔄 收起來再演練一次';
+      });
+
+      // 第 6 頁：5 關找碴互動
+      document.getElementById('caseTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.case-tab');
+        if (!btn) return;
+        state.activeCaseIdx = Number(btn.dataset.caseIdx);
+        renderActiveCase();
+      });
+
+      document.getElementById('btnRevealCaseWhy').addEventListener('click', () => {
+        document.getElementById('caseWhyCard').classList.toggle('hidden');
+      });
+
+      document.getElementById('btnRevealCaseFix').addEventListener('click', () => {
+        document.getElementById('caseFixCard').classList.toggle('hidden');
+      });
+
+      // 第 7 頁：3 個說話方向點擊聚焦帶讀
+      const dirGrid = document.getElementById('dirGrid');
+      dirGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-dir-card]');
+        if (!card) return;
+        const already = card.classList.contains('is-focused');
+        dirGrid.querySelectorAll('[data-dir-card]').forEach((c) => c.classList.remove('is-focused'));
+        if (!already) {
+          card.classList.add('is-focused');
+          dirGrid.classList.add('has-focus');
+        } else {
+          dirGrid.classList.remove('has-focus');
+        }
+      });
+
+      // 第 3 頁「其他」與第 8 頁課堂紀錄板自動存檔
+      document.getElementById('q1OtherInput').addEventListener('input', saveNotes);
+      document.getElementById('practiceBoard').addEventListener('input', saveNotes);
+
+      document.getElementById('btnClearPracticeBoard').addEventListener('click', () => {
+        document.getElementById('practiceBoard').value = '';
+        saveNotes();
+        showToast('已清空本頁課堂紀錄，換班可直接繼續用！');
+      });
+    }
+
+    window.onload = function () {
+      try {
+        loadSavedNotes();
+        renderActiveCase();
+        bindEvents();
+        goToSlide(1);
+      } catch (err) {
+        console.error('簡報初始化失敗：', err);
+      }
+    };
+  </script>
+</body>
+</html>
