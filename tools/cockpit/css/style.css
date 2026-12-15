@@ -1,5 +1,5 @@
 /* =========================================================================
-KateCademy 上課駕駛艙｜滿版舞台、可拖曳秩序星、懸浮膠囊與工具浮窗樣式
+KateCademy 上課駕駛艙｜滿版舞台、可拖曳秩序星、四向懸浮膠囊與工具浮窗樣式
 所有變數皆引用自 css/variables.css
 ========================================================================= */
 
@@ -141,7 +141,7 @@ opacity: 0.24;
 transform: scale(0.84);
 }
 
-/* ================= 3. 底部懸浮工具膠囊 ================= */
+/* ================= 3. 四向懸浮工具膠囊（下 / 上 / 右 / 左） ================= */
 #dockWrapper {
 position: fixed;
 bottom: 16px;
@@ -209,6 +209,113 @@ flex-shrink: 0;
 margin: 0 2px;
 }
 
+/* 位置：頂部 */
+body[data-dock-pos="top"] #dockWrapper {
+top: 14px;
+bottom: auto;
+left: 50%;
+transform: translateX(-50%);
+}
+
+body[data-dock-pos="top"] #slidesPopover {
+top: 76px;
+bottom: auto;
+left: 50%;
+transform: translateX(-50%);
+}
+
+/* 位置：右側 / 左側（自動轉為超精巧直立側欄，絕不擋簡報底部！） */
+body[data-dock-pos="right"] #dockWrapper {
+right: 12px;
+left: auto;
+top: 50%;
+bottom: auto;
+transform: translateY(-50%);
+max-width: none;
+max-height: calc(100dvh - 24px);
+}
+
+body[data-dock-pos="left"] #dockWrapper {
+left: 12px;
+right: auto;
+top: 50%;
+bottom: auto;
+transform: translateY(-50%);
+max-width: none;
+max-height: calc(100dvh - 24px);
+}
+
+body[data-dock-pos="right"] .dock-pill,
+body[data-dock-pos="left"] .dock-pill {
+flex-direction: column;
+border-radius: 26px;
+padding: 10px 6px;
+gap: 4px;
+width: 72px;
+max-height: calc(100dvh - 24px);
+overflow-y: auto;
+overflow-x: hidden;
+}
+
+body[data-dock-pos="right"] .dock-divider,
+body[data-dock-pos="left"] .dock-divider {
+width: 28px;
+height: 2px;
+margin: 2px 0;
+}
+
+body[data-dock-pos="right"] .dock-btn,
+body[data-dock-pos="left"] .dock-btn {
+flex-direction: column;
+gap: 1px;
+padding: 6px 4px;
+border-radius: 14px;
+width: 100%;
+justify-content: center;
+font-size: 0.72rem;
+line-height: 1.15;
+}
+
+body[data-dock-pos="right"] .dock-btn > span:first-child,
+body[data-dock-pos="left"] .dock-btn > span:first-child {
+font-size: 1.05rem;
+}
+
+body[data-dock-pos="right"] .dock-arrow,
+body[data-dock-pos="left"] .dock-arrow {
+display: none;
+}
+
+body[data-dock-pos="right"] #dockSlideShortName,
+body[data-dock-pos="left"] #dockSlideShortName {
+max-width: 56px;
+}
+
+body[data-dock-pos="right"] #cockpitClassSelect,
+body[data-dock-pos="left"] #cockpitClassSelect {
+width: 100%;
+padding: 4px 2px;
+font-size: 0.72rem;
+text-align: center;
+}
+
+body[data-dock-pos="right"] #slidesPopover {
+right: 94px;
+left: auto;
+top: 50%;
+bottom: auto;
+transform: translateY(-50%);
+}
+
+body[data-dock-pos="left"] #slidesPopover {
+left: 94px;
+right: auto;
+top: 50%;
+bottom: auto;
+transform: translateY(-50%);
+}
+
+/* 收合後躲在角落的迷你展開鈕 */
 #dockMiniRestore {
 position: fixed;
 bottom: 16px;
@@ -228,7 +335,7 @@ box-shadow: 0 4px 0 var(--ink);
 cursor: pointer;
 }
 
-/* ================= 4. 簡報向上展開選單與 88% 工具浮窗 ================= */
+/* ================= 4. 簡報展開選單與 88% 工具浮窗 ================= */
 #slidesPopover {
 position: fixed;
 bottom: 78px;
