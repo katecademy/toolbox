@@ -1,6 +1,7 @@
 /* =========================================================================
    KateCademy 積分系統｜主互動邏輯與 GAS 輕量雲端同步引擎
-   依賴 js/data.js 提供的 POINTS_CONFIG、GROUP_THEMES、QUICK_REASONS、SHOP_ITEMS
+   依賴 js/data.js 提供的 POINTS_CONFIG、GROUP_THEMES、QUICK_REASONS、SHOP_ITEMS、FIXED_GROUPS
+   新增：支援與「上課駕駛艙 (cockpit)」秩序星 0 秒雙向同步
    ========================================================================= */
 
 const appState = {
@@ -29,13 +30,67 @@ const uiState = {
 };
 
 /* =========================================================================
+   0. 與「上課駕駛艙」秩序星雙向同步（獨立開啟時自動略過，不影響原功能）
+   ========================================================================= */
+function notifyCockpitStars() {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(
+        {
+          type: 'KATE_SYNC_STARS',
+          source: 'points',
+          classId: appState.currentClass,
+          stars: uiState.stars.map((s) => ({ status: s.status, warnAt: s.warnAt || null }))
+        },
+        '*'
+      );
+    }
+  } catch (e) {}
+}
+
+function initCockpitBridge() {
+  window.addEventListener('message', (event) => {
+    const msg = event.data;
+    if (!msg || msg.type !== 'KATE_SYNC_STARS' || msg.source !== 'cockpit') return;
+
+    // 若駕駛艙切換了班級，且積分系統內有該班，一併同步切換過去
+    if (msg.classId && appState.classes[msg.classId] && appState.currentClass !== msg.classId) {
+      appState.currentClass = msg.classId;
+      uiState.selectedSeats.clear();
+      uiState.shopSelectedSeat = null;
+      const sel = document.getElementById('classSelect');
+      if (sel) sel.value = msg.classId;
+      syncGroupCountInputToClass();
+      renderGroups();
+      renderStudents();
+      renderShop();
+    }
+
+    if (Array.isArray(msg.stars)) {
+      uiState.stars = msg.stars.slice(0, 5).map((s) => ({
+        status: s.status || 'active',
+        warnAt: s.warnAt || null,
+        justLost: false
+      }));
+      renderStars();
+    }
+  });
+
+  // 通知駕駛艙：積分系統已就緒，可推送最新秩序星過來
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'KATE_POINTS_READY' }, '*');
+    }
+  } catch (e) {}
+}
+
+/* =========================================================================
    1. GAS 雲端通訊與離線補傳引擎
    ========================================================================= */
 async function callGasApi(payload) {
   const url = (POINTS_CONFIG.GAS_API_URL || '').trim();
   if (!url) throw new Error('尚未設定 GAS_API_URL');
 
-  // 使用 text/plain 避開瀏覽器 CORS OPTIONS 預檢請求
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -108,7 +163,6 @@ function updateSyncBadge() {
   text.textContent = '已同步雲端';
 }
 
-// 樂觀更新後於背景送出寫入請求；失敗時自動存入離線補傳佇列
 async function enqueueCloudWrite(payload) {
   if (!appState.isCloudMode) return;
 
@@ -183,11 +237,17 @@ async function fetchInitialDataFromCloud(showSuccessToast = false) {
     syncGroupCountInputToClass();
     renderAllViews();
 
+    // 載入完雲端班級後，請駕駛艙再同步一次目前班級與秩序星
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'KATE_POINTS_READY' }, '*');
+      }
+    } catch (e) {}
+
     if (showSuccessToast) {
       showToast('🟢 已從 Google 試算表同步最新積分！');
     }
 
-    // 若有先前斷網待補傳紀錄，順手補傳
     if (appState.pendingQueue.length > 0) {
       flushPendingQueue();
     }
@@ -333,7 +393,7 @@ function closeAllModals() {
 }
 
 /* =========================================================================
-   4. 5 顆星恐嚇機制（閃爍計秒：10 秒內點第 2 下消失，滿 10 秒再點恢復）
+   4. 5 顆星恐嚇機制（與駕駛艙雙向同步）
    ========================================================================= */
 function updateStarStopwatch() {
   const badge = document.getElementById('starStopwatch');
@@ -401,6 +461,7 @@ function handleStarClick(idx) {
     star.warnAt = Date.now();
     star.justLost = false;
     renderStars();
+    notifyCockpitStars();
     return;
   }
 
@@ -419,17 +480,19 @@ function handleStarClick(idx) {
       showToast('✨ 星星恢復囉！');
     }
     renderStars();
+    notifyCockpitStars();
   }
 }
 
 function resetStarsForNewPeriod() {
   uiState.stars = Array.from({ length: 5 }, () => ({ status: 'active', warnAt: null, justLost: false }));
   renderStars();
+  notifyCockpitStars();
   showToast('✨ 5 顆星已重置');
 }
 
 /* =========================================================================
-   5. 隨機分組與小組結算
+   5. 隨機分組、自然課固定分組與小組結算
    ========================================================================= */
 function generateRandomGroups() {
   const cls = getCurrentClassObj();
@@ -444,7 +507,6 @@ function generateRandomGroups() {
       .filter((n) => !Number.isNaN(n))
   );
 
-  // 若人數欄與本班名單人數相符，直接取真實座號；否則產生 1..N
   let seats = [];
   if (cls.students.length > 0 && inputCount === cls.students.length) {
     seats = cls.students.map((s) => s.seat).filter((s) => !absentSet.has(s));
@@ -454,7 +516,6 @@ function generateRandomGroups() {
     }
   }
 
-  // Fisher-Yates 洗牌
   for (let i = seats.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [seats[i], seats[j]] = [seats[j], seats[i]];
@@ -488,7 +549,6 @@ function loadFixedGroups() {
     return;
   }
 
-  // 一併套用請假排除座號，有同學請假時不會被誤算進當節分組
   const absentRaw = document.getElementById('absentInput').value.trim();
   const absentSet = new Set(
     absentRaw
@@ -727,7 +787,6 @@ function applyPointsToSeats(seats, delta, reason, type = '個人調整') {
   const cls = getCurrentClassObj();
   const isAll = seats.length === 1 && seats[0] === 'ALL';
 
-  // 1. 樂觀更新前端畫面（0 秒延遲）
   if (isAll) {
     cls.students.forEach((stu) => {
       stu.points = Math.max(0, stu.points + delta);
@@ -746,7 +805,6 @@ function applyPointsToSeats(seats, delta, reason, type = '個人調整') {
   const targetText = isAll ? `${appState.currentClass} 全班` : seats.length === 1 ? `${seats[0]} 號` : `${seats.length} 位學生`;
   showToast(`✨ ${targetText}（${reason} ${sign} 積分）`);
 
-  // 2. 背景送出至 GAS 寫入試算表
   enqueueCloudWrite({
     action: 'add_points',
     className: appState.currentClass,
@@ -775,7 +833,6 @@ function renderShop() {
     : `${buyer.seat} 號`;
   document.getElementById('shopBuyerPoints').textContent = `${buyer.points} 積分`;
 
-  // 左側學生快選清單
   const stuListEl = document.getElementById('shopStudentList');
   stuListEl.innerHTML = cls.students
     .map((stu) => {
@@ -796,7 +853,6 @@ function renderShop() {
     })
     .join('');
 
-  // 右側商品卡
   const itemsGrid = document.getElementById('shopItemsGrid');
   itemsGrid.innerHTML = SHOP_ITEMS.map((item) => {
     const canAfford = buyer.points >= item.cost;
@@ -832,7 +888,6 @@ function renderShop() {
       </article>`;
   }).join('');
 
-  // 本班兌換紀錄
   const vouchers = cls.vouchers || [];
   document.getElementById('voucherCountBadge').textContent = `共 ${vouchers.length} 筆`;
   const histEl = document.getElementById('voucherHistoryList');
@@ -884,7 +939,6 @@ function buyShopItem(itemId) {
   const voucherId = 'v_' + Date.now();
   const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
 
-  // 1. 樂觀更新
   buyer.points -= item.cost;
   cls.vouchers.unshift({
     id: voucherId,
@@ -900,7 +954,6 @@ function buyShopItem(itemId) {
   renderStudents();
   renderShop();
 
-  // 彈出特權票券
   document.getElementById('voucherIcon').textContent = item.icon;
   document.getElementById('voucherItemName').textContent = item.name;
   document.getElementById('voucherItemDesc').textContent = item.desc;
@@ -910,7 +963,6 @@ function buyShopItem(itemId) {
   document.getElementById('voucherCostTag').textContent = `-${item.cost} 積分`;
   document.getElementById('modalVoucher').classList.remove('hidden');
 
-  // 2. 背景寫入 GAS
   enqueueCloudWrite({
     action: 'redeem',
     className: appState.currentClass,
@@ -943,7 +995,6 @@ function switchTab(tabName) {
 }
 
 function bindEvents() {
-  // PIN 碼登入表單
   document.getElementById('pinForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const input = document.getElementById('pinInput');
@@ -967,7 +1018,6 @@ function bindEvents() {
     }
   });
 
-  // 雲端狀態燈點擊（有待補傳就補傳，否則重整）
   document.getElementById('syncBadge').addEventListener('click', () => {
     if (!appState.isCloudMode) {
       showToast('請至 js/data.js 填入 GAS_API_URL 以啟用雲端同步');
@@ -980,7 +1030,6 @@ function bindEvents() {
     }
   });
 
-  // 手動重新同步按鈕
   document.getElementById('btnRefreshCloud').addEventListener('click', () => {
     if (appState.isCloudMode) {
       fetchInitialDataFromCloud(true);
@@ -989,13 +1038,11 @@ function bindEvents() {
     }
   });
 
-  // 鎖定登出按鈕
   document.getElementById('btnLockApp').addEventListener('click', () => {
     if (!appState.isCloudMode) return;
     handlePinInvalid('');
   });
 
-  // 切換班級
   document.getElementById('classSelect').addEventListener('change', (e) => {
     appState.currentClass = e.target.value;
     uiState.selectedSeats.clear();
@@ -1005,19 +1052,16 @@ function bindEvents() {
     showToast(`已切換至 ${appState.currentClass} 班`);
   });
 
-  // 5 顆星點擊
   document.getElementById('starsContainer').addEventListener('click', (e) => {
     const btn = e.target.closest('.star-btn');
     if (!btn) return;
     handleStarClick(Number(btn.dataset.starIdx));
   });
 
-  // 新一節課重置 5 顆星
   document.getElementById('btnNewPeriodStars').addEventListener('click', () => {
     openConfirmModal('開始新的一節課？', '將重新點亮 5 顆秩序星（不影響已累積的個人積分）。', resetStarsForNewPeriod);
   });
 
-  // 下課 5 顆星結算（寫入單筆 'ALL'）
   document.getElementById('btnSettleClass').addEventListener('click', () => {
     const remain = uiState.stars.filter((s) => s.status !== 'lost').length;
     const confirmBtn = document.getElementById('btnConfirmClassSettle');
@@ -1041,12 +1085,10 @@ function bindEvents() {
     closeAllModals();
   });
 
-  // 三大頁籤切換
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // 隨機分組與加減分
   document.getElementById('btnShuffleGroups').addEventListener('click', generateRandomGroups);
   const btnFixed = document.getElementById('btnLoadFixedGroups');
   if (btnFixed) btnFixed.addEventListener('click', loadFixedGroups);
@@ -1056,7 +1098,6 @@ function bindEvents() {
     adjustGroupScore(Number(btn.dataset.groupIdx), Number(btn.dataset.delta));
   });
 
-  // 小組結算彈窗
   document.getElementById('btnOpenGroupSettle').addEventListener('click', () => {
     applyGroupRankRule('top1');
     document.getElementById('modalGroupSettle').classList.remove('hidden');
@@ -1104,7 +1145,6 @@ function bindEvents() {
     closeAllModals();
   });
 
-  // 個人積分牆控制
   document.getElementById('btnTogglePrivacy').addEventListener('click', (e) => {
     uiState.showNames = !uiState.showNames;
     e.currentTarget.textContent = uiState.showNames ? '👁️ 顯示綽號' : '🙈 只顯示座號';
@@ -1161,7 +1201,6 @@ function bindEvents() {
     }
   });
 
-  // 加減分彈窗（事件委派）
   document.getElementById('modalPoints').addEventListener('click', (e) => {
     const btn = e.target.closest('.quick-reason');
     if (!btn) return;
@@ -1185,7 +1224,6 @@ function bindEvents() {
     closeAllModals();
   });
 
-  // 積分商店與核銷
   document.getElementById('shopStudentList').addEventListener('click', (e) => {
     const btn = e.target.closest('.shop-stu-btn');
     if (!btn) return;
@@ -1217,7 +1255,6 @@ function bindEvents() {
     });
   });
 
-  // 關閉彈窗與通用確認
   document.querySelectorAll('.close-modal').forEach((btn) => {
     btn.addEventListener('click', closeAllModals);
   });
@@ -1238,6 +1275,7 @@ window.onload = async function () {
     renderQuickReasons();
     bindEvents();
     renderStars();
+    initCockpitBridge();
 
     const apiUrl = (POINTS_CONFIG.GAS_API_URL || '').trim();
     if (!apiUrl) {
