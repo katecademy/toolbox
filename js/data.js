@@ -104,6 +104,16 @@ const TOOLS_DATA = [
     tags: ['簡報', '公民'],
     status: 'ready'
   },
+    {
+    id: 'social_norms_slides',
+    icon: '⚖️',
+    title: '習作',
+    desc: '說明待新增',
+    url: './slides/SEL/respect_others/',
+    tags: ['簡報', '公民'],
+    status: 'ready'
+  },
+   
    {
     id: 'quiz_slides',
     icon: '📽️',
