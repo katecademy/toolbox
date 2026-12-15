@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body data-dock-pos="bottom">
 
   <!-- =========================================================================
        1. 100% 滿版主舞台（常駐不重整 iframe）
@@ -52,7 +52,7 @@
   </main>
 
   <!-- =========================================================================
-       2. 頂部可拖曳「秩序星」精巧小條（10 秒秘密碼錶）
+       2. 頂部可拖曳「秩序星」精巧小條（與積分系統雙向同步）
        ========================================================================= -->
   <div id="starsFloatingBar" role="region" aria-label="秩序星">
     <div id="starsDragHandle" class="drag-handle" aria-label="拖曳位置">⠿</div>
@@ -115,7 +115,7 @@
   </div>
 
   <!-- =========================================================================
-       4. 簡報向上展開選單（含 slides/ 清單 ＋ 臨時網址 ＋ 該班進度備忘）
+       4. 簡報展開選單（含 slides/ 清單 ＋ 臨時網址 ＋ 該班進度備忘）
        ========================================================================= -->
   <div id="slidesPopover" class="hidden">
     <div class="flex items-center justify-between border-b-2 border-dashed border-[#4b3629]/20 pb-2.5 mb-3">
@@ -164,7 +164,7 @@
   </div>
 
   <!-- =========================================================================
-       5. 底部懸浮工具膠囊
+       5. 懸浮工具膠囊（支援上 / 下 / 左 / 右四向切換）
        ========================================================================= -->
   <nav id="dockWrapper" aria-label="駕駛艙工具列">
     <div class="dock-pill">
@@ -178,41 +178,43 @@
 
       <button id="btnDockSlides" type="button" class="dock-btn is-active">
         <span>📂</span>
-        <span id="dockSlideShortName" class="max-w-[96px] truncate">簡報</span>
-        <span class="text-[10px] opacity-70">▲</span>
+        <span id="dockSlideShortName" class="dock-label max-w-[96px] truncate">簡報</span>
+        <span class="dock-arrow text-[10px] opacity-70">▲</span>
       </button>
 
       <button id="btnDockQuiz" type="button" class="dock-btn">
         <span>📽️</span>
-        <span>題目</span>
+        <span class="dock-label">題目</span>
       </button>
 
       <div class="dock-divider"></div>
 
       <button type="button" data-tool="lottery" class="dock-btn dock-tool-btn">
         <span>🎱</span>
-        <span>抽籤</span>
+        <span class="dock-label">抽籤</span>
       </button>
 
       <button type="button" data-tool="notes" class="dock-btn dock-tool-btn">
         <span>📝</span>
-        <span>大字報</span>
+        <span class="dock-label">大字報</span>
       </button>
 
       <button type="button" data-tool="points" class="dock-btn dock-tool-btn">
         <span>⭐</span>
-        <span>積分</span>
+        <span class="dock-label">積分</span>
       </button>
 
       <div class="dock-divider"></div>
 
-      <button id="btnFullscreen" type="button" class="dock-btn px-2.5" aria-label="全螢幕">⛶</button>
-      <button id="btnMinimizeDock" type="button" class="dock-btn px-2.5 text-[#8a7262]" aria-label="收合工具列">▾</button>
+      <!-- 切換工具列位置（下 → 右 → 上 → 左） -->
+      <button id="btnDockPos" type="button" class="dock-btn px-2.5" aria-label="切換工具列位置" title="切換上/下/左/右位置">⇄</button>
+      <button id="btnFullscreen" type="button" class="dock-btn px-2.5" aria-label="全螢幕" title="全螢幕">⛶</button>
+      <button id="btnMinimizeDock" type="button" class="dock-btn px-2.5 text-[#8a7262]" aria-label="收合工具列" title="收合工具列">▾</button>
     </div>
   </nav>
 
   <!-- 收合後躲在右下角的迷你鈕 -->
-  <button id="dockMiniRestore" type="button" class="hidden">🎛️</button>
+  <button id="dockMiniRestore" type="button" class="hidden" aria-label="展開工具列">🎛️</button>
 
   <!-- 輕量提示吐司 -->
   <div
