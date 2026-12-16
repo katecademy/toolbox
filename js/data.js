@@ -109,7 +109,7 @@ const TOOLS_DATA = [
     icon: '⚖️',
     title: '習作',
     desc: '說明待新增',
-    url: './slides/SEL/respect_others/',
+    url: './slides/SEL/respect_unique_work/',
     tags: ['簡報', '公民'],
     status: 'ready'
   },
@@ -118,7 +118,7 @@ const TOOLS_DATA = [
     icon: '⚖️',
     title: '隱私',
     desc: '說明待新增',
-    url: './slides/civics/privacy/',
+    url: './slides/civics/privacy_rights/',
     tags: ['簡報', '公民'],
     status: 'ready'
   },
