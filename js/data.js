@@ -122,6 +122,15 @@ const TOOLS_DATA = [
     tags: ['簡報', '公民'],
     status: 'ready'
   },
+    {
+    id: 'tribal_theater',
+    icon: '⚖️',
+    title: '社會契約劇場',
+    desc: '說明待新增',
+    url: './slides/civics/tribal_theater/',
+    tags: ['簡報', '公民'],
+    status: 'ready'
+  },
    {
     id: 'quiz_slides',
     icon: '📽️',
