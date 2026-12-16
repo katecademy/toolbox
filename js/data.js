@@ -105,7 +105,7 @@ const TOOLS_DATA = [
     status: 'ready'
   },
     {
-    id: 'social_norms_slides',
+    id: 'respect_others',
     icon: '⚖️',
     title: '習作',
     desc: '說明待新增',
@@ -113,7 +113,15 @@ const TOOLS_DATA = [
     tags: ['簡報', '公民'],
     status: 'ready'
   },
-   
+   {
+    id: 'privacy',
+    icon: '⚖️',
+    title: '隱私',
+    desc: '說明待新增',
+    url: './slides/civics/privacy/',
+    tags: ['簡報', '公民'],
+    status: 'ready'
+  },
    {
     id: 'quiz_slides',
     icon: '📽️',
