@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>原始部落小劇場｜權利義務與四大社會規範</title>
+
+  <!-- Google Fonts：Fredoka（圓潤標題與數字）＋ Noto Sans TC（教室投影高辨識中文） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. 奶油紙復古風（Cream Paper Retro）全站設計變數
+       ========================================================================= */
+    :root {
+      --bg-cream: #fcf6e8;
+      --paper-card: #fffdf8;
+      --paper-soft: #f6eedc;
+      --ink: #4b3629;
+      --ink-muted: #7f6757;
+
+      --yellow: #f7cf54;
+      --yellow-soft: #fef4cc;
+      --mint: #7ec49f;
+      --mint-soft: #e2f5ea;
+      --coral: #e56256;
+      --coral-soft: #fde8e6;
+      --blue: #6aaee0;
+      --blue-soft: #e7f3fc;
+      --lavender: #c9b3e0;
+      --lavender-soft: #f5effb;
+
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(rgba(75, 54, 41, 0.08) 1.2px, transparent 1.2px);
+      background-size: 26px 26px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* ================= 2. 復古紙卡與硬邊立體按鈕 ================= */
+    .paper-card {
+      background-color: var(--paper-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 5px 5px 0 rgba(75, 54, 41, 0.16);
+    }
+
+    .retro-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .retro-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .retro-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .retro-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* ================= 3. 簡報切換舞台與底部控制列 ================= */
+    .slide-viewport {
+      height: calc(100dvh - 68px);
+      overflow-y: auto;
+      padding: 18px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-page {
+      width: 100%;
+      max-width: 1080px;
+      margin: auto;
+      display: none;
+    }
+
+    .slide-page.is-active {
+      display: block;
+      animation: slideFadeIn 0.24s ease-out forwards;
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-footer {
+      height: 68px;
+      background: rgba(255, 253, 248, 0.96);
+      border-top: 2.5px solid var(--ink);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 30;
+    }
+
+    /* ================= 4. 右上角固定「CAST 演員表」浮動面板 ================= */
+    #castWidget {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 40;
+      width: 224px;
+      background: var(--paper-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 4px 4px 0 rgba(75, 54, 41, 0.22);
+      overflow: hidden;
+      transition: width 0.18s ease;
+    }
+
+    #castWidget.is-collapsed {
+      width: auto;
+      border-radius: 999px;
+    }
+
+    .cast-mini-input {
+      width: 96px;
+      padding: 2px 7px;
+      border: 1.5px solid rgba(75, 54, 41, 0.35);
+      border-radius: 8px;
+      background: var(--bg-cream);
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--ink);
+      text-align: center;
+      outline: none;
+    }
+
+    .cast-mini-input:focus {
+      background: #ffffff;
+      border-color: var(--ink);
+    }
+
+    /* 簡報內的動態角色名字徽章（會隨輸入即時變換） */
+    .cast-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      font-weight: 900;
+      vertical-align: baseline;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .cast-tag-chief   { background: var(--yellow-soft); color: #7a5200; }
+    .cast-tag-hunter  { background: var(--mint-soft);   color: #1f5c3c; }
+    .cast-tag-guard   { background: var(--blue-soft);   color: #21517a; }
+    .cast-tag-slacker { background: var(--coral-soft);  color: #a63228; }
+    .cast-tag-shaman  { background: var(--lavender-soft); color: #543778; }
+
+    /* 螢光筆底線強調 */
+    .marker-yellow { background: linear-gradient(transparent 58%, var(--yellow) 58%); padding: 0 5px; border-radius: 4px; }
+    .marker-mint   { background: linear-gradient(transparent 58%, var(--mint) 58%);   padding: 0 5px; border-radius: 4px; }
+    .marker-coral  { background: linear-gradient(transparent 58%, #f9b5ad 58%);       padding: 0 5px; border-radius: 4px; }
+
+    /* 點擊揭曉卡片 */
+    .reveal-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .reveal-row:hover {
+      background-color: var(--yellow-soft);
+    }
+
+    .fail-btn.is-failed {
+      background-color: var(--coral-soft) !important;
+      border-style: dashed !important;
+      opacity: 0.78;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .slide-viewport {
+        padding: 58px 12px 18px;
+        justify-content: flex-start;
+      }
+      #castWidget {
+        top: 8px;
+        right: 10px;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- =========================================================================
+       固定角落：CAST 演員名單面板（第 2～10 頁常駐，隨時可修改／收合）
+       ========================================================================= -->
+  <aside id="castWidget" class="hidden" aria-label="本場演員名單">
+    <div id="castHeader" class="flex items-center justify-between gap-2 px-3.5 py-2 bg-[#f7cf54] border-b-2 border-[#4b3629] cursor-pointer select-none">
+      <span class="font-black text-xs sm:text-sm text-[#4b3629] flex items-center gap-1">
+        <span>🎭</span>
+        <span>本場 CAST</span>
+      </span>
+      <span id="castToggleArrow" class="text-xs font-black text-[#4b3629]">▾</span>
+    </div>
+
+    <div id="castBody" class="p-2.5 space-y-1.5 text-xs font-black">
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[#7a5200]">👑 首領</span>
+        <input type="text" data-cast-input="chief" placeholder="輸入座號/名" class="cast-mini-input" />
+      </div>
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[#1f5c3c]">🍖 獵人</span>
+        <input type="text" data-cast-input="hunter" placeholder="輸入座號/名" class="cast-mini-input" />
+      </div>
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[#21517a]">🛡️ 守衛</span>
+        <input type="text" data-cast-input="guard" placeholder="輸入座號/名" class="cast-mini-input" />
+      </div>
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[#a63228]">🛋️ 偷懶鬼</span>
+        <input type="text" data-cast-input="slacker" placeholder="輸入座號/名" class="cast-mini-input" />
+      </div>
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[#543778]">🔮 大巫師</span>
+        <input type="text" data-cast-input="shaman" placeholder="輸入座號/名" class="cast-mini-input" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       主簡報舞台（共 10 頁：Ep.1 權利與義務 ＋ Ep.2 四大社會規範）
+       ========================================================================= -->
+  <main class="slide-viewport" id="slideViewport">
+
+    <!-- ==================== P1：封面與現場選角台 ==================== -->
+    <section class="slide-page is-active" data-slide="1" data-title="P1 封面與現場選角台（CAST）">
+      <div class="paper-card p-6 sm:p-9 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b-2 border-dashed border-[#4b3629]/20 pb-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#fef4cc] border-2 border-[#4b3629] text-xs sm:text-sm font-black">
+              <span>🎭 社會科互動劇場</span>
+              <span>·</span>
+              <span>Ep.1 權利義務 ＋ Ep.2 四大社會規範</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black text-[#4b3629] leading-tight">
+              原始部落<span class="marker-yellow">大冒險</span>！
+            </h1>
+            <p class="text-sm sm:text-lg font-bold text-[#7f6757]">
+              先抽籤決定今天的主角們，填入號碼後整份簡報會自動帶入喔！
+            </p>
+          </div>
+
+          <button id="btnClearCast" type="button" class="retro-btn bg-[#fde8e6] text-[#a63228] px-4 py-2 rounded-full text-xs sm:text-sm">
+            🗑️ 換班清空名單
+          </button>
+        </div>
+
+        <!-- 五大主角選角輸入卡 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <!-- 首領 -->
+          <div class="p-4 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] flex flex-col items-center text-center gap-2">
+            <span class="text-4xl">👑</span>
+            <div class="font-black text-lg text-[#4b3629]">部落首領</div>
+            <div class="text-xs font-bold text-[#7f6757]">點子多、有威嚴</div>
+            <input type="text" data-cast-input="chief" placeholder="抽籤填入..." class="w-full mt-1 px-3 py-2 rounded-xl border-2 border-[#4b3629] bg-white font-black text-center text-base focus:outline-none" />
+          </div>
+
+          <!-- 獵人 -->
+          <div class="p-4 rounded-2xl bg-[#e2f5ea] border-2 border-[#4b3629] flex flex-col items-center text-center gap-2">
+            <span class="text-4xl">🍖</span>
+            <div class="font-black text-lg text-[#4b3629]">神力獵人</div>
+            <div class="text-xs font-bold text-[#7f6757]">體力好、打獵種田</div>
+            <input type="text" data-cast-input="hunter" placeholder="抽籤填入..." class="w-full mt-1 px-3 py-2 rounded-xl border-2 border-[#4b3629] bg-white font-black text-center text-base focus:outline-none" />
+          </div>
+
+          <!-- 守衛 -->
+          <div class="p-4 rounded-2xl bg-[#e7f3fc] border-2 border-[#4b3629] flex flex-col items-center text-center gap-2">
+            <span class="text-4xl">🛡️</span>
+            <div class="font-black text-lg text-[#4b3629]">大門守衛</div>
+            <div class="text-xs font-bold text-[#7f6757]">聲音大、有正義感</div>
+            <input type="text" data-cast-input="guard" placeholder="抽籤填入..." class="w-full mt-1 px-3 py-2 rounded-xl border-2 border-[#4b3629] bg-white font-black text-center text-base focus:outline-none" />
+          </div>
+
+          <!-- 偷懶鬼 -->
+          <div class="p-4 rounded-2xl bg-[#fde8e6] border-2 border-[#4b3629] flex flex-col items-center text-center gap-2">
+            <span class="text-4xl">🛋️</span>
+            <div class="font-black text-lg text-[#4b3629]">偷懶大王</div>
+            <div class="text-xs font-bold text-[#7f6757]">全班笑點擔當！</div>
+            <input type="text" data-cast-input="slacker" placeholder="抽籤填入..." class="w-full mt-1 px-3 py-2 rounded-xl border-2 border-[#4b3629] bg-white font-black text-center text-base focus:outline-none" />
+          </div>
+
+          <!-- 大巫師 -->
+          <div class="p-4 rounded-2xl bg-[#f5effb] border-2 border-[#4b3629] flex flex-col items-center text-center gap-2">
+            <span class="text-4xl">🔮</span>
+            <div class="font-black text-lg text-[#4b3629]">神秘大巫師</div>
+            <div class="text-xs font-bold text-[#7f6757]">Ep.2 神秘登場</div>
+            <input type="text" data-cast-input="shaman" placeholder="可稍後再填..." class="w-full mt-1 px-3 py-2 rounded-xl border-2 border-[#4b3629] bg-white font-black text-center text-base focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#7f6757] pt-1">
+          <span>💡 輸入時鎖定鍵盤翻頁（按 Esc 跳出）；下一頁起右上角會自動固定迷你 CAST 表！</span>
+          <span>支援鍵盤 ◀ ▶ 或簡報筆翻頁</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P2：Ep.1 第一幕｜各自為政 ==================== -->
+    <section class="slide-page" data-slide="2" data-title="P2 Ep.1｜各自為政的石器時代">
+      <div class="paper-card p-6 sm:p-10 space-y-6">
+        <div class="space-y-1">
+          <span class="px-3 py-0.5 rounded-full bg-[#4b3629] text-[#fcf6e8] text-xs font-black">Ep.1 第一幕・一萬年前</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-[#4b3629]">各自為政：超自由，但快崩潰了！</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-6 rounded-2xl bg-[#fcf6e8] border-2 border-[#4b3629] text-center space-y-3">
+            <div class="text-5xl">🍖</div>
+            <div class="text-xl font-black">辛苦的肉被偷</div>
+            <p class="text-base font-bold text-[#7f6757]">
+              <span class="cast-tag cast-tag-hunter" data-role="hunter">🍖 獵人</span> 打到山豬，晚上睡覺卻顧不來！
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-[#fcf6e8] border-2 border-[#4b3629] text-center space-y-3">
+            <div class="text-5xl">🐯</div>
+            <div class="text-xl font-black">野獸隨時來襲</div>
+            <p class="text-base font-bold text-[#7f6757]">
+              大老虎衝進來，各自逃命太危險！
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-[#fcf6e8] border-2 border-[#4b3629] text-center space-y-3">
+            <div class="text-5xl">🪨</div>
+            <div class="text-xl font-black">搶資源天天吵</div>
+            <p class="text-base font-bold text-[#7f6757]">
+              同時看上一棵果樹，沒有人主持公道！
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#fef4cc] border-2 border-dashed border-[#4b3629] text-center text-lg sm:text-2xl font-black">
+          🤔 沒人管好像很自由……但大家真的過得好嗎？
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P3：Ep.1 第二幕｜交出權力，首領誕生 ==================== -->
+    <section class="slide-page" data-slide="3" data-title="P3 Ep.1｜交出權力，首領誕生！">
+      <div class="paper-card p-6 sm:p-10 space-y-6">
+        <div class="space-y-1">
+          <span class="px-3 py-0.5 rounded-full bg-[#f7cf54] border border-[#4b3629] text-xs font-black">Ep.1 第二幕・社會契約的起點</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-[#4b3629]">
+            部落首領 <span class="cast-tag cast-tag-chief" data-role="chief">👑 首領</span> 誕生！
+          </h2>
+        </div>
+
+        <!-- 交換條件視覺箭頭 -->
+        <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+          <div class="md:col-span-5 p-6 rounded-2xl bg-[#e7f3fc] border-2 border-[#4b3629] text-center space-y-2">
+            <div class="text-4xl">🙌</div>
+            <div class="text-xl sm:text-2xl font-black">全體村民</div>
+            <div class="text-base sm:text-lg font-bold text-[#21517a]">自願交出部分「管人的<span class="marker-yellow">權力</span>」</div>
+          </div>
+
+          <div class="md:col-span-1 text-center text-3xl font-black">⇄</div>
+
+          <div class="md:col-span-5 p-6 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] text-center space-y-2">
+            <div class="text-4xl">👑</div>
+            <div class="text-xl sm:text-2xl font-black"><span class="cast-tag cast-tag-chief" data-role="chief">👑 首領</span></div>
+            <div class="text-base sm:text-lg font-bold text-[#7a5200]">統整事務、分配資源、保護安全</div>
+          </div>
+        </div>
+
+        <!-- 關鍵字區分（點擊展開小提醒） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div class="p-4 rounded-2xl bg-white border-2 border-[#4b3629] flex items-center gap-3.5">
+            <span class="w-12 h-12 rounded-2xl bg-[#f7cf54] border-2 border-[#4b3629] flex items-center justify-center text-2xl font-black shrink-0">力</span>
+            <div>
+              <div class="text-lg font-black">權「力」（力量的力）</div>
+              <div class="text-sm font-bold text-[#7f6757]">大家借給首領、用來管理大家的資格</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white border-2 border-[#4b3629] flex items-center gap-3.5">
+            <span class="w-12 h-12 rounded-2xl bg-[#7ec49f] border-2 border-[#4b3629] flex items-center justify-center text-2xl font-black shrink-0">利</span>
+            <div>
+              <div class="text-lg font-black">權「利」（利益的利）</div>
+              <div class="text-sm font-bold text-[#7f6757]">大家換回來應得的保護與好處</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P4：Ep.1 第三幕｜權利與義務誕生＋偷懶大王衝突 ==================== -->
+    <section class="slide-page" data-slide="4" data-title="P4 Ep.1｜分工合作：義務與權利">
+      <div class="paper-card p-6 sm:p-9 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-[#7ec49f] border border-[#4b3629] text-xs font-black">Ep.1 第三幕・分工合作</span>
+            <h2 class="text-2xl sm:text-4xl font-black mt-1">有付出（義務），才有保障（權利）</h2>
+          </div>
+          <button id="btnTriggerSlacker" type="button" class="retro-btn bg-[#e56256] text-white px-4 py-2 rounded-full text-xs sm:text-sm">
+            💥 突發狀況！有人想偷懶
+          </button>
+        </div>
+
+        <!-- 部落分工卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-[#e2f5ea] border-2 border-[#4b3629] space-y-2">
+            <div class="text-xl font-black"><span class="cast-tag cast-tag-hunter" data-role="hunter">🍖 獵人</span></div>
+            <div class="text-sm font-black text-[#1f5c3c]">義務：打獵分肉給大家</div>
+            <div class="text-sm font-bold text-[#4b3629]">權利：晚上安心睡、有房子住</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#e7f3fc] border-2 border-[#4b3629] space-y-2">
+            <div class="text-xl font-black"><span class="cast-tag cast-tag-guard" data-role="guard">🛡️ 守衛</span></div>
+            <div class="text-sm font-black text-[#21517a]">義務：晚上在村口守夜</div>
+            <div class="text-sm font-bold text-[#4b3629]">權利：天亮有烤山豬肉吃</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#fcf6e8] border-2 border-[#4b3629] space-y-2">
+            <div class="text-xl font-black">🛖 其他村民</div>
+            <div class="text-sm font-black text-[#7f6757]">義務：蓋房子、做工具</div>
+            <div class="text-sm font-bold text-[#4b3629]">權利：受保護、分食物</div>
+          </div>
+        </div>
+
+        <!-- 偷懶鬼衝突彈出區（老師按按鈕才跳出來製造高潮！） -->
+        <div id="slackerConflictBox" class="hidden p-5 rounded-2xl bg-[#fde8e6] border-[3px] border-[#e56256] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="space-y-1 text-center sm:text-left">
+            <div class="text-xl sm:text-2xl font-black text-[#a63228]">
+              🚨 <span class="cast-tag cast-tag-slacker" data-role="slacker">🛋️ 偷懶鬼</span> 每天睡到中午，卻搶第一盤烤肉！
+            </div>
+            <div class="text-sm sm:text-base font-bold text-[#4b3629]">
+              👉 村民答應嗎？<strong>權利與義務是綁在一起的！</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P5：Ep.1 第四幕｜部落 ↔ 現代台灣對照表 ==================== -->
+    <section class="slide-page" data-slide="5" data-title="P5 Ep.1｜時光機：部落 ↔ 現代台灣">
+      <div class="paper-card p-5 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-[#6aaee0] text-white text-xs font-black">Ep.1 現代對照</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">現代台灣 ＝ 超級放大版的部落！</h2>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnRevealAllTable" type="button" class="retro-btn bg-[#fef4cc] px-3.5 py-1.5 rounded-full text-xs sm:text-sm">
+              👁️ 全部揭曉
+            </button>
+            <button id="btnChiefEgg" type="button" class="retro-btn bg-[#f5effb] px-3.5 py-1.5 rounded-full text-xs sm:text-sm">
+              🗳️ 彩蛋：首領變壞？
+            </button>
+          </div>
+        </div>
+
+        <!-- 點擊每列揭曉現代答案 -->
+        <div class="overflow-hidden rounded-2xl border-2 border-[#4b3629] bg-white">
+          <table class="w-full text-left border-collapse text-sm sm:text-base">
+            <thead>
+              <tr class="bg-[#f6eedc] border-b-2 border-[#4b3629] font-black">
+                <th class="p-3">一萬年前的部落</th>
+                <th class="p-3">2026 現代台灣（點每列揭曉）</th>
+                <th class="p-3 text-center">屬性</th>
+              </tr>
+            </thead>
+            <tbody id="modernTableBody" class="divide-y divide-[#4b3629]/20 font-bold">
+              <tr class="reveal-row" data-row-reveal>
+                <td class="p-3">首領 <span class="cast-tag cast-tag-chief" data-role="chief">👑 首領</span></td>
+                <td class="p-3"><span class="row-ans hidden font-black text-[#4b3629]">🏛️ 政府（總統、市長、立法院）</span><span class="row-mask text-[#8a7262]">👆 點擊揭曉</span></td>
+                <td class="p-3 text-center"><span class="row-ans hidden px-2.5 py-0.5 rounded-full bg-[#fef4cc] text-xs font-black">公權力</span></td>
+              </tr>
+              <tr class="reveal-row" data-row-reveal>
+                <td class="p-3"><span class="cast-tag cast-tag-hunter" data-role="hunter">🍖 獵人</span> 打獵交一半肉</td>
+                <td class="p-3"><span class="row-ans hidden font-black text-[#4b3629]">💰 納稅（所得稅、發票稅）</span><span class="row-mask text-[#8a7262]">👆 點擊揭曉</span></td>
+                <td class="p-3 text-center"><span class="row-ans hidden px-2.5 py-0.5 rounded-full bg-[#fde8e6] text-xs font-black text-[#a63228]">義務</span></td>
+              </tr>
+              <tr class="reveal-row" data-row-reveal>
+                <td class="p-3"><span class="cast-tag cast-tag-guard" data-role="guard">🛡️ 守衛</span> 輪流守夜防老虎</td>
+                <td class="p-3"><span class="row-ans hidden font-black text-[#4b3629]">🪖 服兵役、遵守法律</span><span class="row-mask text-[#8a7262]">👆 點擊揭曉</span></td>
+                <td class="p-3 text-center"><span class="row-ans hidden px-2.5 py-0.5 rounded-full bg-[#fde8e6] text-xs font-black text-[#a63228]">義務</span></td>
+              </tr>
+              <tr class="reveal-row" data-row-reveal>
+                <td class="p-3">住山洞、安心睡覺</td>
+                <td class="p-3"><span class="row-ans hidden font-black text-[#4b3629]">🛣️ 馬路、垃圾車、健保、警察</span><span class="row-mask text-[#8a7262]">👆 點擊揭曉</span></td>
+                <td class="p-3 text-center"><span class="row-ans hidden px-2.5 py-0.5 rounded-full bg-[#e2f5ea] text-xs font-black text-[#1f5c3c]">權利</span></td>
+              </tr>
+              <tr class="reveal-row" data-row-reveal>
+                <td class="p-3">長老教生火、認果子</td>
+                <td class="p-3"><span class="row-ans hidden font-black text-[#4b3629]">🏫 受國民教育（來學校上課！）</span><span class="row-mask text-[#8a7262]">👆 點擊揭曉</span></td>
+                <td class="p-3 text-center"><span class="row-ans hidden px-2.5 py-0.5 rounded-full bg-[#e7f3fc] text-xs font-black text-[#21517a]">權利＋義務</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 民主彩蛋框 -->
+        <div id="chiefEggBox" class="hidden p-3.5 rounded-2xl bg-[#f5effb] border-2 border-[#4b3629] text-center font-black text-base sm:text-lg">
+          🗳️ 如果 <span class="cast-tag cast-tag-chief" data-role="chief">👑 首領</span> 變壞了？ → 權力是借給他的，我們用<strong>「選舉投票」</strong>把他換掉！
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P6：Ep.2 轉場｜部落長大了！四大社會規範 ==================== -->
+    <section class="slide-page" data-slide="6" data-title="P6 Ep.2｜部落長大了！四大社會規範">
+      <div class="paper-card p-6 sm:p-10 text-center space-y-6">
+        <span class="inline-block px-4 py-1 rounded-full bg-[#f7cf54] border-2 border-[#4b3629] text-sm font-black">
+          ⏭️ Ep.2 幾百年後・從小部落變成大王國！
+        </span>
+
+        <h2 class="text-3xl sm:text-5xl font-black text-[#4b3629]">
+          人變多了，人類長出<span class="marker-mint">四道保護網</span>
+        </h2>
+
+        <!-- 四大規範由軟到硬路線圖 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+          <div class="p-5 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] space-y-1.5">
+            <div class="text-4xl">🎉</div>
+            <div class="text-xs font-black text-[#7f6757]">第 1 層（最軟）</div>
+            <div class="text-xl font-black">風俗習慣</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#f5effb] border-2 border-[#4b3629] space-y-1.5">
+            <div class="text-4xl">🔮</div>
+            <div class="text-xs font-black text-[#7f6757]">第 2 層</div>
+            <div class="text-xl font-black">宗教信仰</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#e7f3fc] border-2 border-[#4b3629] space-y-1.5">
+            <div class="text-4xl">💖</div>
+            <div class="text-xs font-black text-[#7f6757]">第 3 層</div>
+            <div class="text-xl font-black">倫理道德</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#fde8e6] border-2 border-[#e56256] space-y-1.5">
+            <div class="text-4xl">⚖️</div>
+            <div class="text-xs font-black text-[#a63228]">第 4 層（最硬！）</div>
+            <div class="text-xl font-black text-[#a63228]">法律</div>
+          </div>
+        </div>
+
+        <div class="text-sm sm:text-base font-black text-[#7f6757]">
+          約束力：溫和提醒 ━━━━━━━━━━━━━━▶ 國家強制處罰
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P7：Ep.2 第一＆二層｜風俗習慣 ＆ 宗教信仰 ==================== -->
+    <section class="slide-page" data-slide="7" data-title="P7 Ep.2｜風俗習慣 ＆ 宗教信仰">
+      <div class="paper-card p-6 sm:p-9 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- 左：風俗習慣 -->
+          <div class="p-6 rounded-2xl bg-[#fef4cc] border-[2.5px] border-[#4b3629] flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-0.5 rounded-full bg-white border-2 border-[#4b3629] text-xs font-black">第 1 層</span>
+              <span class="text-3xl">🎉</span>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-black">風俗習慣</h3>
+            <div class="p-3.5 rounded-xl bg-white border-2 border-dashed border-[#4b3629]/35 text-sm sm:text-base font-bold space-y-1.5">
+              <div>🌾 <span class="cast-tag cast-tag-hunter" data-role="hunter">🍖 獵人</span> 大豐收 → 圍火跳慶功舞，年年流傳！</div>
+              <div>🏮 現代：過年貼春聯、端午吃粽子、敲門禮儀</div>
+            </div>
+            <div class="mt-auto text-sm font-black text-[#7a5200]">
+              👉 沒遵守：不會被關，只是大家覺得你「怪怪的」！
+            </div>
+          </div>
+
+          <!-- 右：宗教信仰 -->
+          <div class="p-6 rounded-2xl bg-[#f5effb] border-[2.5px] border-[#4b3629] flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-0.5 rounded-full bg-white border-2 border-[#4b3629] text-xs font-black">第 2 層</span>
+              <span class="text-3xl">⚡</span>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-black">宗教信仰</h3>
+            <div class="p-3.5 rounded-xl bg-white border-2 border-dashed border-[#4b3629]/35 text-sm sm:text-base font-bold space-y-1.5">
+              <div>⛈️ 乾旱打雷好可怕 → <span class="cast-tag cast-tag-shaman" data-role="shaman">🔮 大巫師</span> 登場！</div>
+              <div>🙏 功能：心靈寄託、戒律與因果<strong>勸人向善</strong></div>
+            </div>
+            <div class="mt-auto text-sm font-black text-[#543778]">
+              👉 約束力：舉頭三尺有神明，內心敬畏不敢做壞事！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P8：Ep.2 第三層｜倫理道德 ==================== -->
+    <section class="slide-page" data-slide="8" data-title="P8 Ep.2｜倫理道德（讓座事件）">
+      <div class="paper-card p-6 sm:p-10 space-y-6">
+        <div class="space-y-1">
+          <span class="px-3 py-0.5 rounded-full bg-[#6aaee0] text-white text-xs font-black">Ep.2 第 3 層</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-[#4b3629]">倫理道德：良心與大家的眼光</h2>
+        </div>
+
+        <!-- 劇場情境大框 -->
+        <div class="p-6 rounded-2xl bg-[#e7f3fc] border-[2.5px] border-[#4b3629] text-center space-y-3">
+          <div class="text-4xl">👴🏻 🪑 😎</div>
+          <div class="text-xl sm:text-3xl font-black leading-relaxed">
+            老守衛 <span class="cast-tag cast-tag-guard" data-role="guard">🛡️ 守衛</span> 走過來沒位子……<br />
+            結果 <span class="cast-tag cast-tag-slacker" data-role="slacker">🛋️ 偷懶鬼</span> 一屁股搶坐還翹二郎腿！
+          </div>
+        </div>
+
+        <!-- 兩個核心關鍵詞 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-2xl bg-white border-2 border-[#4b3629] flex items-center gap-3.5">
+            <span class="text-4xl">💗</span>
+            <div>
+              <div class="text-xl font-black">內心的「良心」</div>
+              <div class="text-sm font-bold text-[#7f6757]">是非善惡標準（孝順、信用、禮讓）</div>
+            </div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white border-2 border-[#4b3629] flex items-center gap-3.5">
+            <span class="text-4xl">👀</span>
+            <div>
+              <div class="text-xl font-black">大家的「輿論」</div>
+              <div class="text-sm font-bold text-[#7f6757]">全村翻白眼、議論批評，覺得好丟臉</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P9：Ep.2 終極防線｜法律登場（互動點擊） ==================== -->
+    <section class="slide-page" data-slide="9" data-title="P9 Ep.2｜終極防線：法律登場！">
+      <div class="paper-card p-6 sm:p-9 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-[#e56256] text-white text-xs font-black">Ep.2 終極大魔王事件</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">
+              厚臉皮 <span class="cast-tag cast-tag-slacker" data-role="slacker">🛋️ 偷懶鬼</span> 半夜偷走 <span class="cast-tag cast-tag-hunter" data-role="hunter">🍖 獵人</span> 的牛！
+            </h2>
+          </div>
+          <span class="text-xs font-bold text-[#7f6757]">👆 依序點點看前面三招管不管得住他</span>
+        </div>
+
+        <!-- 前三招失效互動按鈕 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="failButtons">
+          <button type="button" class="fail-btn retro-btn bg-white p-4 rounded-2xl text-left space-y-1" data-reply="「我才不管你們村的傳統！」">
+            <div class="text-base font-black">🎉 用風俗習慣勸他</div>
+            <div class="fail-reply hidden text-sm font-black text-[#a63228]">❌ 失效！</div>
+          </button>
+
+          <button type="button" class="fail-btn retro-btn bg-white p-4 rounded-2xl text-left space-y-1" data-reply="「哼！我才不怕打雷！」">
+            <div class="text-base font-black">🔮 用宗教信仰嚇他</div>
+            <div class="fail-reply hidden text-sm font-black text-[#a63228]">❌ 失效！</div>
+          </button>
+
+          <button type="button" class="fail-btn retro-btn bg-white p-4 rounded-2xl text-left space-y-1" data-reply="「隨便你們翻白眼，牛我照牽！」">
+            <div class="text-base font-black">👀 用倫理道德瞪他</div>
+            <div class="fail-reply hidden text-sm font-black text-[#a63228]">❌ 失效！</div>
+          </button>
+        </div>
+
+        <!-- 召喚法律石碑按鈕與結果 -->
+        <div class="text-center pt-1">
+          <button id="btnSummonLaw" type="button" class="retro-btn bg-[#e56256] text-white px-7 py-2.5 rounded-full text-base sm:text-lg">
+            ⚖️ 國王 <span class="cast-tag cast-tag-chief" data-role="chief">👑 首領</span> 頒布「法律」石碑！
+          </button>
+        </div>
+
+        <div id="lawRevealBox" class="hidden p-5 rounded-2xl bg-[#fde8e6] border-[3px] border-[#4b3629] shadow-[5px_5px_0_#4b3629] grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+          <div>
+            <div class="text-xl sm:text-2xl font-black text-[#a63228]">⚖️ 法律 ＝ 最後一道防線</div>
+            <div class="text-sm sm:text-base font-bold text-[#4b3629] mt-1">由國家制定白紙黑字，擁有最強的<span class="marker-yellow">公權力與強制力</span>！</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border-2 border-[#4b3629] text-sm font-black space-y-1">
+            <div>📜 偷牛 → 罰錢 ＋ 關起來！</div>
+            <div>📜 打人 → 衛兵立刻逮捕審判！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P10：總整理＆課堂搶答彩蛋 ==================== -->
+    <section class="slide-page" data-slide="10" data-title="P10 總整理｜四大規範比較與搶答">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-2xl sm:text-3xl font-black text-[#4b3629]">🏆 一張表秒懂：四大社會規範</h2>
+          <span class="text-xs sm:text-sm font-black text-[#1f5c3c] bg-[#e2f5ea] px-3 py-1 rounded-full border border-[#4b3629]">
+            法律 ＝ 最低標準的道德
+          </span>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border-2 border-[#4b3629] bg-white">
+          <table class="w-full text-left border-collapse text-sm sm:text-base">
+            <thead>
+              <tr class="bg-[#f6eedc] border-b-2 border-[#4b3629] font-black">
+                <th class="p-3">社會規範</th>
+                <th class="p-3">現代例子</th>
+                <th class="p-3">違反會怎樣？（約束力）</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#4b3629]/20 font-bold">
+              <tr>
+                <td class="p-3 font-black">🎉 風俗習慣</td>
+                <td class="p-3">過年圍爐、端午吃粽子</td>
+                <td class="p-3">覺得怪怪的（最軟）</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-black">🔮 宗教信仰</td>
+                <td class="p-3">拜拜祈福、禱告、守戒律</td>
+                <td class="p-3">內心敬畏、擔心因果</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-black">💖 倫理道德</td>
+                <td class="p-3">孝順、讓座、拾金不昧</td>
+                <td class="p-3">良心不安、社會輿論</td>
+              </tr>
+              <tr class="bg-[#fde8e6]/60">
+                <td class="p-3 font-black text-[#a63228]">⚖️ 法律</td>
+                <td class="p-3">停紅綠燈、不可偷竊霸凌</td>
+                <td class="p-3 font-black text-[#a63228]">國家強制處罰：罰鍰、坐牢（最硬！）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 兩個加分搶答延伸題（點一下看提示） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" class="bonus-q retro-btn bg-[#fef4cc] p-3.5 rounded-2xl text-left">
+            <div class="text-sm sm:text-base font-black">⚡ 搶答 1：四種規範會重疊嗎？</div>
+            <div class="bonus-a hidden text-xs sm:text-sm font-bold text-[#7f6757] mt-1">
+              會！例如「偷東西」同時違反宗教戒律、倫理道德跟法律！
+            </div>
+          </button>
+
+          <button type="button" class="bonus-q retro-btn bg-[#e7f3fc] p-3.5 rounded-2xl text-left">
+            <div class="text-sm sm:text-base font-black">⚡ 搶答 2：社會規範會隨時代改變嗎？</div>
+            <div class="bonus-a hidden text-xs sm:text-sm font-bold text-[#7f6757] mt-1">
+              會！例如過去重男輕女的習俗，現在已改為法律保障性別平等！
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       底部極簡簡報控制列
+       ========================================================================= -->
+  <footer class="slide-footer">
+    <button id="btnOpenMenu" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-3.5 py-1.5 rounded-full text-xs sm:text-sm flex items-center gap-1.5">
+      <span>📑</span>
+      <span class="hidden sm:inline">頁面目錄</span>
+    </button>
+
+    <div class="flex items-center gap-2.5 sm:gap-4">
+      <button id="btnPrev" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-4 py-1.5 rounded-full text-sm">
+        ◀ 上一頁
+      </button>
+      <span id="pageIndicator" class="font-display font-bold text-base sm:text-lg min-w-[68px] text-center">
+        1 / 10
+      </span>
+      <button id="btnNext" type="button" class="retro-btn bg-[#7ec49f] text-[#4b3629] px-4 py-1.5 rounded-full text-sm">
+        下一頁 ▶
+      </button>
+    </div>
+
+    <button id="btnFullscreen" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-3.5 py-1.5 rounded-full text-xs sm:text-sm">
+      ⛶ <span class="hidden sm:inline">全螢幕</span>
+    </button>
+  </footer>
+
+  <!-- ================= 頁面目錄彈窗 ================= -->
+  <div id="menuModal" class="hidden fixed inset-0 z-50 bg-[#4b3629]/50 flex items-center justify-center p-4">
+    <div class="paper-card w-full max-w-md p-5 space-y-3">
+      <div class="flex items-center justify-between border-b-2 border-dashed border-[#4b3629]/20 pb-2.5">
+        <h3 class="text-lg font-black">📑 劇場頁面目錄</h3>
+        <button id="btnCloseMenu" type="button" class="w-8 h-8 rounded-full bg-[#fcf6e8] border-2 border-[#4b3629] font-black cursor-pointer">✕</button>
+      </div>
+      <div id="menuList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司 -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-5 left-1/2 -translate-x-1/2 bg-[#4b3629] text-[#fcf6e8] border-2 border-[#f7cf54] px-5 py-2 rounded-full text-xs sm:text-sm font-black shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap"
+  ></div>
+
+  <script>
+    /* =========================================================================
+       《原始部落小劇場》互動簡報｜動態選角 CAST 連動與頁面控制邏輯
+       ========================================================================= */
+    const STORAGE_CAST_KEY = 'katecademy_tribal_theater_cast_v1';
+
+    const ROLE_DEFAULTS = {
+      chief:   { icon: '👑', fallback: '首領' },
+      hunter:  { icon: '🍖', fallback: '獵人' },
+      guard:   { icon: '🛡️', fallback: '守衛' },
+      slacker: { icon: '🛋️', fallback: '偷懶鬼' },
+      shaman:  { icon: '🔮', fallback: '大巫師' }
+    };
+
+    const state = {
+      currentSlide: 1,
+      totalSlides: 10,
+      castCollapsed: false,
+      cast: {
+        chief: '',
+        hunter: '',
+        guard: '',
+        slacker: '',
+        shaman: ''
+      }
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    /* ================= 1. 動態 CAST 選角同步與本機暫存 ================= */
+    function loadCast() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CAST_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(state.cast).forEach((role) => {
+            if (typeof parsed[role] === 'string') state.cast[role] = parsed[role];
+          });
+        }
+      } catch (e) {}
+    }
+
+    function saveCast() {
+      try {
+        localStorage.setItem(STORAGE_CAST_KEY, JSON.stringify(state.cast));
+      } catch (e) {}
+    }
+
+    function syncCastUI(sourceInput = null) {
+      // 1. 同步所有輸入框（第 1 頁大選角台 ↔ 右上角迷你 CAST 面板）
+      document.querySelectorAll('[data-cast-input]').forEach((input) => {
+        if (input === sourceInput) return;
+        const role = input.dataset.castInput;
+        input.value = state.cast[role] || '';
+      });
+
+      // 2. 同步簡報內所有角色徽章文字
+      document.querySelectorAll('[data-role]').forEach((el) => {
+        const role = el.dataset.role;
+        const meta = ROLE_DEFAULTS[role];
+        if (!meta) return;
+        const customName = (state.cast[role] || '').trim();
+        el.textContent = customName ? `${meta.icon} ${customName}` : `${meta.icon} ${meta.fallback}`;
+      });
+    }
+
+    /* ================= 2. 頁面切換與目錄 ================= */
+    function goToSlide(num) {
+      const target = Math.max(1, Math.min(state.totalSlides, num));
+      state.currentSlide = target;
+
+      document.querySelectorAll('.slide-page').forEach((sec) => {
+        sec.classList.toggle('is-active', Number(sec.dataset.slide) === target);
+      });
+
+      // 第 1 頁已經有大選角台，從第 2 頁開始固定顯示右上角 CAST 面板
+      document.getElementById('castWidget').classList.toggle('hidden', target === 1);
+
+      document.getElementById('pageIndicator').textContent = `${target} / ${state.totalSlides}`;
+      document.getElementById('btnPrev').disabled = target <= 1;
+      document.getElementById('btnNext').disabled = target >= state.totalSlides;
+      document.getElementById('slideViewport').scrollTop = 0;
+    }
+
+    function renderMenuList() {
+      const list = document.getElementById('menuList');
+      const pages = [...document.querySelectorAll('.slide-page')];
+      list.innerHTML = pages
+        .map((p) => {
+          const num = Number(p.dataset.slide);
+          const title = p.dataset.title || `第 ${num} 頁`;
+          const active = num === state.currentSlide;
+          return `
+            <button
+              type="button"
+              data-jump="${num}"
+              class="menu-jump-btn w-full px-3.5 py-2.5 rounded-xl border-2 text-left font-black text-sm flex items-center justify-between cursor-pointer transition ${
+                active ? 'bg-[#fef4cc] border-[#4b3629]' : 'bg-white border-[#4b3629]/25 hover:border-[#4b3629]'
+              }"
+            >
+              <span>${title}</span>
+              ${active ? '<span class="text-xs text-[#266b47]">目前</span>' : ''}
+            </button>`;
+        })
+        .join('');
+    }
+
+    /* ================= 3. 事件綁定 ================= */
+    function bindEvents() {
+      // 動態 CAST 輸入即時連動
+      document.querySelectorAll('[data-cast-input]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const role = e.target.dataset.castInput;
+          state.cast[role] = e.target.value;
+          saveCast();
+          syncCastUI(e.target);
+        });
+      });
+
+      // 換班清空名單
+      document.getElementById('btnClearCast').addEventListener('click', () => {
+        Object.keys(state.cast).forEach((k) => { state.cast[k] = ''; });
+        saveCast();
+        syncCastUI();
+        showToast('🗑️ 已清空本班演員名單！');
+      });
+
+      // 右上角 CAST 面板收合／展開
+      document.getElementById('castHeader').addEventListener('click', () => {
+        state.castCollapsed = !state.castCollapsed;
+        document.getElementById('castWidget').classList.toggle('is-collapsed', state.castCollapsed);
+        document.getElementById('castBody').classList.toggle('hidden', state.castCollapsed);
+        document.getElementById('castToggleArrow').textContent = state.castCollapsed ? '▸' : '▾';
+      });
+
+      // 上一頁 / 下一頁
+      document.getElementById('btnPrev').addEventListener('click', () => goToSlide(state.currentSlide - 1));
+      document.getElementById('btnNext').addEventListener('click', () => goToSlide(state.currentSlide + 1));
+
+      // 鍵盤與簡報翻頁筆（打字時自動鎖定，按 Esc 跳出）
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (e.key === 'Escape') {
+            document.activeElement.blur();
+            showToast('已跳出輸入框，可用方向鍵翻頁');
+          }
+          return;
+        }
+        if (!document.getElementById('menuModal').classList.contains('hidden')) {
+          if (e.key === 'Escape') document.getElementById('menuModal').classList.add('hidden');
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(state.currentSlide + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(state.currentSlide - 1);
+        }
+      });
+
+      // 目錄彈窗
+      document.getElementById('btnOpenMenu').addEventListener('click', () => {
+        renderMenuList();
+        document.getElementById('menuModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseMenu').addEventListener('click', () => {
+        document.getElementById('menuModal').classList.add('hidden');
+      });
+      document.getElementById('menuModal').addEventListener('click', (e) => {
+        if (e.target.id === 'menuModal') document.getElementById('menuModal').classList.add('hidden');
+      });
+      document.getElementById('menuList').addEventListener('click', (e) => {
+        const btn = e.target.closest('.menu-jump-btn');
+        if (!btn) return;
+        goToSlide(Number(btn.dataset.jump));
+        document.getElementById('menuModal').classList.add('hidden');
+      });
+
+      // 全螢幕
+      document.getElementById('btnFullscreen').addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (err) {
+          showToast('目前視窗不支援全螢幕切換');
+        }
+      });
+
+      // P4：突發狀況！偷懶大王登場
+      document.getElementById('btnTriggerSlacker').addEventListener('click', () => {
+        document.getElementById('slackerConflictBox').classList.toggle('hidden');
+      });
+
+      // P5：部落 ↔ 現代台灣逐列揭曉 ＋ 民主彩蛋
+      document.getElementById('modernTableBody').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-row-reveal]');
+        if (!row) return;
+        row.querySelectorAll('.row-ans').forEach((el) => el.classList.remove('hidden'));
+        row.querySelectorAll('.row-mask').forEach((el) => el.classList.add('hidden'));
+      });
+
+      document.getElementById('btnRevealAllTable').addEventListener('click', () => {
+        document.querySelectorAll('#modernTableBody .row-ans').forEach((el) => el.classList.remove('hidden'));
+        document.querySelectorAll('#modernTableBody .row-mask').forEach((el) => el.classList.add('hidden'));
+      });
+
+      document.getElementById('btnChiefEgg').addEventListener('click', () => {
+        document.getElementById('chiefEggBox').classList.toggle('hidden');
+      });
+
+      // P9：前三招失效互動 ＋ 召喚法律石碑
+      document.getElementById('failButtons').addEventListener('click', (e) => {
+        const btn = e.target.closest('.fail-btn');
+        if (!btn) return;
+        btn.classList.add('is-failed');
+        const replyEl = btn.querySelector('.fail-reply');
+        replyEl.textContent = `❌ 失效：${btn.dataset.reply}`;
+        replyEl.classList.remove('hidden');
+      });
+
+      document.getElementById('btnSummonLaw').addEventListener('click', () => {
+        document.getElementById('lawRevealBox').classList.toggle('hidden');
+      });
+
+      // P10：兩個搶答延伸題
+      document.querySelectorAll('.bonus-q').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.querySelector('.bonus-a').classList.toggle('hidden');
+        });
+      });
+    }
+
+    window.onload = function () {
+      try {
+        loadCast();
+        syncCastUI();
+        bindEvents();
+        goToSlide(1);
+      } catch (err) {
+        console.error('部落劇場簡報初始化失敗：', err);
+      }
+    };
+  </script>
+</body>
+</html>
