@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>上廁所為什麼要關門？｜認識隱私權互動簡報</title>
+
+  <!-- Google Fonts：Fredoka（圓潤標題與數字）＋ Noto Sans TC（教室投影高辨識中文） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. 奶油紙復古風（Cream Paper Retro）全站設計變數
+       與 KateCademy 駕駛艙與其他互動簡報完全統一視覺，投影柔和不刺眼
+       ========================================================================= */
+    :root {
+      --bg-cream: #fcf6e8;
+      --paper-card: #fffdf8;
+      --paper-soft: #f6eedc;
+      --ink: #4b3629;
+      --ink-muted: #7f6757;
+
+      --yellow: #f7cf54;
+      --yellow-soft: #fef4cc;
+      --mint: #7ec49f;
+      --mint-soft: #e2f5ea;
+      --coral: #e56256;
+      --coral-soft: #fde8e6;
+      --blue: #6aaee0;
+      --blue-soft: #e7f3fc;
+      --lavender: #c9b3e0;
+      --lavender-soft: #f5effb;
+
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(rgba(75, 54, 41, 0.08) 1.2px, transparent 1.2px);
+      background-size: 26px 26px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* ================= 2. 復古紙卡與硬邊立體按鈕 ================= */
+    .paper-card {
+      background-color: var(--paper-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 5px 5px 0 rgba(75, 54, 41, 0.16);
+    }
+
+    .retro-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .retro-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .retro-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .retro-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* ================= 3. 簡報切換舞台與底部控制列 ================= */
+    .slide-viewport {
+      height: calc(100dvh - 68px);
+      overflow-y: auto;
+      padding: 18px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-page {
+      width: 100%;
+      max-width: 1120px;
+      margin: auto;
+      display: none;
+    }
+
+    .slide-page.is-active {
+      display: block;
+      animation: slideFadeIn 0.24s ease-out forwards;
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-footer {
+      height: 68px;
+      background: rgba(255, 253, 248, 0.96);
+      border-top: 2.5px solid var(--ink);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 30;
+    }
+
+    /* 螢光筆底線強調 */
+    .marker-yellow {
+      background: linear-gradient(transparent 58%, var(--yellow) 58%);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    .marker-mint {
+      background: linear-gradient(transparent 58%, var(--mint) 58%);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    .marker-coral {
+      background: linear-gradient(transparent 58%, #f9b5ad 58%);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    /* ================= 4. P2 翻牌互動樣式 ================= */
+    .flip-card {
+      perspective: 900px;
+      cursor: pointer;
+      min-height: 196px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 196px;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.is-flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 4px 4px 0 rgba(75, 54, 41, 0.14);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .flip-front {
+      background-color: #ffffff;
+    }
+
+    .flip-back {
+      background-color: var(--mint-soft);
+      transform: rotateY(180deg);
+    }
+
+    /* ================= 5. P3 三步驟聚焦卡片 ================= */
+    .step-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow: 4px 4px 0 rgba(75, 54, 41, 0.14);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.18s ease, background-color 0.18s ease;
+    }
+
+    .step-card.is-active {
+      background-color: var(--yellow-soft);
+      transform: translateY(-3px);
+      box-shadow: 6px 6px 0 var(--ink);
+      opacity: 1;
+    }
+
+    .step-grid.has-active .step-card:not(.is-active) {
+      opacity: 0.48;
+    }
+
+    /* ================= 6. P4 橫向時間軸節點 ================= */
+    .timeline-node {
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      background: #ffffff;
+      padding: 8px 18px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.15s ease, box-shadow 0.14s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .timeline-node:hover {
+      background: var(--yellow-soft);
+      transform: translateY(-2px);
+    }
+
+    .timeline-node.is-active {
+      background: var(--yellow);
+      box-shadow: 0 3.5px 0 var(--ink);
+      transform: translateY(-2px);
+    }
+
+    /* ================= 7. P6 拼圖效應危險連線動畫 ================= */
+    .clue-card {
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      background: #ffffff;
+      box-shadow: 4px 4px 0 rgba(75, 54, 41, 0.14);
+      transition: transform 0.28s ease, border-color 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .clue-card.is-linked {
+      border-color: var(--coral);
+      background-color: var(--coral-soft);
+      box-shadow: 0 0 0 3px rgba(229, 98, 86, 0.28), 4px 4px 0 var(--coral);
+      transform: translateY(-4px);
+    }
+
+    @keyframes pulseWarn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    .danger-alert {
+      animation: pulseWarn 1.4s ease-in-out infinite;
+    }
+
+    /* ================= 8. P7 選項與 P8 宣誓勾選 ================= */
+    .quiz-opt {
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      background: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .quiz-opt:hover {
+      background: var(--yellow-soft);
+      transform: translateX(3px);
+    }
+
+    .quiz-opt.is-correct {
+      background: var(--mint-soft) !important;
+      border-color: #266b47 !important;
+      box-shadow: 4px 4px 0 #266b47;
+    }
+
+    .quiz-opt.is-wrong {
+      background: var(--coral-soft) !important;
+      border-style: dashed !important;
+      opacity: 0.85;
+    }
+
+    .pledge-item {
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pledge-item:hover {
+      background: var(--yellow-soft);
+      transform: translateX(4px);
+    }
+
+    .pledge-item.is-checked {
+      background: var(--mint-soft);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .pledge-box {
+      width: 36px;
+      height: 36px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .pledge-item.is-checked .pledge-box {
+      background: var(--mint);
+      color: #ffffff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .slide-viewport {
+        padding: 12px 12px 18px;
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- =========================================================================
+       主簡報舞台（共 8 頁互動簡報）
+       ========================================================================= -->
+  <main class="slide-viewport" id="slideViewport">
+
+    <!-- ==================== P1：封面與破冰 ==================== -->
+    <section class="slide-page is-active" data-slide="1" data-title="P1 封面與破冰｜上廁所為什麼要關門？">
+      <div class="paper-card p-6 sm:p-10 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- 左側標題與雙問破冰 -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#fef4cc] border-2 border-[#4b3629] text-xs sm:text-sm font-black">
+              <span>🛡️ 社會與數位素養課</span>
+              <span>·</span>
+              <span>認識你天生就有的超能力</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-black leading-tight text-[#4b3629]">
+              上廁所為什麼要<span class="marker-yellow">關門</span>？
+            </h1>
+
+            <p class="text-base sm:text-xl font-bold text-[#7f6757]">
+              副標：認識你天生就有的超能力——<span class="text-[#4b3629] marker-mint">隱私權</span>
+            </p>
+
+            <!-- 開場雙按鈕投票／點擊揭曉 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+              <button
+                id="p1BtnQ1"
+                type="button"
+                class="retro-btn bg-[#fffdf8] hover:bg-[#fef4cc] text-left p-4 rounded-2xl flex flex-col gap-1.5"
+              >
+                <span class="text-xs font-black text-[#8a7262]">問題 1（點擊舉手投票）</span>
+                <span class="text-lg sm:text-xl font-black text-[#4b3629]">🚪 你上廁所會關門嗎？</span>
+                <span id="p1Ans1" class="hidden mt-1 inline-block px-3 py-1 rounded-full bg-[#e2f5ea] border border-[#4b3629] text-sm font-black text-[#266b47]">
+                  🙋 全班：當然會關門！！
+                </span>
+              </button>
+
+              <button
+                id="p1BtnQ2"
+                type="button"
+                class="retro-btn bg-[#fffdf8] hover:bg-[#fef4cc] text-left p-4 rounded-2xl flex flex-col gap-1.5"
+              >
+                <span class="text-xs font-black text-[#8a7262]">問題 2（點擊舉手投票）</span>
+                <span class="text-lg sm:text-xl font-black text-[#4b3629]">😈 你在裡面有做壞事嗎？</span>
+                <span id="p1Ans2" class="hidden mt-1 inline-block px-3 py-1 rounded-full bg-[#e7f3fc] border border-[#4b3629] text-sm font-black text-[#2a5c8a]">
+                  😇 全班：才沒有做壞事！！
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 右側原創 SVG 插圖：復古門與隱私盾牌 -->
+          <div class="lg:col-span-4 flex justify-center">
+            <div class="w-56 sm:w-64 bg-[#fcf6e8] border-[2.5px] border-[#4b3629] rounded-3xl p-4 shadow-[5px_5px_0_rgba(75,54,41,0.14)]">
+              <svg viewBox="0 0 220 220" class="w-full h-auto" aria-label="關門與隱私權插圖">
+                <ellipse cx="110" cy="198" rx="74" ry="12" fill="#eadbc2" />
+                <!-- 門框與木門 -->
+                <rect x="52" y="24" width="116" height="170" rx="14" fill="#d99a6c" stroke="#4b3629" stroke-width="4" />
+                <rect x="64" y="36" width="92" height="158" rx="8" fill="#f7cf54" stroke="#4b3629" stroke-width="3.5" />
+                <!-- 門上裝飾框 -->
+                <rect x="78" y="52" width="64" height="54" rx="6" fill="#fffdf8" stroke="#4b3629" stroke-width="2.5" />
+                <text x="110" y="86" text-anchor="middle" font-size="22" font-weight="900" fill="#4b3629">敲敲門</text>
+                <!-- 門把與上鎖標誌 -->
+                <circle cx="140" cy="128" r="8" fill="#e56256" stroke="#4b3629" stroke-width="3" />
+                <!-- 右下角盾牌徽章 -->
+                <g transform="translate(132, 134)">
+                  <path d="M28 4 L52 14 V34 C52 50 38 60 28 64 C18 60 4 50 4 34 V14 Z" fill="#7ec49f" stroke="#4b3629" stroke-width="3.5" stroke-linejoin="round" />
+                  <path d="M18 33 L25 40 L39 24" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 結論大橫幅（兩個問題都點開後自動跳出，也可手動觸發） -->
+        <div id="p1Conclusion" class="hidden p-5 rounded-2xl bg-[#e2f5ea] border-[3px] border-[#4b3629] shadow-[5px_5px_0_#4b3629] text-center">
+          <div class="text-xl sm:text-3xl font-black text-[#4b3629]">
+            💡 結論：<span class="marker-yellow">沒做壞事也會關門，這就是「隱私」！</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P2：破除迷思《隱私 ≠ 做壞事》 ==================== -->
+    <section class="slide-page" data-slide="2" data-title="P2 破除迷思｜隱私 ≠ 做壞事">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-[#e56256] text-white text-xs font-black">💥 破除迷思</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">隱私 ≠ 做壞事</h2>
+          </div>
+          <button id="btnFlipAllP2" type="button" class="retro-btn bg-[#fef4cc] text-[#4b3629] px-4 py-1.5 rounded-full text-xs sm:text-sm">
+            🔄 全部翻牌
+          </button>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#f6eedc] border-2 border-[#4b3629]/30 text-sm sm:text-base font-bold text-[#4b3629] flex flex-wrap items-center justify-between gap-2">
+          <span>🤔 破解「沒做虧心事幹嘛怕人看！」——生活本來就分成<strong>「可以大家看」</strong>與<strong>「只給特定人看」</strong>。</span>
+          <span class="text-xs text-[#7f6757]">👆 點擊下方 4 張日常卡片翻開看看</span>
+        </div>
+
+        <!-- 4 張日常翻牌對比區 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="p2FlipGrid">
+          <!-- 卡 1 -->
+          <div class="flip-card" data-flip>
+            <div class="flip-card-inner">
+              <div class="flip-face flip-front gap-2.5">
+                <span class="text-5xl">📓</span>
+                <div class="text-xl font-black">寫日記</div>
+                <span class="px-3 py-0.5 rounded-full bg-[#fef4cc] border border-[#4b3629] text-xs font-black">👆 點擊翻牌</span>
+              </div>
+              <div class="flip-face flip-back gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#7ec49f] border-2 border-[#4b3629] text-xs font-black">合法 ✓</span>
+                <div class="text-lg font-black text-[#266b47]">仍需要關上門！</div>
+                <p class="text-xs sm:text-sm font-bold text-[#4b3629]">心情與秘密是寫給自己的，不是寫給全班看的。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡 2 -->
+          <div class="flip-card" data-flip>
+            <div class="flip-card-inner">
+              <div class="flip-face flip-front gap-2.5">
+                <span class="text-5xl">👕</span>
+                <div class="text-xl font-black">換衣服</div>
+                <span class="px-3 py-0.5 rounded-full bg-[#fef4cc] border border-[#4b3629] text-xs font-black">👆 點擊翻牌</span>
+              </div>
+              <div class="flip-face flip-back gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#7ec49f] border-2 border-[#4b3629] text-xs font-black">合法 ✓</span>
+                <div class="text-lg font-black text-[#266b47]">仍需要關上門！</div>
+                <p class="text-xs sm:text-sm font-bold text-[#4b3629]">身體界線本來就只屬於自己，不需要理由。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡 3 -->
+          <div class="flip-card" data-flip>
+            <div class="flip-card-inner">
+              <div class="flip-face flip-front gap-2.5">
+                <span class="text-5xl">🤫</span>
+                <div class="text-xl font-black">跟好友說悄悄話</div>
+                <span class="px-3 py-0.5 rounded-full bg-[#fef4cc] border border-[#4b3629] text-xs font-black">👆 點擊翻牌</span>
+              </div>
+              <div class="flip-face flip-back gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#7ec49f] border-2 border-[#4b3629] text-xs font-black">合法 ✓</span>
+                <div class="text-lg font-black text-[#266b47]">仍需要關上門！</div>
+                <p class="text-xs sm:text-sm font-bold text-[#4b3629]">只講給信任的人聽，不代表在講壞話。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡 4 -->
+          <div class="flip-card" data-flip>
+            <div class="flip-card-inner">
+              <div class="flip-face flip-front gap-2.5">
+                <span class="text-5xl">🔑</span>
+                <div class="text-xl font-black">遊戲密碼</div>
+                <span class="px-3 py-0.5 rounded-full bg-[#fef4cc] border border-[#4b3629] text-xs font-black">👆 點擊翻牌</span>
+              </div>
+              <div class="flip-face flip-back gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#7ec49f] border-2 border-[#4b3629] text-xs font-black">合法 ✓</span>
+                <div class="text-lg font-black text-[#266b47]">仍需要關上門！</div>
+                <p class="text-xs sm:text-sm font-bold text-[#4b3629]">鎖好帳號是保護自己的心血，不是在藏秘密。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P3：核心觀念《為什麼「好人」也不能全看？》 ==================== -->
+    <section class="slide-page" data-slide="3" data-title="P3 核心觀念｜為什麼好人也不能全看？">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-[#6aaee0] text-white text-xs font-black">🧭 核心觀念</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">為什麼「好人」也不能全看？</h2>
+          </div>
+          <span class="text-xs sm:text-sm font-bold text-[#7f6757]">面對家人、老師或好朋友也要有界線（點擊卡片逐一亮起）</span>
+        </div>
+
+        <!-- 三張步驟卡（每次只亮起一張，避免畫面文字過多） -->
+        <div class="step-grid grid grid-cols-1 md:grid-cols-3 gap-4" id="p3StepGrid">
+          <!-- 原因 1 -->
+          <article class="step-card p-5 flex flex-col gap-3" data-step-idx="0">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-[#f7cf54] border-2 border-[#4b3629] font-display font-bold text-sm">原因 1</span>
+              <span class="text-3xl">🛋️</span>
+            </div>
+            <h3 class="text-xl font-black text-[#4b3629]">心靈休息室</h3>
+            <p class="step-desc hidden text-sm sm:text-base font-bold text-[#4b3629] leading-relaxed">
+              不被一直盯著，人才能真正放鬆、整理情緒，也才敢安心練習跟犯錯。
+            </p>
+            <div class="step-example hidden p-3 rounded-xl bg-white border-2 border-dashed border-[#4b3629]/40 text-xs sm:text-sm font-bold text-[#7f6757]">
+              📌 舉例：媽媽如果偷看你的日記，以後你可能連寫下難過的心情都會覺得緊張。
+            </div>
+            <div class="step-hint text-xs font-black text-[#8a7262] mt-auto pt-2">👆 點擊展開說明</div>
+          </article>
+
+          <!-- 原因 2 -->
+          <article class="step-card p-5 flex flex-col gap-3" data-step-idx="1">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-[#6aaee0] text-white border-2 border-[#4b3629] font-display font-bold text-sm">原因 2</span>
+              <span class="text-3xl">💧</span>
+            </div>
+            <h3 class="text-xl font-black text-[#4b3629]">潑出去的水</h3>
+            <p class="step-desc hidden text-sm sm:text-base font-bold text-[#4b3629] leading-relaxed">
+              就算是好人，也可能不小心說溜嘴、按錯轉傳，或是帳號被壞人盜走。
+            </p>
+            <div class="step-example hidden p-3 rounded-xl bg-white border-2 border-dashed border-[#4b3629]/40 text-xs sm:text-sm font-bold text-[#7f6757]">
+              📌 舉例：好朋友不小心把你傳的搞笑秘密截圖，手滑傳進全班群組就收不回來了！
+            </div>
+            <div class="step-hint text-xs font-black text-[#8a7262] mt-auto pt-2">👆 點擊展開說明</div>
+          </article>
+
+          <!-- 原因 3 -->
+          <article class="step-card p-5 flex flex-col gap-3" data-step-idx="2">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-[#7ec49f] border-2 border-[#4b3629] font-display font-bold text-sm">原因 3</span>
+              <span class="text-3xl">🎮</span>
+            </div>
+            <h3 class="text-xl font-black text-[#4b3629]">我的主控權</h3>
+            <p class="step-desc hidden text-sm sm:text-base font-bold text-[#4b3629] leading-relaxed">
+              隱私權最重要的精神，就是「由我自己決定」這件事要分享給誰、什麼時候分享。
+            </p>
+            <div class="step-example hidden p-3 rounded-xl bg-white border-2 border-dashed border-[#4b3629]/40 text-xs sm:text-sm font-bold text-[#7f6757]">
+              📌 舉例：就算是最好的朋友，想借看你的相簿或私訊，也應該先問過你同意。
+            </div>
+            <div class="step-hint text-xs font-black text-[#8a7262] mt-auto pt-2">👆 點擊展開說明</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P4：歷史由來《隱私權是怎麼誕生的？》 ==================== -->
+    <section class="slide-page" data-slide="4" data-title="P4 歷史由來｜隱私權是怎麼誕生的？">
+      <div class="paper-card p-5 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-[#c9b3e0] border border-[#4b3629] text-xs font-black">🕰️ 科技與法律小故事</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">隱私權是怎麼誕生的？</h2>
+          </div>
+          <span class="text-xs sm:text-sm font-bold text-[#7f6757]">點擊下方年份，看科技怎麼改變隱私保護！</span>
+        </div>
+
+        <!-- 橫向互動時間軸 -->
+        <div class="relative flex items-center justify-between gap-2 px-1 sm:px-6 py-2 overflow-x-auto" id="timelineNodes">
+          <div class="hidden sm:block absolute left-10 right-10 top-1/2 h-1 bg-[#4b3629]/25 -translate-y-1/2 z-0"></div>
+          <!-- 由 JS 渲染 4 個年份按鈕 -->
+        </div>
+
+        <!-- 歷史故事展示卡 -->
+        <div id="timelineStoryCard" class="p-6 sm:p-8 rounded-2xl bg-[#fcf6e8] border-[2.5px] border-[#4b3629] grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+          <div class="sm:col-span-3 flex flex-col items-center justify-center">
+            <div id="tlIcon" class="w-24 h-24 rounded-3xl bg-white border-[2.5px] border-[#4b3629] shadow-[4px_4px_0_#4b3629] flex items-center justify-center text-5xl">
+              📷
+            </div>
+            <div id="tlYearBadge" class="mt-3 font-display font-bold text-xl text-[#e56256]">1890</div>
+          </div>
+
+          <div class="sm:col-span-9 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 id="tlTitle" class="text-2xl sm:text-3xl font-black text-[#4b3629]">相機來了！</h3>
+              <span id="tlKeyword" class="px-3 py-1 rounded-full bg-[#f7cf54] border-2 border-[#4b3629] text-xs sm:text-sm font-black">
+                #不被打擾的權利
+              </span>
+            </div>
+            <p id="tlStory" class="text-lg sm:text-2xl font-bold text-[#4b3629] leading-relaxed">
+              記者到處偷拍，律師氣到寫文章喊「我有權不被打擾！」
+            </p>
+            <p id="tlExtra" class="text-sm sm:text-base font-bold text-[#7f6757]">
+              過去照相要擺好姿勢拍很久；輕便相機一發明，突然誰都能偷拍，大家才發現必須保護隱私！
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P5：實戰練習《個資紅綠燈》 ==================== -->
+    <section class="slide-page" data-slide="5" data-title="P5 實戰練習｜個資紅綠燈分類遊戲">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-[#7ec49f] border border-[#4b3629] text-xs font-black">🚦 實戰分類小遊戲</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">個資紅綠燈：這個可以說嗎？</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="tlGameProgress" class="px-3 py-1 rounded-full bg-[#f6eedc] border-2 border-[#4b3629] font-display font-bold text-sm">
+              1 / 10
+            </span>
+            <button id="btnToggleTrafficCheat" type="button" class="retro-btn bg-[#fffdf8] px-3 py-1 rounded-full text-xs">
+              📋 燈號總表
+            </button>
+            <button id="btnRestartTraffic" type="button" class="retro-btn bg-[#fef4cc] px-3 py-1 rounded-full text-xs">
+              🔀 重新洗牌
+            </button>
+          </div>
+        </div>
+
+        <!-- 遊戲主區 -->
+        <div id="trafficGameArea" class="space-y-5">
+          <!-- 題目卡片 -->
+          <div class="p-6 sm:p-8 rounded-2xl bg-[#fcf6e8] border-[2.5px] border-[#4b3629] text-center space-y-2">
+            <div id="trafficCardEmoji" class="text-5xl">🏠</div>
+            <div id="trafficCardText" class="text-2xl sm:text-4xl font-black text-[#4b3629]">家裡地址</div>
+          </div>
+
+          <!-- 紅 / 黃 / 綠 三大按鈕 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <button type="button" data-light="red" class="traffic-btn retro-btn bg-[#fde8e6] hover:bg-[#f9c9c4] p-4 rounded-2xl flex flex-col items-center gap-1">
+              <span class="text-3xl">🔴</span>
+              <span class="text-lg font-black text-[#b53e34]">紅燈｜絕不給</span>
+              <span class="text-xs font-bold text-[#7f6757]">超危險！守死不能說</span>
+            </button>
+
+            <button type="button" data-light="yellow" class="traffic-btn retro-btn bg-[#fef4cc] hover:bg-[#fae492] p-4 rounded-2xl flex flex-col items-center gap-1">
+              <span class="text-3xl">🟡</span>
+              <span class="text-lg font-black text-[#8a6116]">黃燈｜先問大人</span>
+              <span class="text-xs font-bold text-[#7f6757]">先停一下確認用途</span>
+            </button>
+
+            <button type="button" data-light="green" class="traffic-btn retro-btn bg-[#e2f5ea] hover:bg-[#bfe8d1] p-4 rounded-2xl flex flex-col items-center gap-1">
+              <span class="text-3xl">🟢</span>
+              <span class="text-lg font-black text-[#266b47]">綠燈｜可分享</span>
+              <span class="text-xs font-bold text-[#7f6757]">安全！可以安心聊</span>
+            </button>
+          </div>
+
+          <!-- 即時回饋條 -->
+          <div id="trafficFeedback" class="hidden p-4 rounded-2xl border-2 border-[#4b3629] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-base sm:text-lg font-black">
+              <span id="trafficFeedbackIcon" class="text-2xl">⭕</span>
+              <span id="trafficFeedbackText"></span>
+            </div>
+            <button id="btnTrafficNext" type="button" class="retro-btn bg-[#f7cf54] px-5 py-2 rounded-full text-sm">
+              下一張卡 ▶
+            </button>
+          </div>
+        </div>
+
+        <!-- 老師可一鍵切換的「紅黃綠燈總表」（複習超好用） -->
+        <div id="trafficCheatSheet" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-[#fde8e6] border-2 border-[#e56256] space-y-2">
+            <div class="font-black text-lg text-[#b53e34]">🔴 紅燈（絕不給）</div>
+            <ul class="text-sm font-bold space-y-1 text-[#4b3629]">
+              <li>• 家裡地址</li>
+              <li>• 帳號密碼</li>
+              <li>• 身分證字號</li>
+              <li>• 穿著含校名制服的自拍</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#fef4cc] border-2 border-[#d49a1a] space-y-2">
+            <div class="font-black text-lg text-[#8a6116]">🟡 黃燈（先問大人）</div>
+            <ul class="text-sm font-bold space-y-1 text-[#4b3629]">
+              <li>• 真實姓名</li>
+              <li>• 生日</li>
+              <li>• 參加活動要填的電話</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#e2f5ea] border-2 border-[#266b47] space-y-2">
+            <div class="font-black text-lg text-[#266b47]">🟢 綠燈（可分享）</div>
+            <ul class="text-sm font-bold space-y-1 text-[#4b3629]">
+              <li>• 喜歡的顏色</li>
+              <li>• 喜歡的動漫</li>
+              <li>• 今天晚餐吃什麼</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P6：進階震撼教育《拼圖效應》 ==================== -->
+    <section class="slide-page" data-slide="6" data-title="P6 進階震撼教育｜拼圖效應">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-[#e56256] text-white text-xs font-black">🧩 進階震撼教育</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">拼圖效應：無害小線索怎麼出賣你？</h2>
+          </div>
+          <span class="text-xs sm:text-sm font-bold text-[#7f6757]">單看每一則貼文好像都沒事……真的嗎？</span>
+        </div>
+
+        <!-- 3 則看似普通的貼文卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="puzzleCards">
+          <!-- 貼文 A -->
+          <article class="clue-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-black text-[#7f6757]">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#e7f3fc] border border-[#4b3629] text-[#4b3629]">貼文 A · 星期一</span>
+              <span>❤️ 24</span>
+            </div>
+            <div class="h-24 rounded-xl bg-[#fcf6e8] border-2 border-dashed border-[#4b3629]/30 flex flex-col items-center justify-center">
+              <span class="text-4xl">🤳👕</span>
+              <span class="text-xs font-black text-[#e56256] mt-1">（衣服上露出清楚的校徽）</span>
+            </div>
+            <p class="text-base font-black text-[#4b3629]">「今天體育課跑第一名超開心！」</p>
+            <div class="clue-tag hidden text-xs font-black text-[#b53e34] bg-white px-2.5 py-1 rounded-lg border border-[#e56256]">
+              🔎 拼出線索：你就讀的學校！
+            </div>
+          </article>
+
+          <!-- 貼文 B -->
+          <article class="clue-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-black text-[#7f6757]">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#e2f5ea] border border-[#4b3629] text-[#4b3629]">貼文 B · 星期三</span>
+              <span>❤️ 18</span>
+            </div>
+            <div class="h-24 rounded-xl bg-[#fcf6e8] border-2 border-dashed border-[#4b3629]/30 flex flex-col items-center justify-center">
+              <span class="text-4xl">🌇🏢</span>
+              <span class="text-xs font-black text-[#e56256] mt-1">（窗外拍到明顯的超商與地標）</span>
+            </div>
+            <p class="text-base font-black text-[#4b3629]">「我家陽台的夕陽好美喔～」</p>
+            <div class="clue-tag hidden text-xs font-black text-[#b53e34] bg-white px-2.5 py-1 rounded-lg border border-[#e56256]">
+              🔎 拼出線索：你的住家位置！
+            </div>
+          </article>
+
+          <!-- 貼文 C -->
+          <article class="clue-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-black text-[#7f6757]">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#fef4cc] border border-[#4b3629] text-[#4b3629]">貼文 C · 星期五</span>
+              <span>❤️ 11</span>
+            </div>
+            <div class="h-24 rounded-xl bg-[#fcf6e8] border-2 border-dashed border-[#4b3629]/30 flex flex-col items-center justify-center">
+              <span class="text-4xl">🏠🛋️</span>
+              <span class="text-xs font-black text-[#e56256] mt-1">（公開發文抱怨）</span>
+            </div>
+            <p class="text-base font-black text-[#4b3629]">「爸媽出差三天，自己在家好無聊喔！」</p>
+            <div class="clue-tag hidden text-xs font-black text-[#b53e34] bg-white px-2.5 py-1 rounded-lg border border-[#e56256]">
+              🔎 拼出線索：這三天家裡沒大人！
+            </div>
+          </article>
+        </div>
+
+        <!-- 互動連線視覺與控制鈕 -->
+        <div class="flex flex-col items-center gap-4 pt-1">
+          <!-- 三線匯聚 SVG（按開始拼圖後顯現） -->
+          <svg id="puzzleLinesSvg" viewBox="0 0 600 44" class="hidden w-full max-w-2xl h-11 overflow-visible">
+            <path d="M90 0 C90 28, 300 12, 300 42" fill="none" stroke="#e56256" stroke-width="4" stroke-dasharray="8 6" />
+            <path d="M300 0 L300 42" fill="none" stroke="#e56256" stroke-width="4" stroke-dasharray="8 6" />
+            <path d="M510 0 C510 28, 300 12, 300 42" fill="none" stroke="#e56256" stroke-width="4" stroke-dasharray="8 6" />
+            <circle cx="300" cy="40" r="7" fill="#e56256" />
+          </svg>
+
+          <button id="btnStartPuzzle" type="button" class="retro-btn bg-[#e56256] text-white px-7 py-3 rounded-full text-base sm:text-lg">
+            🧩 開始拼圖！看看陌生人知道了什麼
+          </button>
+
+          <!-- 震撼警告彈出框 -->
+          <div id="puzzleWarningBox" class="hidden danger-alert w-full p-5 rounded-2xl bg-[#fde8e6] border-[3px] border-[#e56256] text-center space-y-2">
+            <div class="text-xs sm:text-sm font-black text-[#b53e34] tracking-wider">🚨 拼圖完成！危險警報 🚨</div>
+            <div class="text-xl sm:text-3xl font-black text-[#4b3629]">
+              陌生人已經推算出：<span class="marker-coral">你的學校 ＋ 住家位置 ＋ 家裡沒大人！</span>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-[#7f6757]">
+              記住：每一張照片看起來都無害，但拼在一起就會變成精準定位地圖！
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P7：校園情境題《如果是你，怎麼辦？》 ==================== -->
+    <section class="slide-page" data-slide="7" data-title="P7 校園情境題｜如果是你，怎麼辦？">
+      <div class="paper-card p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#4b3629]/20 pb-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-full bg-[#f7cf54] border border-[#4b3629] text-xs font-black">🎭 校園情境演練</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">如果是你，怎麼辦？</h2>
+          </div>
+
+          <!-- 2 題切換鈕 -->
+          <div class="flex gap-2" id="p7Tabs">
+            <button type="button" data-sc="0" class="p7-tab retro-btn bg-[#f7cf54] px-4 py-1.5 rounded-full text-xs sm:text-sm">情境 1｜偷拍醜照</button>
+            <button type="button" data-sc="1" class="p7-tab retro-btn bg-white px-4 py-1.5 rounded-full text-xs sm:text-sm">情境 2｜免費虛寶</button>
+          </div>
+        </div>
+
+        <!-- 情境題幹 -->
+        <div class="p-5 rounded-2xl bg-[#fcf6e8] border-[2.5px] border-[#4b3629] flex items-center gap-4">
+          <span id="p7Icon" class="text-4xl sm:text-5xl shrink-0">📸</span>
+          <div id="p7Question" class="text-xl sm:text-2xl font-black text-[#4b3629] leading-snug">
+            情境 1：同學沒問你，就偷拍你午休睡覺的醜照發到限時動態。
+          </div>
+        </div>
+
+        <!-- 3 個選項 -->
+        <div id="p7Options" class="space-y-3"></div>
+
+        <!-- 選擇結果回饋與正確應對口訣 -->
+        <div id="p7Feedback" class="hidden p-4 sm:p-5 rounded-2xl border-2 border-[#4b3629] space-y-2">
+          <div id="p7FeedbackTitle" class="text-lg sm:text-xl font-black"></div>
+          <p id="p7FeedbackDesc" class="text-sm sm:text-base font-bold text-[#4b3629]"></p>
+          <div id="p7Mantra" class="hidden mt-2 inline-block px-4 py-1.5 rounded-full bg-[#f7cf54] border-2 border-[#4b3629] text-sm sm:text-base font-black text-[#4b3629]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P8：結語《我的資料，我做主》 ==================== -->
+    <section class="slide-page" data-slide="8" data-title="P8 結語｜我的資料，我做主">
+      <div class="paper-card p-6 sm:p-10 space-y-6">
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#f7cf54] border-2 border-[#4b3629] text-sm font-black">
+            🏆 全班一起宣誓・隱私守護三大原則
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-black text-[#4b3629]">
+            我的資料，<span class="marker-mint">我做主</span>！
+          </h2>
+          <p class="text-sm sm:text-base font-bold text-[#7f6757]">全班一起大聲唸完每一條，點一下打勾蓋章！</p>
+        </div>
+
+        <!-- 三條可點擊打勾的承諾清單 -->
+        <div class="max-w-3xl mx-auto space-y-3.5" id="pledgeList">
+          <div class="pledge-item p-4 sm:p-5 flex items-center gap-4" data-pledge="1">
+            <span class="pledge-box"></span>
+            <div>
+              <div class="text-lg sm:text-2xl font-black text-[#4b3629]">1. 守好自己的門 🚪</div>
+              <div class="text-sm sm:text-base font-bold text-[#7f6757]">密碼、家裡地址、私密照絕對不外流。</div>
+            </div>
+          </div>
+
+          <div class="pledge-item p-4 sm:p-5 flex items-center gap-4" data-pledge="2">
+            <span class="pledge-box"></span>
+            <div>
+              <div class="text-lg sm:text-2xl font-black text-[#4b3629]">2. 按下發送前想 3 秒 ⏱️</div>
+              <div class="text-sm sm:text-base font-bold text-[#7f6757]">網路上的資訊像潑出去的水，發出去就收不回來。</div>
+            </div>
+          </div>
+
+          <div class="pledge-item p-4 sm:p-5 flex items-center gap-4" data-pledge="3">
+            <span class="pledge-box"></span>
+            <div>
+              <div class="text-lg sm:text-2xl font-black text-[#4b3629]">3. 敲敲別人的門 🤝</div>
+              <div class="text-sm sm:text-base font-bold text-[#7f6757]">不偷看、不亂拍、不隨便公開別人的秘密與照片。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 全數打勾後的慶祝徽章 -->
+        <div id="pledgeCompleteBanner" class="hidden max-w-2xl mx-auto p-4 rounded-2xl bg-[#fef4cc] border-[3px] border-[#4b3629] shadow-[5px_5px_0_#4b3629] text-center">
+          <div class="text-xl sm:text-2xl font-black text-[#4b3629]">
+            🎉 宣誓完成！恭喜全班成為「隱私守護小達人」🛡️✨
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       底部極簡簡報控制列
+       ========================================================================= -->
+  <footer class="slide-footer">
+    <button id="btnOpenMenu" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-3.5 py-1.5 rounded-full text-xs sm:text-sm flex items-center gap-1.5">
+      <span>📑</span>
+      <span class="hidden sm:inline">頁面目錄</span>
+    </button>
+
+    <div class="flex items-center gap-2.5 sm:gap-4">
+      <button id="btnPrev" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-4 py-1.5 rounded-full text-sm">
+        ◀ 上一頁
+      </button>
+      <span id="pageIndicator" class="font-display font-bold text-base sm:text-lg min-w-[64px] text-center">
+        1 / 8
+      </span>
+      <button id="btnNext" type="button" class="retro-btn bg-[#7ec49f] text-[#4b3629] px-4 py-1.5 rounded-full text-sm">
+        下一頁 ▶
+      </button>
+    </div>
+
+    <button id="btnFullscreen" type="button" class="retro-btn bg-[#fffdf8] text-[#4b3629] px-3.5 py-1.5 rounded-full text-xs sm:text-sm">
+      ⛶ <span class="hidden sm:inline">全螢幕</span>
+    </button>
+  </footer>
+
+  <!-- ================= 頁面目錄彈窗 ================= -->
+  <div id="menuModal" class="hidden fixed inset-0 z-50 bg-[#4b3629]/50 flex items-center justify-center p-4">
+    <div class="paper-card w-full max-w-md p-5 space-y-3">
+      <div class="flex items-center justify-between border-b-2 border-dashed border-[#4b3629]/20 pb-2.5">
+        <h3 class="text-lg font-black">📑 簡報頁面目錄</h3>
+        <button id="btnCloseMenu" type="button" class="w-8 h-8 rounded-full bg-[#fcf6e8] border-2 border-[#4b3629] font-black cursor-pointer">✕</button>
+      </div>
+      <div id="menuList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司（取代 alert） -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed top-5 left-1/2 -translate-x-1/2 bg-[#4b3629] text-[#fcf6e8] border-2 border-[#f7cf54] px-5 py-2 rounded-full text-xs sm:text-sm font-black shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap"
+  ></div>
+
+  <script>
+    /* =========================================================================
+       《上廁所為什麼要關門？》隱私權互動簡報｜互動資料與控制邏輯
+       ========================================================================= */
+
+    // P4：歷史時間軸資料
+    const TIMELINE_DATA = [
+      {
+        year: '1890',
+        label: '1890 相機來了',
+        icon: '📷',
+        title: '1890｜相機來了！',
+        keyword: '#我有權不被打擾',
+        story: '記者拿著新發明的輕便相機到處偷拍，律師氣到寫文章大喊：「我有權不被打擾！」',
+        extra: '這篇文章正式提出「隱私權」的概念，讓全世界開始重視個人生活空間。'
+      },
+      {
+        year: '1948',
+        label: '1948 世界規則',
+        icon: '🌍',
+        title: '1948｜世界規則誕生',
+        keyword: '#世界人權宣言',
+        story: '聯合國定下世界規則：任何人都不能隨便闖進別人的家，也不能偷拆別人的信件！',
+        extra: '隱私權正式被寫進《世界人權宣言》，成為每個人天生就擁有的基本權利。'
+      },
+      {
+        year: '1967',
+        label: '1967 電話亭大戰',
+        icon: '☎️',
+        title: '1967｜電話亭大戰',
+        keyword: '#保護人不只保護房子',
+        story: '警察在公共電話亭外偷聽別人講電話，法官判決：「法律保護的是『人』，不只保護房子！」',
+        extra: '就算人在外面的電話亭，只要你關上門、期待不被偷聽，法律一樣要保護你的隱私。'
+      },
+      {
+        year: '現在',
+        label: '現在 網路時代',
+        icon: '📱',
+        title: '現在｜網路與數位時代',
+        keyword: '#數位足跡保護',
+        story: '手機與網路會記錄你的行蹤、照片與喜好，隱私保護正式升級成保護「數位足跡」！',
+        extra: '現在不只實體的門要關好，網路上的帳號、定位與貼文更需要我們自己守護。'
+      }
+    ];
+
+    // P5：個資紅綠燈題庫（共 10 題）
+    const TRAFFIC_ITEMS = [
+      { text: '家裡地址', emoji: '🏠', light: 'red', reason: '紅燈！陌生人知道地址就能找到你家，絕對不能給！' },
+      { text: '帳號密碼', emoji: '🔑', light: 'red', reason: '紅燈！密碼就像家裡鑰匙，給別人會被盜帳號！' },
+      { text: '身分證字號', emoji: '🪪', light: 'red', reason: '紅燈！這是超重要的個人證件號碼，絕不能隨便告訴別人！' },
+      { text: '穿著含校名制服的自拍', emoji: '👕', light: 'red', reason: '紅燈！校名會直接暴露你在哪裡上學，非常危險！' },
+      { text: '真實姓名', emoji: '📛', light: 'yellow', reason: '黃燈！在網路上用暱稱就好，需要填真名時要先問大人。' },
+      { text: '出生年月日（生日）', emoji: '🎂', light: 'yellow', reason: '黃燈！生日常被拿來當驗證資訊，要填之前先問大人喔。' },
+      { text: '參加活動要填的電話', emoji: '📞', light: 'yellow', reason: '黃燈！先請爸媽確認這個活動是不是正派合法的再填！' },
+      { text: '喜歡的顏色', emoji: '🎨', light: 'green', reason: '綠燈！這不會洩漏你的真實身分或住處，可以安心分享！' },
+      { text: '喜歡的動漫或卡通', emoji: '📺', light: 'green', reason: '綠燈！分享興趣超安全，還能交到志同道合的朋友！' },
+      { text: '今天晚餐吃什麼', emoji: '🍛', light: 'green', reason: '綠燈！聊聊今天的咖哩飯或拉麵很安全（別拍到家門口就好）。' }
+    ];
+
+    // P7：校園情境選擇題（2 題）
+    const SCENARIOS = [
+      {
+        icon: '📸',
+        question: '情境 1：同學沒問你，就偷拍你午休睡覺的醜照發到限時動態。',
+        mantra: '🗣️ 正確應對口訣：「溫和堅定說不，不刪就找大人！」',
+        options: [
+          {
+            label: 'A',
+            text: '假裝沒看到，反正同學只是在開玩笑啦。',
+            correct: false,
+            feedback: '再想想喔！如果一直忍耐不說，對方可能會以為你不介意，下次還會繼續亂拍。'
+          },
+          {
+            label: 'B',
+            text: '認真告訴他「我不喜歡，請立刻刪掉」，若不刪就請老師協助。',
+            correct: true,
+            feedback: '答對了！每個人都有肖像與隱私權，你有權利拒絕被偷拍並要求刪除。'
+          },
+          {
+            label: 'C',
+            text: '趁他下次睡覺時，也偷拍他的醜照發上網報復！',
+            correct: false,
+            feedback: '母湯喔！這樣你也侵犯了對方的隱私權，反而會讓衝突越鬧越大。'
+          }
+        ]
+      },
+      {
+        icon: '🎁',
+        question: '情境 2：免費領「限量遊戲虛寶」的網頁，要你填爸媽的手機號碼跟簡訊驗證碼。',
+        mantra: '🗣️ 正確應對口訣：「免費的最貴，驗證碼絕不外流！」',
+        options: [
+          {
+            label: 'A',
+            text: '趕快偷偷拿爸媽手機填完，拿到虛寶再說！',
+            correct: false,
+            feedback: '超級危險！簡訊驗證碼常常跟刷卡扣款或帳號登入有關，填了爸媽可能會被騙錢！'
+          },
+          {
+            label: 'B',
+            text: '立刻關掉網頁，拿去問爸媽或大人這是不是詐騙。',
+            correct: true,
+            feedback: '太聰明了！任何要求手機驗證碼的免費好康幾乎都是詐騙陷阱，找大人確認最安全。'
+          },
+          {
+            label: 'C',
+            text: '不想用爸媽的，改填好朋友家的電話號碼。',
+            correct: false,
+            feedback: '不行喔！隨便外流別人的電話，會把好朋友的家人也推入詐騙風險裡。'
+          }
+        ]
+      }
+    ];
+
+    const state = {
+      currentSlide: 1,
+      totalSlides: 8,
+      p1Clicked: { q1: false, q2: false },
+      timelineIdx: 0,
+      trafficDeck: [],
+      trafficIdx: 0,
+      puzzleLinked: false,
+      scenarioIdx: 0
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* ================= 1. 頁面切換與目錄 ================= */
+    function goToSlide(num) {
+      const target = Math.max(1, Math.min(state.totalSlides, num));
+      state.currentSlide = target;
+
+      document.querySelectorAll('.slide-page').forEach((sec) => {
+        sec.classList.toggle('is-active', Number(sec.dataset.slide) === target);
+      });
+
+      document.getElementById('pageIndicator').textContent = `${target} / ${state.totalSlides}`;
+      document.getElementById('btnPrev').disabled = target <= 1;
+      document.getElementById('btnNext').disabled = target >= state.totalSlides;
+      document.getElementById('slideViewport').scrollTop = 0;
+    }
+
+    function renderMenuList() {
+      const list = document.getElementById('menuList');
+      const pages = [...document.querySelectorAll('.slide-page')];
+      list.innerHTML = pages
+        .map((p) => {
+          const num = Number(p.dataset.slide);
+          const title = p.dataset.title || `第 ${num} 頁`;
+          const active = num === state.currentSlide;
+          return `
+            <button
+              type="button"
+              data-jump="${num}"
+              class="menu-jump-btn w-full px-3.5 py-2.5 rounded-xl border-2 text-left font-black text-sm flex items-center justify-between cursor-pointer transition ${
+                active ? 'bg-[#fef4cc] border-[#4b3629]' : 'bg-white border-[#4b3629]/25 hover:border-[#4b3629]'
+              }"
+            >
+              <span>${title}</span>
+              ${active ? '<span class="text-xs text-[#266b47]">目前</span>' : ''}
+            </button>`;
+        })
+        .join('');
+    }
+
+    /* ================= 2. P4 橫向歷史時間軸渲染 ================= */
+    function renderTimeline() {
+      const wrap = document.getElementById('timelineNodes');
+      const lineHtml = '<div class="hidden sm:block absolute left-10 right-10 top-1/2 h-1 bg-[#4b3629]/25 -translate-y-1/2 z-0"></div>';
+      const nodesHtml = TIMELINE_DATA.map(
+        (item, idx) => `
+          <button
+            type="button"
+            data-tl-idx="${idx}"
+            class="timeline-node shrink-0 text-xs sm:text-sm ${idx === state.timelineIdx ? 'is-active' : ''}"
+          >
+            ${item.icon} ${item.label}
+          </button>`
+      ).join('');
+      wrap.innerHTML = lineHtml + nodesHtml;
+
+      const cur = TIMELINE_DATA[state.timelineIdx];
+      document.getElementById('tlIcon').textContent = cur.icon;
+      document.getElementById('tlYearBadge').textContent = cur.year;
+      document.getElementById('tlTitle').textContent = cur.title;
+      document.getElementById('tlKeyword').textContent = cur.keyword;
+      document.getElementById('tlStory').textContent = cur.story;
+      document.getElementById('tlExtra').textContent = cur.extra;
+    }
+
+    /* ================= 3. P5 個資紅綠燈分類遊戲 ================= */
+    function initTrafficGame() {
+      state.trafficDeck = shuffle(TRAFFIC_ITEMS);
+      state.trafficIdx = 0;
+      renderTrafficCard();
+    }
+
+    function renderTrafficCard() {
+      const item = state.trafficDeck[state.trafficIdx];
+      if (!item) return;
+      document.getElementById('tlGameProgress').textContent = `${state.trafficIdx + 1} / ${state.trafficDeck.length}`;
+      document.getElementById('trafficCardEmoji').textContent = item.emoji;
+      document.getElementById('trafficCardText').textContent = item.text;
+      document.getElementById('trafficFeedback').classList.add('hidden');
+    }
+
+    function handleTrafficAnswer(pickedLight) {
+      const item = state.trafficDeck[state.trafficIdx];
+      if (!item) return;
+      const isCorrect = item.light === pickedLight;
+
+      const fb = document.getElementById('trafficFeedback');
+      const iconEl = document.getElementById('trafficFeedbackIcon');
+      const textEl = document.getElementById('trafficFeedbackText');
+      const nextBtn = document.getElementById('btnTrafficNext');
+
+      fb.classList.remove('hidden', 'bg-[#e2f5ea]', 'bg-[#fde8e6]');
+      if (isCorrect) {
+        fb.classList.add('bg-[#e2f5ea]');
+        iconEl.textContent = '⭕';
+        textEl.textContent = `答對了！${item.reason}`;
+      } else {
+        fb.classList.add('bg-[#fde8e6]');
+        iconEl.textContent = '🤔';
+        textEl.textContent = `再想想喔！${item.reason}`;
+      }
+
+      nextBtn.textContent = state.trafficIdx >= state.trafficDeck.length - 1 ? '🔀 再玩一輪' : '下一張卡 ▶';
+    }
+
+    /* ================= 4. P7 校園情境選擇題 ================= */
+    function renderScenario() {
+      const sc = SCENARIOS[state.scenarioIdx];
+      document.getElementById('p7Icon').textContent = sc.icon;
+      document.getElementById('p7Question').textContent = sc.question;
+      document.getElementById('p7Feedback').classList.add('hidden');
+
+      document.querySelectorAll('.p7-tab').forEach((btn) => {
+        const active = Number(btn.dataset.sc) === state.scenarioIdx;
+        btn.classList.toggle('bg-[#f7cf54]', active);
+        btn.classList.toggle('bg-white', !active);
+      });
+
+      const wrap = document.getElementById('p7Options');
+      wrap.innerHTML = sc.options
+        .map(
+          (opt, idx) => `
+            <button type="button" data-sc-opt="${idx}" class="quiz-opt w-full p-4 flex items-center gap-3.5">
+              <span class="w-9 h-9 rounded-xl bg-[#fcf6e8] border-2 border-[#4b3629] font-display font-bold text-lg flex items-center justify-center shrink-0">
+                ${opt.label}
+              </span>
+              <span class="text-base sm:text-xl font-black text-[#4b3629]">${opt.text}</span>
+            </button>`
+        )
+        .join('');
+    }
+
+    /* ================= 5. 全站事件綁定 ================= */
+    function bindEvents() {
+      // 上一頁 / 下一頁
+      document.getElementById('btnPrev').addEventListener('click', () => goToSlide(state.currentSlide - 1));
+      document.getElementById('btnNext').addEventListener('click', () => goToSlide(state.currentSlide + 1));
+
+      // 鍵盤與簡報筆快捷鍵
+      document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('menuModal').classList.contains('hidden')) {
+          if (e.key === 'Escape') document.getElementById('menuModal').classList.add('hidden');
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(state.currentSlide + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(state.currentSlide - 1);
+        }
+      });
+
+      // 目錄彈窗
+      document.getElementById('btnOpenMenu').addEventListener('click', () => {
+        renderMenuList();
+        document.getElementById('menuModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseMenu').addEventListener('click', () => {
+        document.getElementById('menuModal').classList.add('hidden');
+      });
+      document.getElementById('menuModal').addEventListener('click', (e) => {
+        if (e.target.id === 'menuModal') document.getElementById('menuModal').classList.add('hidden');
+      });
+      document.getElementById('menuList').addEventListener('click', (e) => {
+        const btn = e.target.closest('.menu-jump-btn');
+        if (!btn) return;
+        goToSlide(Number(btn.dataset.jump));
+        document.getElementById('menuModal').classList.add('hidden');
+      });
+
+      // 全螢幕
+      document.getElementById('btnFullscreen').addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (err) {
+          showToast('目前視窗不支援全螢幕切換');
+        }
+      });
+
+      // P1：開場雙問互動
+      const checkP1Conclusion = () => {
+        if (state.p1Clicked.q1 && state.p1Clicked.q2) {
+          document.getElementById('p1Conclusion').classList.remove('hidden');
+        }
+      };
+
+      document.getElementById('p1BtnQ1').addEventListener('click', () => {
+        state.p1Clicked.q1 = true;
+        document.getElementById('p1Ans1').classList.remove('hidden');
+        checkP1Conclusion();
+      });
+
+      document.getElementById('p1BtnQ2').addEventListener('click', () => {
+        state.p1Clicked.q2 = true;
+        document.getElementById('p1Ans2').classList.remove('hidden');
+        checkP1Conclusion();
+      });
+
+      // P2：4 張日常翻牌
+      document.getElementById('p2FlipGrid').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-flip]');
+        if (card) card.classList.toggle('is-flipped');
+      });
+
+      document.getElementById('btnFlipAllP2').addEventListener('click', () => {
+        const cards = [...document.querySelectorAll('#p2FlipGrid [data-flip]')];
+        const allFlipped = cards.every((c) => c.classList.contains('is-flipped'));
+        cards.forEach((c) => c.classList.toggle('is-flipped', !allFlipped));
+      });
+
+      // P3：三張步驟卡（每次只亮起一張）
+      const p3Grid = document.getElementById('p3StepGrid');
+      p3Grid.addEventListener('click', (e) => {
+        const card = e.target.closest('.step-card');
+        if (!card) return;
+        const alreadyActive = card.classList.contains('is-active');
+
+        p3Grid.querySelectorAll('.step-card').forEach((c) => {
+          c.classList.remove('is-active');
+          c.querySelector('.step-desc').classList.add('hidden');
+          c.querySelector('.step-example').classList.add('hidden');
+          c.querySelector('.step-hint').classList.remove('hidden');
+        });
+
+        if (!alreadyActive) {
+          card.classList.add('is-active');
+          card.querySelector('.step-desc').classList.remove('hidden');
+          card.querySelector('.step-example').classList.remove('hidden');
+          card.querySelector('.step-hint').classList.add('hidden');
+          p3Grid.classList.add('has-active');
+        } else {
+          p3Grid.classList.remove('has-active');
+        }
+      });
+
+      // P4：時間軸點擊
+      document.getElementById('timelineNodes').addEventListener('click', (e) => {
+        const btn = e.target.closest('.timeline-node');
+        if (!btn) return;
+        state.timelineIdx = Number(btn.dataset.tlIdx);
+        renderTimeline();
+      });
+
+      // P5：個資紅綠燈分類遊戲
+      document.querySelectorAll('.traffic-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleTrafficAnswer(btn.dataset.light));
+      });
+
+      document.getElementById('btnTrafficNext').addEventListener('click', () => {
+        if (state.trafficIdx >= state.trafficDeck.length - 1) {
+          initTrafficGame();
+          showToast('🔀 已重新洗牌 10 張個資卡！');
+        } else {
+          state.trafficIdx++;
+          renderTrafficCard();
+        }
+      });
+
+      document.getElementById('btnRestartTraffic').addEventListener('click', () => {
+        document.getElementById('trafficCheatSheet').classList.add('hidden');
+        document.getElementById('trafficGameArea').classList.remove('hidden');
+        initTrafficGame();
+        showToast('🔀 已重新隨機出題！');
+      });
+
+      document.getElementById('btnToggleTrafficCheat').addEventListener('click', (e) => {
+        const showingCheat = !document.getElementById('trafficCheatSheet').classList.contains('hidden');
+        document.getElementById('trafficCheatSheet').classList.toggle('hidden', showingCheat);
+        document.getElementById('trafficGameArea').classList.toggle('hidden', !showingCheat);
+        e.currentTarget.textContent = showingCheat ? '📋 燈號總表' : '🎮 回到遊戲';
+      });
+
+      // P6：拼圖效應動畫
+      document.getElementById('btnStartPuzzle').addEventListener('click', (e) => {
+        state.puzzleLinked = !state.puzzleLinked;
+        document.querySelectorAll('#puzzleCards .clue-card').forEach((c) => {
+          c.classList.toggle('is-linked', state.puzzleLinked);
+          c.querySelector('.clue-tag').classList.toggle('hidden', !state.puzzleLinked);
+        });
+        document.getElementById('puzzleLinesSvg').classList.toggle('hidden', !state.puzzleLinked);
+        document.getElementById('puzzleWarningBox').classList.toggle('hidden', !state.puzzleLinked);
+        e.currentTarget.textContent = state.puzzleLinked
+          ? '🔄 重置拼圖再演一次'
+          : '🧩 開始拼圖！看看陌生人知道了什麼';
+      });
+
+      // P7：校園情境選擇題
+      document.getElementById('p7Tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.p7-tab');
+        if (!btn) return;
+        state.scenarioIdx = Number(btn.dataset.sc);
+        renderScenario();
+      });
+
+      document.getElementById('p7Options').addEventListener('click', (e) => {
+        const btn = e.target.closest('.quiz-opt');
+        if (!btn) return;
+        const optIdx = Number(btn.dataset.scOpt);
+        const sc = SCENARIOS[state.scenarioIdx];
+        const opt = sc.options[optIdx];
+
+        document.querySelectorAll('#p7Options .quiz-opt').forEach((b, i) => {
+          b.classList.remove('is-correct', 'is-wrong');
+          if (i === optIdx) {
+            b.classList.add(opt.correct ? 'is-correct' : 'is-wrong');
+          }
+        });
+
+        const fb = document.getElementById('p7Feedback');
+        fb.classList.remove('hidden', 'bg-[#e2f5ea]', 'bg-[#fde8e6]');
+        fb.classList.add(opt.correct ? 'bg-[#e2f5ea]' : 'bg-[#fde8e6]');
+
+        document.getElementById('p7FeedbackTitle').textContent = opt.correct ? '⭕ 做得太棒了！' : '⚠️ 再想一下喔！';
+        document.getElementById('p7FeedbackDesc').textContent = opt.feedback;
+
+        const mantraEl = document.getElementById('p7Mantra');
+        if (opt.correct) {
+          mantraEl.textContent = sc.mantra;
+          mantraEl.classList.remove('hidden');
+        } else {
+          mantraEl.classList.add('hidden');
+        }
+      });
+
+      // P8：三大承諾宣誓打勾
+      document.getElementById('pledgeList').addEventListener('click', (e) => {
+        const item = e.target.closest('.pledge-item');
+        if (!item) return;
+        const checked = item.classList.toggle('is-checked');
+        item.querySelector('.pledge-box').textContent = checked ? '✓' : '';
+
+        const allItems = [...document.querySelectorAll('#pledgeList .pledge-item')];
+        const allChecked = allItems.every((el) => el.classList.contains('is-checked'));
+        document.getElementById('pledgeCompleteBanner').classList.toggle('hidden', !allChecked);
+      });
+    }
+
+    window.onload = function () {
+      try {
+        renderTimeline();
+        initTrafficGame();
+        renderScenario();
+        bindEvents();
+        goToSlide(1);
+      } catch (err) {
+        console.error('隱私權簡報初始化失敗：', err);
+      }
+    };
+  </script>
+</body>
+</html>
