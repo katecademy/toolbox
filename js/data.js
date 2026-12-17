@@ -42,6 +42,15 @@ const TOOLS_DATA = [
     status: 'ready'
   },
     {
+    id: 'quiz_slides',
+    icon: '📽️',
+    title: '題目練習',
+    desc: '全班一起練習題目，抽人回答',
+    url: './tools/quiz_slides/',
+    tags: ['投影', '題庫', '複習'],
+    status: 'ready'
+  }, 
+    {
     id: 'lottery',
     icon: '🌠',
     title: '抽抽誰',
@@ -131,15 +140,6 @@ const TOOLS_DATA = [
     tags: ['簡報', '公民'],
     status: 'ready'
   },
-   {
-    id: 'quiz_slides',
-    icon: '📽️',
-    title: '考考人來襲',
-    desc: '全班一起練習題目｜老師可以打字｜可以抽人回答',
-    url: './tools/quiz_slides/',
-    tags: ['投影', '題庫', '複習'],
-    status: 'ready'
-  }, 
   {
     id: 'classroom-point-gacha',
     icon: '🎁',
