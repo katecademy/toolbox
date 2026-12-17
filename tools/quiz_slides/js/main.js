@@ -1,13 +1,13 @@
 /* =========================================================================
-   KateCademy 題目練習器｜主邏輯與正式 GAS 題庫串接引擎
+   KateCademy 題目練習器｜多科目題庫切換＆正式 GAS 抓題引擎
    100% 對接你的 Code.gs：
-   - 依測驗代碼／單元抓題：?action=getQuestions&unit=...
-   - 依指定題號抓題：     ?action=getQuestions&ids=...
-   - 完整解析 Code.gs 回傳格式（含 {key, text} 選項物件、unit、tag、difficulty）
-   - 絕不偷塞假題目；抓不到或未開放會直接顯示真實訊息
+   - 支援在彈窗下拉選單切換不同科目試算表（社會／自然／地理…）
+   - 支援網址參數直連：?bank=science&unit=3003 或 ?bank=social&ids=...
+   - 本機自動記憶上次使用的科目題庫
    ========================================================================= */
 
 const state = {
+  currentBankId: '',       // 目前選中的科目題庫 id
   queryLabel: '',          // 目前載入的代碼／單元／題號標籤
   statusText: '尚未載入',   // 頂部狀態徽章文字
   statusOk: false,
@@ -20,6 +20,52 @@ const state = {
 };
 
 const LETTERS = ['A', 'B', 'C', 'D'];
+
+/* =========================================================================
+   0. 多科目題庫管理工具
+   ========================================================================= */
+function getBanksList() {
+  if (typeof QUESTION_BANKS !== 'undefined' && Array.isArray(QUESTION_BANKS) && QUESTION_BANKS.length > 0) {
+    return QUESTION_BANKS;
+  }
+  // 向下相容舊版單一網址設定
+  if (typeof QUIZ_SLIDES_CONFIG !== 'undefined' && QUIZ_SLIDES_CONFIG.GAS_API_URL) {
+    return [{ id: 'default', icon: '📚', name: '預設題庫', apiUrl: QUIZ_SLIDES_CONFIG.GAS_API_URL }];
+  }
+  return [];
+}
+
+function getCurrentBank() {
+  const list = getBanksList();
+  return list.find((b) => b.id === state.currentBankId) || list[0] || null;
+}
+
+function setCurrentBank(bankId) {
+  const list = getBanksList();
+  const target = list.find((b) => b.id === bankId);
+  if (!target) return;
+  state.currentBankId = target.id;
+  try {
+    if (QUIZ_SLIDES_CONFIG.BANK_STORAGE_KEY) {
+      localStorage.setItem(QUIZ_SLIDES_CONFIG.BANK_STORAGE_KEY, target.id);
+    }
+  } catch (e) {}
+  const sel = document.getElementById('selectQuestionBank');
+  if (sel) sel.value = target.id;
+  updateHeaderStatus();
+}
+
+function renderBankSelector() {
+  const sel = document.getElementById('selectQuestionBank');
+  if (!sel) return;
+  const list = getBanksList();
+  sel.innerHTML = list
+    .map((b) => {
+      const readyTag = (b.apiUrl || '').trim() ? '' : '（尚未填入網址）';
+      return `<option value="${b.id}" ${b.id === state.currentBankId ? 'selected' : ''}>${b.icon || '📚'} ${b.name}${readyTag}</option>`;
+    })
+    .join('');
+}
 
 /* =========================================================================
    1. 題目格式解析器（100% 對應你的 Code.gs 欄位與選項物件結構）
@@ -35,7 +81,6 @@ function answerToIndex(ans, optionKeys) {
 }
 
 function normalizeQuestionItem(raw, idx) {
-  // 解析選項：你的 Code.gs 回傳 [{ key: 'A', text: '...' }, ...]
   let options = [];
   if (Array.isArray(raw.options)) {
     options = raw.options
@@ -56,7 +101,6 @@ function normalizeQuestionItem(raw, idx) {
 
   const optionKeys = options.map((o) => o.key);
 
-  // 概念標籤支援單一字串或逗號分隔
   const rawTag = raw.tag ?? raw.tags ?? '';
   const tags = Array.isArray(rawTag)
     ? rawTag.map((s) => String(s).trim()).filter(Boolean)
@@ -86,16 +130,20 @@ function shuffleArray(arr) {
 }
 
 /* =========================================================================
-   2. 正式 GAS 抓題引擎（只連你的真實試算表，絕不偷塞假題目）
+   2. 正式 GAS 抓題引擎（依目前選中的科目題庫抓取）
    ========================================================================= */
 async function fetchQuestionsFromGas(paramsObj, label) {
-  const baseUrl = (QUIZ_SLIDES_CONFIG.GAS_API_URL || '').trim();
-  if (!baseUrl) {
+  const bank = getCurrentBank();
+  const baseUrl = bank ? String(bank.apiUrl || '').trim() : '';
+
+  if (!bank || !baseUrl) {
+    const bankName = bank ? bank.name : '此題庫';
     state.questions = [];
     state.statusOk = false;
     state.statusText = '未設定網址';
-    state.errorMessage = '尚未在 js/data.js 填入 GAS_API_URL。';
+    state.errorMessage = `「${bankName}」尚未在 js/data.js 填入 GAS 網址（apiUrl）喔！`;
     renderAll();
+    showToast(`⚠️ ${bankName} 尚未設定網址`);
     return false;
   }
 
@@ -103,7 +151,7 @@ async function fetchQuestionsFromGas(paramsObj, label) {
   state.statusOk = false;
   state.statusText = '載入中...';
   state.errorMessage = '';
-  document.getElementById('questionText').textContent = `☁️ 正在從雲端題庫抓取「${label}」...`;
+  document.getElementById('questionText').textContent = `☁️ 正在從【${bank.name}】抓取「${label}」...`;
   document.getElementById('optionsGrid').innerHTML = '';
   document.getElementById('explanationBox').classList.add('hidden');
   updateHeaderStatus();
@@ -116,7 +164,6 @@ async function fetchQuestionsFromGas(paramsObj, label) {
 
     const payload = await res.json();
 
-    // 對應 Code.gs 的三種回傳狀態：closed / error / success
     if (payload.status === 'closed') {
       state.questions = [];
       state.statusOk = false;
@@ -136,7 +183,7 @@ async function fetchQuestionsFromGas(paramsObj, label) {
       state.questions = [];
       state.statusOk = false;
       state.statusText = '查無題目';
-      state.errorMessage = `在題庫中找不到「${label}」的題目（請確認代碼／單元名稱是否正確，且題庫「狀態」欄為「已審核」）。`;
+      state.errorMessage = `在【${bank.name}】中找不到「${label}」的題目（請確認科目是否選對，且題庫「狀態」欄為「已審核」）。`;
       renderAll();
       showToast('⚠️ 查無符合條件的題目');
       return false;
@@ -147,17 +194,17 @@ async function fetchQuestionsFromGas(paramsObj, label) {
     state.pickedOptionIndex = null;
     state.isRevealed = false;
     state.statusOk = true;
-    state.statusText = `🟢 雲端 ${state.questions.length} 題`;
+    state.statusText = `🟢 ${bank.name} · ${state.questions.length} 題`;
     state.errorMessage = '';
     renderAll();
-    showToast(`🟢 已載入「${label}」（共 ${state.questions.length} 題）`);
+    showToast(`🟢 已從【${bank.name}】載入「${label}」（共 ${state.questions.length} 題）`);
     return true;
   } catch (err) {
     console.error('雲端題庫抓取失敗：', err);
     state.questions = [];
     state.statusOk = false;
     state.statusText = '讀取失敗';
-    state.errorMessage = `雲端題庫讀取失敗：${err.message || err}`;
+    state.errorMessage = `【${bank.name}】讀取失敗：${err.message || err}`;
     renderAll();
     showToast(`⚠️ ${state.errorMessage}`);
     return false;
@@ -165,10 +212,9 @@ async function fetchQuestionsFromGas(paramsObj, label) {
 }
 
 async function loadByUnitOrCode(rawInput) {
-  // 注意：不強制轉大寫，完整保留輸入字元以精準對應 Code.gs 的 === 比對
   const value = String(rawInput || '').trim();
   if (!value) {
-    showToast('請先輸入測驗代碼或單元名稱');
+    showToast('請先輸入測驗代碼或單元代碼');
     return false;
   }
   return fetchQuestionsFromGas({ unit: value }, value);
@@ -177,7 +223,7 @@ async function loadByUnitOrCode(rawInput) {
 async function loadByIds(rawIds) {
   const value = String(rawIds || '').trim();
   if (!value) {
-    showToast('請先輸入題號（例如：Q001, Q002）');
+    showToast('請先輸入題號（例如：3-3-0-001, 3-3-0-002）');
     return false;
   }
   return fetchQuestionsFromGas({ ids: value }, `指定題號`);
@@ -187,7 +233,14 @@ async function loadByIds(rawIds) {
    3. 答題簡報主舞台渲染
    ========================================================================= */
 function updateHeaderStatus() {
-  document.getElementById('currentQuizTitle').textContent = state.queryLabel || '點此載入題庫';
+  const bank = getCurrentBank();
+  const iconEl = document.getElementById('currentBankIcon');
+  if (iconEl) iconEl.textContent = bank ? (bank.icon || '📚') : '📚';
+
+  const bankPrefix = bank ? bank.name.replace(/題庫$/, '') : '';
+  document.getElementById('currentQuizTitle').textContent = state.queryLabel
+    ? `${bankPrefix}｜${state.queryLabel}`
+    : (bank ? `${bank.name}（點此載入）` : '點此載入題庫');
 
   const badge = document.getElementById('sourceBadge');
   badge.textContent = state.statusText;
@@ -218,13 +271,12 @@ function renderAll() {
     document.getElementById('btnClearPick').classList.add('hidden');
     document.getElementById('questionImageWrap').classList.add('hidden');
     document.getElementById('questionText').textContent =
-      state.errorMessage || '請點選左上角「📚 點此載入題庫」，輸入測驗代碼、單元名稱或指定題號。';
+      state.errorMessage || '請點選左上角按鈕，選擇科目題庫並輸入測驗代碼、單元代碼或指定題號。';
     document.getElementById('optionsGrid').innerHTML = '';
     document.getElementById('explanationBox').classList.add('hidden');
     return;
   }
 
-  // 題號、單元、概念標籤、難度徽章
   const chips = [];
   chips.push(`<span class="px-3 py-1 rounded-full bg-[#4b3629] text-[#fcf6e8] font-display text-xs sm:text-sm tracking-wide">${q.id}</span>`);
   if (q.unit) {
@@ -241,7 +293,6 @@ function renderAll() {
 
   document.getElementById('btnClearPick').classList.toggle('hidden', state.pickedOptionIndex === null || state.isRevealed);
 
-  // 題幹文字與附圖
   document.getElementById('questionText').textContent = q.question;
   const imgWrap = document.getElementById('questionImageWrap');
   const imgEl = document.getElementById('questionImage');
@@ -253,7 +304,6 @@ function renderAll() {
     imgWrap.classList.add('hidden');
   }
 
-  // 四大選項渲染
   const grid = document.getElementById('optionsGrid');
   grid.innerHTML = q.options
     .map((opt, idx) => {
@@ -289,7 +339,6 @@ function renderAll() {
     })
     .join('');
 
-  // 揭示答案與解析狀態
   const expBox = document.getElementById('explanationBox');
   const expText = document.getElementById('explanationText');
   const revealBtn = document.getElementById('btnReveal');
@@ -328,7 +377,7 @@ function goToQuestion(idx) {
 function renderQuickCodeChips() {
   const wrap = document.getElementById('quickCodeChips');
   if (!wrap) return;
-  if (!Array.isArray(QUICK_CODES) || QUICK_CODES.length === 0) {
+  if (typeof QUICK_CODES === 'undefined' || !Array.isArray(QUICK_CODES) || QUICK_CODES.length === 0) {
     wrap.innerHTML = '';
     return;
   }
@@ -337,6 +386,7 @@ function renderQuickCodeChips() {
       <button
         type="button"
         data-quick-code="${c.code}"
+        data-quick-bank="${c.bankId || ''}"
         class="quick-code-btn px-3 py-1 rounded-full bg-[#fcf6e8] hover:bg-[#f7cf54] border-2 border-[#4b3629] text-xs font-black text-[#4b3629] transition cursor-pointer"
       >
         ${c.code}${c.label ? ' · ' + c.label : ''}
@@ -390,6 +440,7 @@ function closeAllModals() {
 }
 
 function openBankModal() {
+  renderBankSelector();
   document.getElementById('bankModal').classList.remove('hidden');
   setTimeout(() => document.getElementById('inputQuizCode').focus(), 50);
 }
@@ -406,7 +457,12 @@ function bindEvents() {
     renderAll();
   });
 
-  // 選項點擊（記錄學生猜測，再點一次可取消）
+  // 切換科目題庫
+  document.getElementById('selectQuestionBank').addEventListener('change', (e) => {
+    setCurrentBank(e.target.value);
+  });
+
+  // 選項點擊
   document.getElementById('optionsGrid').addEventListener('click', (e) => {
     const btn = e.target.closest('.option-btn');
     if (!btn) return;
@@ -452,7 +508,7 @@ function bindEvents() {
   // 鍵盤與簡報筆快捷鍵
   document.addEventListener('keydown', (e) => {
     const tag = document.activeElement.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (!document.getElementById('bankModal').classList.contains('hidden')) return;
     if (!document.getElementById('jumpModal').classList.contains('hidden')) return;
     if (state.questions.length === 0) return;
@@ -476,7 +532,7 @@ function bindEvents() {
   document.getElementById('btnLoadByCode').addEventListener('click', async () => {
     const val = document.getElementById('inputQuizCode').value.trim();
     if (!val) {
-      showToast('請先輸入測驗代碼或單元名稱');
+      showToast('請先輸入測驗代碼或單元代碼');
       return;
     }
     closeAllModals();
@@ -496,6 +552,9 @@ function bindEvents() {
   document.getElementById('quickCodeChips').addEventListener('click', async (e) => {
     const btn = e.target.closest('.quick-code-btn');
     if (!btn) return;
+    if (btn.dataset.quickBank) {
+      setCurrentBank(btn.dataset.quickBank);
+    }
     closeAllModals();
     await loadByUnitOrCode(btn.dataset.quickCode);
   });
@@ -549,10 +608,21 @@ window.onload = async function () {
       document.body.classList.add('is-embedded');
     }
 
+    // 決定初始科目題庫（優先順序：網址 ?bank=... > 本機上次記憶 > DEFAULT_BANK_ID）
+    const list = getBanksList();
+    let savedBankId = '';
+    try {
+      savedBankId = localStorage.getItem(QUIZ_SLIDES_CONFIG.BANK_STORAGE_KEY) || '';
+    } catch (e) {}
+
+    const urlBank = params.get('bank') || '';
+    const candidate = urlBank || savedBankId || QUIZ_SLIDES_CONFIG.DEFAULT_BANK_ID || (list[0] ? list[0].id : '');
+    state.currentBankId = list.some((b) => b.id === candidate) ? candidate : (list[0] ? list[0].id : '');
+
+    renderBankSelector();
     renderQuickCodeChips();
     bindEvents();
 
-    // 支援網址直接帶 ?ids=... 或 ?unit=... / ?code=...
     const initIds = params.get('ids');
     const initUnit = params.get('unit') || params.get('code') || QUIZ_SLIDES_CONFIG.DEFAULT_CODE;
 
