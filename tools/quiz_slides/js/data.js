@@ -27,8 +27,7 @@ const QUESTION_BANKS = [
     id: 'science',
     icon: '🔬',
     name: '自然科題庫',
-    // 👇 複製出「[DB] 自然科題庫總表」並部署 GAS 後，把拿到的 /exec 網址貼在這裡！
-    apiUrl: ''
+    apiUrl: 'https://script.google.com/macros/s/AKfycbzoh2GBt8tGfeeze4L4HFUfdbHtY9G3TsB2iT170ufanzgRAk5KBxPQRXfZZ4oRvTTz/exec'
   }
 ];
 
