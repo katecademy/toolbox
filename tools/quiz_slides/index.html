@@ -177,19 +177,62 @@
       <!-- 方式 1：依「測驗代碼」或「單元名稱」抓題（對應 Code.gs 的 unit 參數） -->
       <div class="space-y-2">
         <label for="inputQuizCode" class="block text-sm font-black text-[#4b3629]">
-          測驗代碼 ／ 單元代碼
+          測驗代碼 ／ 單元代碼（多單元可用逗號分隔，如 3003, 3004）
         </label>
         <div class="flex gap-2">
           <input
             id="inputQuizCode"
             type="text"
-            placeholder="輸入「測驗設定」代碼，或 4 碼單元代碼（如 6401、3003）"
+            placeholder="輸入「測驗設定」代碼，或單元代碼（如 6401、3003, 3004）"
             class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-[#4b3629] bg-white font-bold text-sm sm:text-base focus:outline-none focus:bg-[#fef4cc]"
           />
           <button id="btnLoadByCode" type="button" class="retro-btn bg-[#7ec49f] text-[#4b3629] px-5 py-2 rounded-xl text-sm shrink-0">
             載入
           </button>
         </div>
+
+        <!-- 彈性抽題條件（題數 / 難度 / 出題順序） -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div>
+            <label for="selectQuestionCount" class="block text-[11px] font-black text-[#8a7262] mb-1">抽題題數</label>
+            <select
+              id="selectQuestionCount"
+              class="w-full px-2.5 py-2 rounded-xl border-2 border-[#4b3629] bg-[#fcf6e8] font-black text-xs sm:text-sm text-[#4b3629] cursor-pointer focus:outline-none focus:bg-[#fef4cc]"
+            >
+              <option value="all" selected>全部題目</option>
+              <option value="20">20 題</option>
+              <option value="30">30 題</option>
+              <option value="50">50 題</option>
+              <option value="10">10 題</option>
+              <option value="">依測驗設定</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="selectDifficulty" class="block text-[11px] font-black text-[#8a7262] mb-1">難度篩選</label>
+            <select
+              id="selectDifficulty"
+              class="w-full px-2.5 py-2 rounded-xl border-2 border-[#4b3629] bg-[#fcf6e8] font-black text-xs sm:text-sm text-[#4b3629] cursor-pointer focus:outline-none focus:bg-[#fef4cc]"
+            >
+              <option value="" selected>全部難度</option>
+              <option value="易">只看「易」</option>
+              <option value="中">只看「中」</option>
+              <option value="高">只看「高」</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="selectOrder" class="block text-[11px] font-black text-[#8a7262] mb-1">出題順序</label>
+            <select
+              id="selectOrder"
+              class="w-full px-2.5 py-2 rounded-xl border-2 border-[#4b3629] bg-[#fcf6e8] font-black text-xs sm:text-sm text-[#4b3629] cursor-pointer focus:outline-none focus:bg-[#fef4cc]"
+            >
+              <option value="random" selected>隨機打亂</option>
+              <option value="seq">照題號順序</option>
+            </select>
+          </div>
+        </div>
+
         <!-- 常用代碼快選區（有在 data.js 設定 QUICK_CODES 才會顯示） -->
         <div class="flex flex-wrap gap-1.5 pt-1" id="quickCodeChips"></div>
       </div>
