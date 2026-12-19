@@ -217,7 +217,22 @@ async function loadByUnitOrCode(rawInput) {
     showToast('請先輸入測驗代碼或單元代碼');
     return false;
   }
-  return fetchQuestionsFromGas({ unit: value }, value);
+
+  const countEl = document.getElementById('selectQuestionCount');
+  const diffEl = document.getElementById('selectDifficulty');
+  const orderEl = document.getElementById('selectOrder');
+
+  const paramsObj = { unit: value };
+  const countVal = countEl ? countEl.value.trim() : 'all';
+  const diffVal = diffEl ? diffEl.value.trim() : '';
+  const orderVal = orderEl ? orderEl.value.trim() : 'random';
+
+  if (countVal) paramsObj.count = countVal;
+  if (diffVal) paramsObj.difficulty = diffVal;
+  if (orderVal) paramsObj.order = orderVal;
+
+  const labelSuffix = diffVal ? `（${diffVal}）` : '';
+  return fetchQuestionsFromGas(paramsObj, `${value}${labelSuffix}`);
 }
 
 async function loadByIds(rawIds) {
@@ -226,7 +241,10 @@ async function loadByIds(rawIds) {
     showToast('請先輸入題號（例如：3-3-0-001, 3-3-0-002）');
     return false;
   }
-  return fetchQuestionsFromGas({ ids: value }, `指定題號`);
+  const orderEl = document.getElementById('selectOrder');
+  const paramsObj = { ids: value };
+  if (orderEl && orderEl.value) paramsObj.order = orderEl.value;
+  return fetchQuestionsFromGas(paramsObj, `指定題號`);
 }
 
 /* =========================================================================
@@ -622,6 +640,20 @@ window.onload = async function () {
     renderBankSelector();
     renderQuickCodeChips();
     bindEvents();
+
+    // 若網址有帶彈性參數（?count=20&difficulty=中&order=seq），自動同步至下拉選單
+    const urlCount = params.get('count');
+    const urlDiff = params.get('difficulty');
+    const urlOrder = params.get('order');
+    if (urlCount !== null && document.getElementById('selectQuestionCount')) {
+      document.getElementById('selectQuestionCount').value = urlCount;
+    }
+    if (urlDiff !== null && document.getElementById('selectDifficulty')) {
+      document.getElementById('selectDifficulty').value = urlDiff;
+    }
+    if (urlOrder !== null && document.getElementById('selectOrder')) {
+      document.getElementById('selectOrder').value = urlOrder;
+    }
 
     const initIds = params.get('ids');
     const initUnit = params.get('unit') || params.get('code') || QUIZ_SLIDES_CONFIG.DEFAULT_CODE;
