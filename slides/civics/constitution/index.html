@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 2 課｜民主社會是如何運作與維繫？（六年級社會）</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入駕駛艙指定字體：Noto Sans TC 與 Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       全站色彩、字體與圓角總控台（100% 對齊上課駕駛艙風格）
+       ========================================================================= */
+    :root {
+      --bg-cream: #fcf6e8;
+      --paper-card: #fffdf8;
+      --paper-soft: #f6eedc;
+      --ink: #4b3629;
+      --ink-muted: #8a7262;
+
+      --yellow: #f7cf54;
+      --yellow-soft: #fef4cc;
+      --mint: #7ec49f;
+      --mint-soft: #e6f5ed;
+      --coral: #e56256;
+      --coral-soft: #fdf0ee;
+      --blue: #6aaee0;
+      --blue-soft: #ebf5fc;
+
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Fredoka', 'Noto Sans TC', sans-serif;
+
+      --border-w: 2.5px;
+      --shadow-pill: 0 5px 0 rgba(75, 54, 41, 0.24);
+      --shadow-window: 8px 8px 0 rgba(75, 54, 41, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(rgba(75, 54, 41, 0.08) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* 主簡報紙卡舞台 */
+    .slide-window {
+      background-color: var(--paper-card);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-window);
+    }
+
+    /* 駕駛艙硬邊按鈕 */
+    .btn-pill {
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-pill);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .btn-pill:hover:not(:disabled) {
+      filter: brightness(1.03);
+    }
+    .btn-pill:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(75, 54, 41, 0.24);
+    }
+    .btn-pill:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* 投影片切換動畫 */
+    .slide {
+      display: none;
+      animation: slideFadeIn 0.26s ease-out;
+    }
+    .slide.active {
+      display: flex;
+    }
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 大字投影模式 */
+    body.large-mode .slide-content {
+      font-size: 1.16em;
+    }
+
+    /* 細緻捲軸 */
+    .slide-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+    .slide-scroll::-webkit-scrollbar-track {
+      background: var(--paper-soft);
+      border-radius: 99px;
+    }
+    .slide-scroll::-webkit-scrollbar-thumb {
+      background: #c7b49e;
+      border-radius: 99px;
+    }
+
+    /* 可展開答案區塊動畫 */
+    .reveal-box {
+      transition: all 0.25s ease;
+    }
+
+    /* 憲法條文標籤按鈕狀態 */
+    .clause-tab.active-tab {
+      background-color: var(--ink);
+      color: var(--yellow);
+      transform: translateY(-2px);
+    }
+
+    /* 互動測驗選項 */
+    .quiz-opt {
+      transition: all 0.15s ease;
+    }
+    .quiz-opt:hover {
+      background-color: var(--yellow-soft);
+    }
+    .quiz-opt.correct {
+      background-color: var(--mint-soft);
+      border-color: #256847;
+      color: #1c4f36;
+    }
+    .quiz-opt.wrong {
+      background-color: var(--coral-soft);
+      border-color: var(--coral);
+      color: #9e2d24;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh] p-2 sm:p-4 md:p-5">
+
+  <!-- ==================== 頂部導覽與控場工具列 ==================== -->
+  <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 mb-3">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <span class="px-3 py-1 rounded-xl bg-[#4b3629] text-[#f7cf54] text-xs sm:text-sm font-black tracking-wider border-2 border-[#4b3629]">
+        六年級社會｜第 2 課
+      </span>
+      <span id="header-slide-title" class="text-sm sm:text-base font-black text-[#4b3629] hidden sm:inline">
+        民主社會是如何運作與維繫？
+      </span>
+      <span id="header-page-ref" class="px-2.5 py-0.5 rounded-lg bg-[#f6eedc] border-2 border-[#4b3629]/25 text-xs font-bold text-[#8a7262]">
+        課本 p.86–95
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-toc" title="快速跳轉章節" class="btn-pill px-3 py-1.5 rounded-xl bg-[#fef4cc] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+        📑 目錄跳轉
+      </button>
+      <button id="btn-font-scale" title="切換大字投影模式" class="btn-pill px-3 py-1.5 rounded-xl bg-[#fffdf8] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+        A+ 放大
+      </button>
+      <button id="btn-fullscreen" title="切換全螢幕投影" class="btn-pill px-3 py-1.5 rounded-xl bg-[#fffdf8] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+        ⛶ 全螢幕
+      </button>
+      <span id="page-counter" class="font-display px-3 py-1.5 rounded-xl bg-[#4b3629] text-[#fffdf8] text-xs sm:text-sm font-bold tracking-wider">
+        1 / 12
+      </span>
+    </div>
+  </header>
+
+  <!-- ==================== 主簡報舞台容器 ==================== -->
+  <main class="w-full max-w-6xl mx-auto flex-1 flex flex-col">
+    <div class="slide-window relative flex-1 rounded-3xl overflow-hidden flex flex-col min-h-[540px] md:min-h-[600px]">
+
+      <!-- 頂部進度條 -->
+      <div class="w-full h-2.5 bg-[#f6eedc] border-b-2 border-[#4b3629]/20">
+        <div id="progress-bar" class="h-full bg-[#f7cf54] transition-all duration-300" style="width: 8.33%"></div>
+      </div>
+
+      <!-- =================================================================
+           第 1 頁：封面與本課學習地圖
+           ================================================================= -->
+      <section class="slide active flex-col justify-between p-6 sm:p-10 overflow-y-auto slide-scroll slide-content" data-title="封面與本課學習地圖" data-ref="課本 p.86–95">
+        <div class="flex items-center justify-between border-b-2 border-[#4b3629]/20 pb-3">
+          <span class="font-display text-xs sm:text-sm font-bold tracking-widest text-[#8a7262] uppercase">UNIT 4 • LESSON 2</span>
+          <span class="px-3 py-1 rounded-full bg-[#fef4cc] border-2 border-[#4b3629] text-xs font-black text-[#4b3629]">
+            公民素養與法治精神
+          </span>
+        </div>
+
+        <div class="my-auto py-5">
+          <div class="inline-block px-4 py-1.5 rounded-xl bg-[#f7cf54] border-2 border-[#4b3629] text-[#4b3629] font-black text-sm sm:text-base mb-4">
+            ⚖️ 第 2 課 核心大哉問
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black text-[#4b3629] leading-tight tracking-tight mb-4">
+            民主社會是如何<span class="underline decoration-[#e56256] decoration-[6px] underline-offset-4">運作與維繫</span>？
+          </h1>
+          <p class="text-base sm:text-xl text-[#8a7262] font-bold mb-7 max-w-3xl leading-relaxed">
+            一個自由平等的社會不會憑空運轉——它需要「最高遊戲規則（憲法）」、「政府分工合作」，以及「每位公民的權利、義務與參與」。
+          </p>
+
+          <!-- 五大單元地圖卡片（可直接點擊跳頁） -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <button data-jump="1" class="text-left p-4 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer">
+              <div class="font-display text-xs font-bold text-[#8a7262]">PART 1｜p.86–87</div>
+              <div class="text-base sm:text-lg font-black text-[#4b3629] mt-1">📜 憲法與平等</div>
+              <p class="text-xs sm:text-sm text-[#8a7262] font-medium mt-1">根本大法與校園實質平等</p>
+            </button>
+            <button data-jump="3" class="text-left p-4 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer">
+              <div class="font-display text-xs font-bold text-[#8a7262]">PART 2｜p.88–89</div>
+              <div class="text-base sm:text-lg font-black text-[#4b3629] mt-1">🗽 自由與參政</div>
+              <p class="text-xs sm:text-sm text-[#8a7262] font-medium mt-1">自由的界線＆參政四權利</p>
+            </button>
+            <button data-jump="5" class="text-left p-4 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer">
+              <div class="font-display text-xs font-bold text-[#8a7262]">PART 3｜p.90–91</div>
+              <div class="text-base sm:text-lg font-black text-[#4b3629] mt-1">🤝 履行三大義務</div>
+              <p class="text-xs sm:text-sm text-[#8a7262] font-medium mt-1">受教育、服兵役、納稅福祉</p>
+            </button>
+            <button data-jump="7" class="text-left p-4 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer">
+              <div class="font-display text-xs font-bold text-[#8a7262]">PART 4｜p.92–93</div>
+              <div class="text-base sm:text-lg font-black text-[#4b3629] mt-1">🏛️ 中央與地方</div>
+              <p class="text-xs sm:text-sm text-[#8a7262] font-medium mt-1">五院分工與守護行人路權</p>
+            </button>
+            <button data-jump="9" class="text-left p-4 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer">
+              <div class="font-display text-xs font-bold text-[#8a7262]">PART 5｜p.94–95</div>
+              <div class="text-base sm:text-lg font-black text-[#4b3629] mt-1">📢 人民參與監督</div>
+              <p class="text-xs sm:text-sm text-[#8a7262] font-medium mt-1">酒駕議題的現象、問題與行動</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#8a7262] font-bold pt-3 border-t-2 border-[#4b3629]/15">
+          <span>💡 老師提示：點擊上方五張卡片可直接跳至該小節</span>
+          <span>鍵盤 ← / → 換頁</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 2 頁：憲法是民主社會的基石（p.86）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="憲法是民主社會的基石" data-ref="課本 p.86">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 1｜課本 p.86</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">📜 憲法是民主社會的基石</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#fef4cc] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#4b3629]">
+            國家的「根本大法」
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+          <!-- 左側：憲法核心概念 -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <div class="p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629]">
+              <h3 class="text-lg sm:text-xl font-black text-[#4b3629] mb-2">為什麼憲法是「根本大法」？</h3>
+              <p class="text-sm sm:text-base text-[#4b3629] leading-relaxed font-medium">
+                憲法就像國家的<strong>「最高級遊戲規則」</strong>，所有其他法律都不能違背憲法。它清楚寫下兩件大事：
+              </p>
+              <div class="mt-3 space-y-2">
+                <div class="p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 font-bold text-sm sm:text-base">
+                  ① 人民的<span class="text-[#c0392b]">基本權利</span>與<span class="text-[#256847]">應盡義務</span>
+                </div>
+                <div class="p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 font-bold text-sm sm:text-base">
+                  ② 各級政府的<span class="text-[#265f8c]">組織與職權</span>（權力不能無限大）
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#ebf5fc] border-2 border-[#6aaee0] flex flex-col gap-2">
+              <div class="font-black text-sm sm:text-base text-[#265f8c]">🔄 政府與人民的雙向守法</div>
+              <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm font-bold text-[#4b3629]">
+                <div class="p-2.5 rounded-xl bg-[#fffdf8] border border-[#6aaee0]/60">
+                  <strong>政府：</strong>依據憲法行使權力，不能亂來。
+                </div>
+                <div class="p-2.5 rounded-xl bg-[#fffdf8] border border-[#6aaee0]/60">
+                  <strong>人民：</strong>透過選舉、表達意見參與公共事務並<span class="text-[#c0392b]">監督政府</span>。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：讀圖 123 憲法條文互動解讀器 -->
+          <div class="lg:col-span-7 p-5 rounded-2xl bg-[#fffdf8] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="text-lg sm:text-xl font-black text-[#4b3629]">🔍 讀圖 123：《中華民國憲法》第二章</h3>
+                <span class="text-xs font-bold text-[#8a7262]">點選條文看白話翻譯</span>
+              </div>
+
+              <!-- 條文分頁按鈕 -->
+              <div class="flex flex-wrap gap-2 mb-4" id="clause-tabs">
+                <button class="clause-tab active-tab px-3.5 py-2 rounded-xl border-2 border-[#4b3629] bg-[#f6eedc] font-black text-xs sm:text-sm cursor-pointer" data-clause="7">第 7 條</button>
+                <button class="clause-tab px-3.5 py-2 rounded-xl border-2 border-[#4b3629] bg-[#f6eedc] font-black text-xs sm:text-sm cursor-pointer" data-clause="8">第 8 條</button>
+                <button class="clause-tab px-3.5 py-2 rounded-xl border-2 border-[#4b3629] bg-[#f6eedc] font-black text-xs sm:text-sm cursor-pointer" data-clause="9">第 9 條</button>
+                <button class="clause-tab px-3.5 py-2 rounded-xl border-2 border-[#4b3629] bg-[#f6eedc] font-black text-xs sm:text-sm cursor-pointer" data-clause="10">第 10 條</button>
+                <button class="clause-tab px-3.5 py-2 rounded-xl border-2 border-[#4b3629] bg-[#f6eedc] font-black text-xs sm:text-sm cursor-pointer" data-clause="11">第 11 條</button>
+              </div>
+
+              <!-- 條文展示區 -->
+              <div id="clause-display" class="p-5 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] min-h-[175px] flex flex-col justify-center">
+                <div class="inline-block w-fit px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54] text-xs font-black mb-2">
+                  平等權
+                </div>
+                <p class="text-lg sm:text-xl font-black text-[#4b3629] leading-relaxed mb-2">
+                  「中華民國人民，無分男女、宗教、種族、階級、黨派，在法律上一律平等。」
+                </p>
+                <p class="text-sm sm:text-base text-[#6d5240] font-bold">
+                  👉 白話文：不管你是誰、信什麼教、家裡有錢沒錢，在法律前面都一樣重要！
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-4 p-3 rounded-xl bg-[#e6f5ed] border-2 border-[#7ec49f] text-xs sm:text-sm font-bold text-[#256847]">
+              ✅ 課本「讀圖 123」解答：<strong>第 7 條～第 11 條全都是保障「人民基本權利」的條文！</strong>（分別是平等權與各項自由權）
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 3 頁：落實平等的學習與生活（p.87）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="落實平等的學習與生活" data-ref="課本 p.87">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 1｜課本 p.87</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">⚖️ 落實平等的學習與生活</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#e6f5ed] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#256847]">
+            真正的平等＝依需求給協助
+          </span>
+        </div>
+
+        <!-- 觀念破冰對照 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <div class="p-4 rounded-2xl bg-[#fdf0ee] border-2 border-[#e56256] flex items-start gap-3">
+            <span class="text-2xl">❌</span>
+            <div>
+              <div class="font-black text-[#b5372d] text-base sm:text-lg">誤解：每個人拿到「一模一樣」才公平？</div>
+              <p class="text-xs sm:text-sm text-[#4b3629] font-medium mt-1">
+                如果規定「全校都只能爬樓梯、都不能開華語輔導課」，表面上大家都一樣，但坐輪椅或剛來臺灣的同學根本沒辦法上學！
+              </p>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#e6f5ed] border-2 border-[#7ec49f] flex items-start gap-3">
+            <span class="text-2xl">⭕</span>
+            <div>
+              <div class="font-black text-[#256847] text-base sm:text-lg">實質平等：尊重差異，依「不同需求」提供協助</div>
+              <p class="text-xs sm:text-sm text-[#4b3629] font-medium mt-1">
+                因為每個人的起點和困難不同，學校提供合適的資源，讓每個人都能在友善、公平的環境裡安心學習。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 校園兩大案例 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <div class="p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629]">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-[#6aaee0] text-[#4b3629] border border-[#4b3629] text-xs font-black">校園案例 1</span>
+              <h3 class="text-lg sm:text-xl font-black text-[#4b3629]">🗣️ 語言課程與華語補救教學</h3>
+            </div>
+            <p class="text-sm sm:text-base text-[#4b3629] leading-relaxed font-medium">
+              <strong>遇到困難：</strong>從印尼回臺的新住民同學，剛上小學時常聽不懂老師說什麼。<br>
+              <strong>學校做法：</strong>為不同族群開設語言課程，教育部推動<strong>「華語補救教學」</strong>，幫助孩子提升語言能力、順利融入課堂。
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629]">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-[#f7cf54] text-[#4b3629] border border-[#4b3629] text-xs font-black">校園案例 2</span>
+              <h3 class="text-lg sm:text-xl font-black text-[#4b3629]">♿ 建置校園無障礙設施</h3>
+            </div>
+            <p class="text-sm sm:text-base text-[#4b3629] leading-relaxed font-medium">
+              <strong>遇到困難：</strong>行動不便、坐輪椅的同學沒辦法自己爬樓梯到樓上教室。<br>
+              <strong>學校做法：</strong>建置<strong>無障礙坡道、無障礙電梯、無障礙廁所</strong>，保障身心障礙學生的受教權。
+            </p>
+          </div>
+        </div>
+
+        <!-- 想一想互動區 -->
+        <div class="mt-auto p-4 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="font-black text-sm sm:text-base text-[#4b3629]">
+              💬 課本想一想：除了語言和無障礙設施，憲法還可以從哪些面向保障我們的平等權？
+            </div>
+            <div id="ans-p87" class="hidden mt-2 p-3 rounded-xl bg-[#fffdf8] border border-[#4b3629]/30 text-sm sm:text-base text-[#256847] font-bold">
+              💡 參考方向：① <strong>性別平等</strong>（男女都能讀同樣科系、同工同酬、不因性別被拒絕錄取）；② <strong>經濟弱勢協助</strong>（營養午餐補助、獎助學金）；③ <strong>文化與宗教尊重</strong>（學校提供清真餐或素食選項）。
+            </div>
+          </div>
+          <button data-reveal="ans-p87" class="btn-pill shrink-0 px-4 py-2 rounded-xl bg-[#f7cf54] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+            👀 顯示討論方向
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 4 頁：自由的滋味與「界線」（p.88）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="保障自由與自由的界線" data-ref="課本 p.88">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 2｜課本 p.88</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🗽 保障自由，但自由有「界線」</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#fdf0ee] border-2 border-[#e56256] text-xs sm:text-sm font-black text-[#b5372d]">
+            原則：不侵犯他人、不違背公益
+          </span>
+        </div>
+
+        <!-- 憲法保障的五大自由標籤 -->
+        <div class="flex flex-wrap items-center gap-2 mb-5 p-3.5 rounded-2xl bg-[#f6eedc] border-2 border-[#4b3629]/30">
+          <span class="text-xs sm:text-sm font-black text-[#4b3629] mr-1">憲法保障的常見自由：</span>
+          <span class="px-3 py-1 rounded-full bg-[#fffdf8] border-2 border-[#4b3629] text-xs sm:text-sm font-bold">🏠 居住遷徙</span>
+          <span class="px-3 py-1 rounded-full bg-[#fffdf8] border-2 border-[#4b3629] text-xs sm:text-sm font-bold">🙏 信仰宗教</span>
+          <span class="px-3 py-1 rounded-full bg-[#fffdf8] border-2 border-[#4b3629] text-xs sm:text-sm font-bold">🗣️ 發表言論</span>
+          <span class="px-3 py-1 rounded-full bg-[#fffdf8] border-2 border-[#4b3629] text-xs sm:text-sm font-bold">📱 秘密通訊</span>
+          <span class="px-3 py-1 rounded-full bg-[#fffdf8] border-2 border-[#4b3629] text-xs sm:text-sm font-bold">🚩 集會結社</span>
+        </div>
+
+        <!-- 兩大情境對照：可以 vs 不可以 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+          <!-- 發表言論 -->
+          <div class="rounded-2xl border-[2.5px] border-[#4b3629] overflow-hidden flex flex-col bg-[#fffdf8]">
+            <div class="bg-[#6aaee0] px-5 py-3 border-b-2 border-[#4b3629] font-black text-lg sm:text-xl text-[#4b3629]">
+              🗣️ 焦點一：發表言論的自由
+            </div>
+            <div class="p-4 sm:p-5 space-y-3 flex-1">
+              <div class="p-3.5 rounded-xl bg-[#e6f5ed] border-2 border-[#7ec49f]">
+                <div class="font-black text-[#256847] text-sm sm:text-base mb-1">⭕ 受到保障的做法</div>
+                <p class="text-sm sm:text-base text-[#4b3629] font-medium">
+                  按個人意願表達看法、討論公共議題，<strong>不需要事前審查</strong>。你可以不同意別人的想法，但必須尊重他發言的權利！
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#fdf0ee] border-2 border-[#e56256]">
+                <div class="font-black text-[#b5372d] text-sm sm:text-base mb-1">❌ 踩到紅線（違法！）</div>
+                <p class="text-sm sm:text-base text-[#4b3629] font-medium">
+                  發表<strong>暴力威脅、誹謗、侮辱</strong>他人的話，或在網路上<strong>散播不實謠言</strong>傷害別人，這不是言論自由！
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 信仰宗教 -->
+          <div class="rounded-2xl border-[2.5px] border-[#4b3629] overflow-hidden flex flex-col bg-[#fffdf8]">
+            <div class="bg-[#f7cf54] px-5 py-3 border-b-2 border-[#4b3629] font-black text-lg sm:text-xl text-[#4b3629]">
+              🙏 焦點二：信仰宗教的自由
+            </div>
+            <div class="p-4 sm:p-5 space-y-3 flex-1">
+              <div class="p-3.5 rounded-xl bg-[#e6f5ed] border-2 border-[#7ec49f]">
+                <div class="font-black text-[#256847] text-sm sm:text-base mb-1">⭕ 受到保障的做法</div>
+                <p class="text-sm sm:text-base text-[#4b3629] font-medium">
+                  人民可以自由選擇適合自己的宗教信仰、加入宗教團體（也可以選擇不信教），各種宗教都受到平等保障。
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#fdf0ee] border-2 border-[#e56256]">
+                <div class="font-black text-[#b5372d] text-sm sm:text-base mb-1">❌ 踩到紅線（造成困擾！）</div>
+                <p class="text-sm sm:text-base text-[#4b3629] font-medium">
+                  舉辦宗教活動（如深夜放鞭炮、遶境亂丟垃圾）時，<strong>不可以製造噪音或環境汙染</strong>影響周邊居民生活。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 5 頁：人民參與政治事務的四把鑰匙（p.89）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="人民參與政治事務的權利" data-ref="課本 p.89">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 2｜課本 p.89</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🗳️ 人民參與政治事務的權利</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#ebf5fc] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#265f8c]">
+            讓政策更符合人民需求
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 mb-4">
+          <!-- 選舉 -->
+          <div class="p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-9 h-9 rounded-xl bg-[#f7cf54] border-2 border-[#4b3629] flex items-center justify-center font-display font-bold text-lg">1</span>
+                <h3 class="text-xl font-black text-[#4b3629]">🗳️ 選舉權</h3>
+              </div>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium leading-relaxed">
+                透過投票，選出符合心中期待的政策或政治人物（如總統、縣市長、立委、議員）。
+              </p>
+            </div>
+            <div class="mt-3 text-xs sm:text-sm font-bold text-[#8a7262] bg-[#fffdf8] p-2.5 rounded-xl border border-[#4b3629]/20">
+              💡 積極投票＝影響政策決定，善盡公民責任！
+            </div>
+          </div>
+
+          <!-- 罷免 -->
+          <div class="p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-9 h-9 rounded-xl bg-[#e56256] text-white border-2 border-[#4b3629] flex items-center justify-center font-display font-bold text-lg">2</span>
+                <h3 class="text-xl font-black text-[#4b3629]">📣 罷免權</h3>
+              </div>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium leading-relaxed">
+                對於<strong>不適任</strong>的地方首長與民意代表，人民可以在罷免投票通過後，提前結束其職務。
+              </p>
+            </div>
+            <div class="mt-3 text-xs sm:text-sm font-bold text-[#8a7262] bg-[#fffdf8] p-2.5 rounded-xl border border-[#4b3629]/20">
+              💡 提醒當選者：「做不好，人民可以把你換掉！」
+            </div>
+          </div>
+
+          <!-- 公務人員考試 -->
+          <div class="p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-9 h-9 rounded-xl bg-[#6aaee0] border-2 border-[#4b3629] flex items-center justify-center font-display font-bold text-lg">3</span>
+                <h3 class="text-xl font-black text-[#4b3629]">📝 公務人員考試（應考試）</h3>
+              </div>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium leading-relaxed">
+                國家定期辦理公平公開的國家考試來招聘人才，人人都有機會憑實力報考。
+              </p>
+            </div>
+            <div class="mt-3 text-xs sm:text-sm font-bold text-[#8a7262] bg-[#fffdf8] p-2.5 rounded-xl border border-[#4b3629]/20">
+              💡 避免「靠關係進政府」，且公務人員薪水較穩定。
+            </div>
+          </div>
+
+          <!-- 擔任公職 -->
+          <div class="p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-9 h-9 rounded-xl bg-[#7ec49f] border-2 border-[#4b3629] flex items-center justify-center font-display font-bold text-lg">4</span>
+                <h3 class="text-xl font-black text-[#4b3629]">💼 擔任公職（服公職）</h3>
+              </div>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium leading-relaxed">
+                通過公務人員考試（或經由選舉），進入政府機關成為公職人員，直接為國民服務。
+              </p>
+            </div>
+            <div class="mt-3 text-xs sm:text-sm font-bold text-[#b5372d] bg-[#fffdf8] p-2.5 rounded-xl border border-[#4b3629]/20">
+              📌 重要條件：要擔任我國公職，必須具備<strong>「我國國籍」</strong>！
+            </div>
+          </div>
+        </div>
+
+        <!-- 想一想 -->
+        <div class="p-3.5 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="font-black text-sm sm:text-base text-[#4b3629]">
+              💬 課本想一想：為什麼國家必須制定憲法，來規範人民的基本權利與政府運作？
+            </div>
+            <div id="ans-p89" class="hidden mt-2 p-2.5 rounded-xl bg-[#fffdf8] border border-[#4b3629]/30 text-sm text-[#256847] font-bold">
+              💡 參考方向：如果沒有白紙黑字的憲法約束，政府可能濫用權力欺負人民，人與人之間也會因為沒有共同標準而混亂。有憲法才能<strong>保障人權、限制公權力、讓社會穩定運作</strong>。
+            </div>
+          </div>
+          <button data-reveal="ans-p89" class="btn-pill shrink-0 px-4 py-2 rounded-xl bg-[#f7cf54] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+            👀 顯示參考答案
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 6 頁：履行義務支持國家運作（p.90）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="履行義務支持國家運作" data-ref="課本 p.90">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 3｜課本 p.90</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🤝 享有權利的同時，也要履行義務</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#fef4cc] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#4b3629]">
+            憲法三大基本義務
+          </span>
+        </div>
+
+        <p class="text-sm sm:text-base font-bold text-[#8a7262] mb-4">
+          行使權利時不能妨害社會秩序（必要時國家可依法限制）。想讓國家正常運轉，憲法規定了人民應盡的三大義務：
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+          <!-- 義務 1：接受國民教育 -->
+          <div class="p-5 rounded-2xl bg-[#ebf5fc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="inline-block px-3 py-1 rounded-lg bg-[#6aaee0] border-2 border-[#4b3629] text-xs font-black mb-3">
+                義務一｜權利也是義務！
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629] mb-2">🎒 接受國民教育</h3>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium leading-relaxed">
+                兒童到學校上課，<strong>既是受教育的權利，也是義務</strong>。透過學習增長知識，未來才有能力判斷是非、參與民主社會運作。
+              </p>
+            </div>
+            <div class="mt-4">
+              <button data-reveal="ans-edu" class="w-full py-2 px-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#265f8c] cursor-pointer hover:bg-[#fef4cc]">
+                ❓ 那如果故意不去上學怎麼辦？
+              </button>
+              <div id="ans-edu" class="hidden mt-2 p-2.5 rounded-xl bg-[#fffdf8] border border-[#6aaee0] text-xs sm:text-sm font-bold text-[#4b3629]">
+                依《強迫入學條例》，學校與區公所會先勸導、書面警告，若家長仍不讓孩子上學，最高可處罰鍰（罰錢）喔！
+              </div>
+            </div>
+          </div>
+
+          <!-- 義務 2：服兵役 -->
+          <div class="p-5 rounded-2xl bg-[#e6f5ed] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="inline-block px-3 py-1 rounded-lg bg-[#7ec49f] border-2 border-[#4b3629] text-xs font-black mb-3">
+                義務二｜保衛家園
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629] mb-2">🪖 服兵役</h3>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium leading-relaxed">
+                為了維護民眾生命與財產安全，國家需要軍隊保護。入伍後接受軍事訓練、學習操作武器，共同守護家園。
+              </p>
+            </div>
+            <div class="mt-4 p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 text-xs sm:text-sm font-bold text-[#4b3629] space-y-1">
+              <div>👦 <strong>男性</strong>：年滿 18 歲後依法須服兵役。</div>
+              <div>👧 <strong>女性</strong>：可依個人意願選擇是否當兵（志願役）。</div>
+            </div>
+          </div>
+
+          <!-- 義務 3：納稅 -->
+          <div class="p-5 rounded-2xl bg-[#fef4cc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="inline-block px-3 py-1 rounded-lg bg-[#f7cf54] border-2 border-[#4b3629] text-xs font-black mb-3">
+                義務三｜國家經費來源
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629] mb-2">💰 依法納稅</h3>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium leading-relaxed">
+                政府蓋學校、修馬路、建公園、提供醫療照護，全都需要龐大<strong>經費</strong>，而經費最重要來源就是人民依法繳納的稅金！
+              </p>
+            </div>
+            <div class="mt-4 p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 text-xs sm:text-sm font-bold text-[#8a7262]">
+              👉 下一頁來看：小學生買東西索取「統一發票」，竟然也跟納稅有關？
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 7 頁：稅金從哪裡來？又用到哪裡去？（p.91）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="稅金的來源與公共福祉" data-ref="課本 p.91">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 3｜課本 p.91</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🧾 稅金從哪裡來？用到哪裡去？</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#e6f5ed] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#256847]">
+            取之於民，用之於民
+          </span>
+        </div>
+
+        <!-- 稅金流動圖解 -->
+        <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-stretch flex-1 mb-4">
+          <!-- 左：稅金來源 -->
+          <div class="lg:col-span-5 p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col gap-3">
+            <h3 class="text-lg sm:text-xl font-black text-[#4b3629]">📥 稅金的兩大來源</h3>
+            <div class="p-4 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25">
+              <div class="font-black text-[#265f8c] text-base mb-1">1. 國民繳納稅金</div>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium">
+                有<strong>工作收入</strong>（所得稅），或是擁有<strong>汽車、房屋</strong>等財產時，都需要依法繳稅。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25">
+              <div class="font-black text-[#b5372d] text-base mb-1">2. 商家繳納稅金＆統一發票</div>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium">
+                商店做生意也要繳稅！我們買東西拿到的<strong>「統一發票」</strong>，不只是消費憑證，更是<strong>商家向政府繳稅的證明</strong>！
+              </p>
+            </div>
+          </div>
+
+          <!-- 中：箭頭 -->
+          <div class="lg:col-span-1 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-full bg-[#f7cf54] border-[2.5px] border-[#4b3629] flex items-center justify-center font-black text-2xl rotate-90 lg:rotate-0">
+              ➜
+            </div>
+          </div>
+
+          <!-- 右：公共建設與福祉 -->
+          <div class="lg:col-span-5 p-5 rounded-2xl bg-[#e6f5ed] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg sm:text-xl font-black text-[#256847] mb-3">📤 政府規劃運用，增進全民「福祉」</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/20">
+                  <div class="text-xl mb-1">🏫 興建學校</div>
+                  <div class="text-xs sm:text-sm font-bold text-[#8a7262]">保障「受教權」</div>
+                </div>
+                <div class="p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/20">
+                  <div class="text-xl mb-1">🏥 醫療照護</div>
+                  <div class="text-xs sm:text-sm font-bold text-[#8a7262]">保障「健康權」</div>
+                </div>
+                <div class="p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/20">
+                  <div class="text-xl mb-1">🌳 公園綠地</div>
+                  <div class="text-xs sm:text-sm font-bold text-[#8a7262]">提升生活品質</div>
+                </div>
+                <div class="p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/20">
+                  <div class="text-xl mb-1">🚌 交通運輸</div>
+                  <div class="text-xs sm:text-sm font-bold text-[#8a7262]">保障「生活安全」</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 text-xs sm:text-sm font-bold text-[#256847]">
+              ✨ 買東西記得索取發票，就是幫國家抓漏稅、讓公園和學校有經費喔！
+            </div>
+          </div>
+        </div>
+
+        <!-- 想一想 -->
+        <div class="p-3.5 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="font-black text-sm sm:text-base text-[#4b3629]">
+              💬 課本想一想：為什麼憲法要規範人民的基本義務？對國家發展有什麼影響？
+            </div>
+            <div id="ans-p91" class="hidden mt-2 p-2.5 rounded-xl bg-[#fffdf8] border border-[#4b3629]/30 text-sm text-[#256847] font-bold">
+              💡 參考方向：如果大家只享權利、沒人讀書、沒人當兵、沒人繳稅，國家會沒有人才、沒有國防保護、也沒有錢蓋公共設施。履行義務才能讓政府推動公共事務，增進多數人的福祉！
+            </div>
+          </div>
+          <button data-reveal="ans-p91" class="btn-pill shrink-0 px-4 py-2 rounded-xl bg-[#f7cf54] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+            👀 顯示參考答案
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 8 頁：中央與地方政府的架構總覽（p.92–93）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="中央與地方政府的架構" data-ref="課本 p.92–93">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 4｜課本 p.92–93</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🏛️ 中央政府 vs. 地方政府</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#f6eedc] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#4b3629]">
+            分工合作・互相監督
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+          <!-- 中央政府 -->
+          <div class="p-5 rounded-2xl bg-[#fef4cc] border-[2.5px] border-[#4b3629] flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629]">🇹🇼 中央政府</h3>
+              <span class="px-2.5 py-1 rounded-lg bg-[#4b3629] text-[#f7cf54] text-xs font-black">處理全國性公共事務</span>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-[#6d5240] mb-3">
+              包含<strong>「總統府」</strong>以及負責不同專業的<strong>「五院」</strong>：
+            </p>
+            <div class="space-y-2 flex-1">
+              <div class="p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 text-sm sm:text-base">
+                <strong class="text-[#b5372d]">行政院</strong>：全國最高行政機關（規劃政策、編預算、管各部會）
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 text-sm sm:text-base">
+                <strong class="text-[#265f8c]">立法院</strong>：由立法委員組成（制定法律、審查預算、監督行政院）
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 text-sm sm:text-base">
+                <strong class="text-[#256847]">司法院</strong>：掌理各級法院審判與解釋憲法（維護公平正義）
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 text-xs sm:text-sm">
+                  <strong>考試院</strong>：舉辦國家考試、選拔公務人才
+                </div>
+                <div class="p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 text-xs sm:text-sm">
+                  <strong>監察院</strong>：糾舉彈劾失職公務員、審計帳目
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 地方政府 -->
+          <div class="p-5 rounded-2xl bg-[#ebf5fc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xl sm:text-2xl font-black text-[#4b3629]">🏙️ 地方政府</h3>
+                <span class="px-2.5 py-1 rounded-lg bg-[#265f8c] text-white text-xs font-black">貼近在地民眾需求</span>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-[#4b3629] mb-4">
+                每個縣市一樣分成「做事的」和「監督的」兩大機關：
+              </p>
+
+              <div class="space-y-3">
+                <div class="p-4 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]">
+                  <div class="font-black text-[#265f8c] text-base sm:text-lg mb-1">🏢 地方行政機關（如：新北市政府）</div>
+                  <p class="text-sm sm:text-base text-[#4b3629] font-medium">
+                    由<strong>縣市長</strong>領導，負責執行中央制定的政策與法規，並依照在地特色推動建設（例如改善學校周邊人行道、蓋在地公園）。
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]">
+                  <div class="font-black text-[#b5372d] text-base sm:text-lg mb-1">🗣️ 地方立法機關（如：新北市議會）</div>
+                  <p class="text-sm sm:text-base text-[#4b3629] font-medium">
+                    由人民選出的<strong>民意代表（縣市議員）</strong>組成，負責制定地方法規，並<strong>監督</strong>縣市政府有沒有好好做事！
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 p-3 rounded-xl bg-[#fffdf8] border-2 border-[#6aaee0] text-xs sm:text-sm font-black text-[#4b3629]">
+              🔑 記憶口訣：行政機關負責「做事情」，立法機關負責「訂規則＋監督」！
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 9 頁：實戰案例——中央與地方聯手維護「行人路權」（p.92–93）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="中央與地方合作維護行人路權" data-ref="課本 p.92–93">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 4｜實戰拆解 p.92–93</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🚸 中央與地方如何守護「行人路權」？</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#fdf0ee] border-2 border-[#e56256] text-xs sm:text-sm font-black text-[#b5372d]">
+            年均約 400 名行人因車禍身亡
+          </span>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#f6eedc] border-2 border-[#4b3629]/30 text-sm sm:text-base font-bold text-[#4b3629] mb-4">
+          📌 什麼是<strong>行人路權</strong>？就是「走路的人有優先通過馬路的權利」。為了改善問題，中央與地方啟動 5 大關卡聯手出擊：
+        </div>
+
+        <!-- 中央三院 -->
+        <div class="mb-3">
+          <div class="text-xs sm:text-sm font-black text-[#b5372d] mb-2">【中央政府層級】定方向、訂法律、管審判</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-4 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629]">
+              <div class="font-black text-base sm:text-lg text-[#4b3629] mb-1">1️⃣ 行政院</div>
+              <p class="text-xs sm:text-sm text-[#4b3629] font-medium">召集各部會研究、編列預算，提出<strong>「行人優先交通安全」</strong>政策（如違規矯正與講習換照）。</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629]">
+              <div class="font-black text-base sm:text-lg text-[#4b3629] mb-1">2️⃣ 立法院</div>
+              <p class="text-xs sm:text-sm text-[#4b3629] font-medium">因應社會需求，三讀通過<strong>行人優先交通安全法規</strong>，規範中央與地方訂定改善計畫。</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629]">
+              <div class="font-black text-base sm:text-lg text-[#4b3629] mb-1">3️⃣ 司法院</div>
+              <p class="text-xs sm:text-sm text-[#4b3629] font-medium">當汽機車不禮讓行人導致受傷時，所屬<strong>各地法院依法進行審判</strong>、追究責任。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 地方二機關 -->
+        <div class="mb-4">
+          <div class="text-xs sm:text-sm font-black text-[#265f8c] mb-2">【地方政府層級】做設施、盯進度</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-[#ebf5fc] border-2 border-[#4b3629]">
+              <div class="font-black text-base sm:text-lg text-[#4b3629] mb-1">4️⃣ 地方行政機關（縣市政府）</div>
+              <p class="text-xs sm:text-sm text-[#4b3629] font-medium">配合行政院政策，在人潮多的地方（如學校附近）設置<strong>「行人優先區」</strong>、拓寬並改善人行道。</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#ebf5fc] border-2 border-[#4b3629]">
+              <div class="font-black text-base sm:text-lg text-[#4b3629] mb-1">5️⃣ 地方立法機關（縣市議會）</div>
+              <p class="text-xs sm:text-sm text-[#4b3629] font-medium">由當地議員<strong>監督縣市政府</strong>推動行人路權的執行狀況，確保預算真的花在刀口上！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 想一想 -->
+        <div class="mt-auto p-3.5 rounded-2xl bg-[#e6f5ed] border-2 border-[#4b3629] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="font-black text-sm sm:text-base text-[#256847]">
+              💬 課本想一想：為什麼不能只靠中央、也不能只靠地方，一定要一起合作維護行人路權？
+            </div>
+            <div id="ans-p93" class="hidden mt-2 p-2.5 rounded-xl bg-[#fffdf8] border border-[#7ec49f] text-sm text-[#4b3629] font-bold">
+              💡 參考方向：<strong>中央</strong>才能統一全國交通法規與發放大型預算；但每個縣市哪個路口最危險、人行道怎麼畫最安全，只有<strong>地方政府</strong>最了解在地狀況！兩者合作才能真正保護行人。
+            </div>
+          </div>
+          <button data-reveal="ans-p93" class="btn-pill shrink-0 px-4 py-2 rounded-xl bg-[#7ec49f] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+            👀 顯示參考答案
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 10 頁：人民參與促進民主運作（p.94–95 上半）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="人民參與促進民主運作" data-ref="課本 p.94–95">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 5｜課本 p.94–95</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">📢 人民參與，讓民主越變越好</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#fef4cc] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#4b3629]">
+            人民不是只能被動接受！
+          </span>
+        </div>
+
+        <p class="text-base sm:text-lg font-bold text-[#4b3629] mb-5 leading-relaxed">
+          在民主社會裡，政府制定的政策如果一開始不夠完美，人民在<strong>「政策形成前」</strong>與<strong>「政策推動後」</strong>都可以積極發聲、監督政府改進！
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 mb-5">
+          <!-- 階段一：政策形成或調整前 -->
+          <div class="p-6 rounded-2xl bg-[#fef4cc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="inline-block px-3 py-1 rounded-lg bg-[#4b3629] text-[#f7cf54] text-xs sm:text-sm font-black mb-3">
+                階段一｜政策形成或調整前
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629] mb-3">💡 提出建議與呼籲修法</h3>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium leading-relaxed">
+                針對現行制度的不足，社會大眾可以透過媒體、連署或公共討論向政府提出修正意見。
+              </p>
+            </div>
+            <div class="mt-4 p-3.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 text-sm font-bold text-[#4b3629]">
+              👉 舉例：酒駕造成嚴重傷亡頻傳 → 民眾<strong>呼籲加重處罰</strong> → 政府回應民意、評估修正法規。
+            </div>
+          </div>
+
+          <!-- 階段二：政策實施中或推動後 -->
+          <div class="p-6 rounded-2xl bg-[#ebf5fc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="inline-block px-3 py-1 rounded-lg bg-[#265f8c] text-white text-xs sm:text-sm font-black mb-3">
+                階段二｜政策實施與推動後
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629] mb-3">🔎 監督執行與表達訴求</h3>
+              <p class="text-sm sm:text-base text-[#4b3629] font-medium leading-relaxed">
+                政策上路後若發現執行不夠落實，人民可以透過多種合法管道要求政府加強或調整：
+              </p>
+              <ul class="mt-2 space-y-1.5 text-sm sm:text-base font-bold text-[#265f8c] list-disc list-inside">
+                <li>透過合法的<strong>集會遊行</strong>表達訴求</li>
+                <li>向<strong>民意代表</strong>（議員、立委）陳情反映</li>
+                <li>透過政府信箱、公共政策網路參與平臺建言</li>
+              </ul>
+            </div>
+            <div class="mt-4 p-3.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/25 text-sm font-bold text-[#256847]">
+              ✨ 良性循環：人民支持與監督 ⇄ 政府傾聽與改進！
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#f6eedc] border-2 border-[#4b3629]/30 text-sm sm:text-base font-bold text-[#4b3629]">
+          💬 討論時間：如果你發現學校門口斑馬線常常有車不停讓，除了等大人處理，你可以用哪些合法方式表達意見？（寫信給市長信箱、跟老師討論、請家長向里長或議員反映…）
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 11 頁：議題看社會——酒駕的現象、問題與行動（p.94–95 下半）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="議題看社會：酒駕" data-ref="課本 p.94–95">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 5｜議題看社會 p.94–95</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🚗 議題看社會：面對「酒駕」怎麼辦？</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#fdf0ee] border-2 border-[#e56256] text-xs sm:text-sm font-black text-[#b5372d]">
+            現象 ➜ 問題 ➜ 行動
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 mb-4">
+          <!-- 1. 現象：民國 108 年修法前後對照表 -->
+          <div class="lg:col-span-4 p-4 rounded-2xl bg-[#fdf0ee] border-[2.5px] border-[#4b3629] flex flex-col">
+            <div class="inline-block w-fit px-3 py-0.5 rounded-lg bg-[#e56256] text-white text-xs font-black mb-2">1. 現象｜修法加重罰則</div>
+            <p class="text-xs sm:text-sm font-bold text-[#4b3629] mb-3">酒駕害人害己！民國 108 年修法大幅提高罰鍰：</p>
+            <table class="w-full text-xs sm:text-sm bg-[#fffdf8] rounded-xl overflow-hidden border-2 border-[#4b3629] text-center">
+              <thead class="bg-[#4b3629] text-[#f7cf54]">
+                <tr>
+                  <th class="p-2 text-left">違規項目</th>
+                  <th class="p-2">108年前</th>
+                  <th class="p-2">108年後</th>
+                </tr>
+              </thead>
+              <tbody class="font-bold text-[#4b3629] divide-y divide-[#4b3629]/20">
+                <tr>
+                  <td class="p-2 text-left">汽機車酒駕</td>
+                  <td class="p-2 text-[#8a7262]">最高9萬</td>
+                  <td class="p-2 text-[#b5372d]">汽車最高12萬</td>
+                </tr>
+                <tr>
+                  <td class="p-2 text-left">拒絕酒測</td>
+                  <td class="p-2 text-[#8a7262]">9萬元</td>
+                  <td class="p-2 text-[#b5372d]">18萬元</td>
+                </tr>
+                <tr>
+                  <td class="p-2 text-left">同車乘客</td>
+                  <td class="p-2 text-[#8a7262]">無</td>
+                  <td class="p-2 text-[#b5372d]">最高3千元</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 2. 問題：109–113 年肇事件數長條圖 -->
+          <div class="lg:col-span-4 p-4 rounded-2xl bg-[#fef4cc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="inline-block w-fit px-3 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54] text-xs font-black mb-2">2. 問題｜加重罰則就夠了嗎？</div>
+              <p class="text-xs sm:text-sm font-bold text-[#4b3629] mb-3">民國 109–113 年酒後駕車肇事件數（警政署統計）：</p>
+            </div>
+            <!-- 純 CSS 視覺化長條圖 -->
+            <div class="bg-[#fffdf8] p-3 rounded-xl border-2 border-[#4b3629]/25 flex items-end justify-around h-40 gap-2 pt-6">
+              <div class="flex flex-col items-center flex-1 h-full justify-end">
+                <span class="font-display text-[11px] font-bold text-[#b5372d] mb-1">8,893</span>
+                <div class="w-full max-w-[34px] bg-[#e56256] border-2 border-[#4b3629] rounded-t-lg" style="height: 89%"></div>
+                <span class="text-xs font-black mt-1">109</span>
+              </div>
+              <div class="flex flex-col items-center flex-1 h-full justify-end">
+                <span class="font-display text-[11px] font-bold text-[#b5372d] mb-1">8,647</span>
+                <div class="w-full max-w-[34px] bg-[#e56256] border-2 border-[#4b3629] rounded-t-lg" style="height: 86%"></div>
+                <span class="text-xs font-black mt-1">110</span>
+              </div>
+              <div class="flex flex-col items-center flex-1 h-full justify-end">
+                <span class="font-display text-[11px] font-bold text-[#b5372d] mb-1">7,863</span>
+                <div class="w-full max-w-[34px] bg-[#f7cf54] border-2 border-[#4b3629] rounded-t-lg" style="height: 78%"></div>
+                <span class="text-xs font-black mt-1">111</span>
+              </div>
+              <div class="flex flex-col items-center flex-1 h-full justify-end">
+                <span class="font-display text-[11px] font-bold text-[#b5372d] mb-1">7,954</span>
+                <div class="w-full max-w-[34px] bg-[#f7cf54] border-2 border-[#4b3629] rounded-t-lg" style="height: 80%"></div>
+                <span class="text-xs font-black mt-1">112</span>
+              </div>
+              <div class="flex flex-col items-center flex-1 h-full justify-end">
+                <span class="font-display text-[11px] font-bold text-[#256847] mb-1">7,199</span>
+                <div class="w-full max-w-[34px] bg-[#7ec49f] border-2 border-[#4b3629] rounded-t-lg" style="height: 72%"></div>
+                <span class="text-xs font-black mt-1">113</span>
+              </div>
+            </div>
+            <p class="text-xs font-bold text-[#8a7262] mt-2">
+              🔎 觀察：件數雖有減少，但每年仍有 7 千多件，單靠重罰仍無法徹底根除！
+            </p>
+          </div>
+
+          <!-- 3. 行動：政府＋民間＋我們 -->
+          <div class="lg:col-span-4 p-4 rounded-2xl bg-[#e6f5ed] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <div class="inline-block w-fit px-3 py-0.5 rounded-lg bg-[#256847] text-white text-xs font-black mb-2">3. 行動｜多管齊下</div>
+              <ul class="space-y-2 text-xs sm:text-sm font-bold text-[#4b3629] mt-2">
+                <li class="p-2.5 rounded-xl bg-[#fffdf8] border border-[#7ec49f]">👮 <strong>政府</strong>：持續修法＋警方加強路口酒測稽查。</li>
+                <li class="p-2.5 rounded-xl bg-[#fffdf8] border border-[#7ec49f]">🤝 <strong>民間團體</strong>：與政府合作宣導「酒後不開車、找代駕」。</li>
+                <li class="p-2.5 rounded-xl bg-[#fffdf8] border border-[#7ec49f]">👧 <strong>小學生也能做</strong>：提醒身邊長輩喝酒千萬別開車！</li>
+              </ul>
+            </div>
+            <div class="mt-3">
+              <button data-reveal="ans-bike" class="w-full py-2 px-3 rounded-xl bg-[#4b3629] text-[#f7cf54] text-xs sm:text-sm font-black cursor-pointer">
+                🚲 延伸快問：酒後「騎腳踏車」有違法嗎？
+              </button>
+              <div id="ans-bike" class="hidden mt-2 p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#e56256] text-xs sm:text-sm font-black text-[#b5372d]">
+                🚨 有違法！腳踏車屬於「慢車」，酒後騎乘一樣會被罰鍰（1,200～2,400元），拒絕酒測更會罰 4,800 元喔！
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 12 頁：下課前 3 分鐘｜隨堂快篩測驗
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="隨堂觀念快篩測驗" data-ref="總複習">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#256847] tracking-widest">REVIEW｜下課前檢核</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">✅ 本課觀念快篩 3 題</h2>
+          </div>
+          <button id="btn-reset-quiz" class="btn-pill px-4 py-1.5 rounded-xl bg-[#f6eedc] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+            🔄 清除作答紀錄
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+          <!-- 第 1 題 -->
+          <div class="quiz-card p-4 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between" data-answer="B">
+            <div>
+              <span class="font-display text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54]">Q1｜平等與自由</span>
+              <p class="text-sm sm:text-base font-black text-[#4b3629] mt-2 mb-3 leading-snug">
+                下列哪一個做法「最符合」憲法保障的自由與平等精神？
+              </p>
+              <div class="space-y-2 text-xs sm:text-sm font-bold">
+                <button class="quiz-opt w-full text-left p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="A">A. 在網路亂傳同學的假八卦，主張這是言論自由</button>
+                <button class="quiz-opt w-full text-left p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="B">B. 學校為新住民同學開設華語補救教學</button>
+                <button class="quiz-opt w-full text-left p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="C">C. 半夜放鞭炮慶祝宗教活動，不理會鄰居抗議</button>
+              </div>
+            </div>
+            <div class="quiz-feedback hidden mt-3 p-2.5 rounded-xl text-xs sm:text-sm font-bold"></div>
+          </div>
+
+          <!-- 第 2 題 -->
+          <div class="quiz-card p-4 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between" data-answer="C">
+            <div>
+              <span class="font-display text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54]">Q2｜權利與義務</span>
+              <p class="text-sm sm:text-base font-black text-[#4b3629] mt-2 mb-3 leading-snug">
+                關於憲法規定的「義務」，下列哪一項敘述是正確的？
+              </p>
+              <div class="space-y-2 text-xs sm:text-sm font-bold">
+                <button class="quiz-opt w-full text-left p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="A">A. 只有男生要服兵役，女生完全不能當兵</button>
+                <button class="quiz-opt w-full text-left p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="B">B. 接受國民教育只是義務，不是人民的權利</button>
+                <button class="quiz-opt w-full text-left p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="C">C. 索取統一發票也是商家向政府納稅的證明</button>
+              </div>
+            </div>
+            <div class="quiz-feedback hidden mt-3 p-2.5 rounded-xl text-xs sm:text-sm font-bold"></div>
+          </div>
+
+          <!-- 第 3 題 -->
+          <div class="quiz-card p-4 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between" data-answer="A">
+            <div>
+              <span class="font-display text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54]">Q3｜中央與地方</span>
+              <p class="text-sm sm:text-base font-black text-[#4b3629] mt-2 mb-3 leading-snug">
+                在維護「行人路權」的合作中，哪一個機關負責在學校附近設置「行人優先區」？
+              </p>
+              <div class="space-y-2 text-xs sm:text-sm font-bold">
+                <button class="quiz-opt w-full text-left p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="A">A. 地方行政機關（縣市政府）</button>
+                <button class="quiz-opt w-full text-left p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="B">B. 中央司法院（各地法院）</button>
+                <button class="quiz-opt w-full text-left p-2.5 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="C">C. 地方立法機關（縣市議會）</button>
+              </div>
+            </div>
+            <div class="quiz-feedback hidden mt-3 p-2.5 rounded-xl text-xs sm:text-sm font-bold"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== 底部換頁與進度點 ==================== -->
+    <footer class="w-full flex items-center justify-between gap-3 mt-3.5 px-1">
+      <button id="btn-prev" class="btn-pill px-5 py-2.5 rounded-2xl bg-[#fffdf8] text-[#4b3629] font-black text-sm sm:text-base cursor-pointer">
+        ◀ 上一頁
+      </button>
+
+      <div id="slide-dots" class="hidden sm:flex items-center gap-1.5 flex-wrap justify-center"></div>
+
+      <button id="btn-next" class="btn-pill px-5 py-2.5 rounded-2xl bg-[#f7cf54] text-[#4b3629] font-black text-sm sm:text-base cursor-pointer">
+        下一頁 ▶
+      </button>
+    </footer>
+  </main>
+
+  <!-- ==================== 目錄快速跳轉彈窗（取代 alert） ==================== -->
+  <div id="toc-modal" class="hidden fixed inset-0 z-50 bg-[#4b3629]/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="slide-window w-full max-w-2xl max-h-[85dvh] rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-6 py-4 bg-[#4b3629] text-[#f7cf54] flex items-center justify-between">
+        <h3 class="text-lg sm:text-xl font-black">📑 第 2 課簡報目錄（點選直接跳頁）</h3>
+        <button id="btn-toc-close" class="w-9 h-9 rounded-xl bg-[#fffdf8]/15 hover:bg-[#fffdf8]/25 text-white font-black cursor-pointer">✕</button>
+      </div>
+      <div id="toc-list" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#fcf6e8]"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 互動控制腳本 ==================== -->
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      const elCounter = document.getElementById('page-counter');
+      const elTitle = document.getElementById('header-slide-title');
+      const elPageRef = document.getElementById('header-page-ref');
+      const elProgress = document.getElementById('progress-bar');
+      const elDots = document.getElementById('slide-dots');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const tocModal = document.getElementById('toc-modal');
+      const tocList = document.getElementById('toc-list');
+
+      // 1. 建立底部圓點與目錄清單
+      slides.forEach((slide, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'w-3 h-3 rounded-full border-2 border-[#4b3629] transition-all cursor-pointer';
+        dot.title = `第 ${idx + 1} 頁：${slide.dataset.title}`;
+        dot.addEventListener('click', () => goToSlide(idx));
+        elDots.appendChild(dot);
+
+        const tocBtn = document.createElement('button');
+        tocBtn.className = 'text-left p-3 rounded-xl bg-[#fffdf8] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer flex items-center justify-between gap-2';
+        tocBtn.innerHTML = `
+          <div>
+            <div class="font-display text-xs font-bold text-[#8a7262]">P.${idx + 1}｜${slide.dataset.ref || ''}</div>
+            <div class="text-sm font-black text-[#4b3629]">${slide.dataset.title}</div>
+          </div>
+          <span class="text-[#8a7262] font-black">➜</span>
+        `;
+        tocBtn.addEventListener('click', () => {
+          goToSlide(idx);
+          tocModal.classList.add('hidden');
+        });
+        tocList.appendChild(tocBtn);
+      });
+
+      function goToSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        slides[currentIndex].classList.remove('active');
+        currentIndex = index;
+        const activeSlide = slides[currentIndex];
+        activeSlide.classList.add('active');
+        activeSlide.scrollTop = 0;
+
+        elCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+        elTitle.textContent = activeSlide.dataset.title || '';
+        elPageRef.textContent = activeSlide.dataset.ref || '';
+        elProgress.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === totalSlides - 1;
+
+        Array.from(elDots.children).forEach((dot, i) => {
+          if (i === currentIndex) {
+            dot.className = 'w-7 h-3 rounded-full bg-[#4b3629] border-2 border-[#4b3629] transition-all cursor-pointer';
+          } else {
+            dot.className = 'w-3 h-3 rounded-full bg-[#f6eedc] hover:bg-[#f7cf54] border-2 border-[#4b3629] transition-all cursor-pointer';
+          }
+        });
+      }
+
+      btnPrev.addEventListener('click', () => goToSlide(currentIndex - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      // 封面五張地圖卡片快速跳轉
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = parseInt(btn.dataset.jump, 10);
+          if (!isNaN(target)) goToSlide(target);
+        });
+      });
+
+      // 目錄視窗開關
+      document.getElementById('btn-toc').addEventListener('click', () => tocModal.classList.remove('hidden'));
+      document.getElementById('btn-toc-close').addEventListener('click', () => tocModal.classList.add('hidden'));
+      tocModal.addEventListener('click', (e) => {
+        if (e.target === tocModal) tocModal.classList.add('hidden');
+      });
+
+      // 鍵盤左右鍵切換
+      window.addEventListener('keydown', (e) => {
+        if (!tocModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') tocModal.classList.add('hidden');
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') goToSlide(currentIndex + 1);
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') goToSlide(currentIndex - 1);
+      });
+
+      // 大字投影模式切換
+      const btnFont = document.getElementById('btn-font-scale');
+      btnFont.addEventListener('click', () => {
+        document.body.classList.toggle('large-mode');
+        const isLarge = document.body.classList.contains('large-mode');
+        btnFont.textContent = isLarge ? 'A- 還原' : 'A+ 放大';
+      });
+
+      // 全螢幕切換
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (err) { /* iFrame 環境靜默忽略 */ }
+      });
+
+      // 2. 第 2 頁：憲法條文互動解讀器
+      const CLAUSES = {
+        7: {
+          tag: '平等權',
+          orig: '「中華民國人民，無分男女、宗教、種族、階級、黨派，在法律上一律平等。」',
+          plain: '👉 白話文：不管你是誰、信什麼教、家裡有錢沒錢，在法律前面都一樣重要！'
+        },
+        8: {
+          tag: '人身自由',
+          orig: '「人民身體之自由應予保障……非由法院依法定程序，不得審問處罰。」',
+          plain: '👉 白話文：沒有合法理由和程序，警察或政府不能隨便把人抓起來關！'
+        },
+        9: {
+          tag: '不受軍事審判',
+          orig: '「人民除現役軍人外，不受軍事審判。」',
+          plain: '👉 白話文：一般老百姓如果觸犯法律，要由一般普通法院公開審判，不能隨便交給軍隊判刑。'
+        },
+        10: {
+          tag: '居住及遷徙自由',
+          orig: '「人民有居住及遷徙之自由。」',
+          plain: '👉 白話文：你想搬到臺北、高雄還是花蓮住，或是出國旅遊，都可以自己決定！'
+        },
+        11: {
+          tag: '意見與言論自由',
+          orig: '「人民有言論、講學、著作及出版之自由。」',
+          plain: '👉 白話文：可以自由說出自己的看法、寫文章、出書或拍影片，政府不能隨便禁止！'
+        }
+      };
+
+      const clauseDisplay = document.getElementById('clause-display');
+      document.querySelectorAll('.clause-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.clause-tab').forEach(t => t.classList.remove('active-tab'));
+          tab.classList.add('active-tab');
+          const data = CLAUSES[tab.dataset.clause];
+          if (data) {
+            clauseDisplay.innerHTML = `
+              <div class="inline-block w-fit px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54] text-xs font-black mb-2">${data.tag}</div>
+              <p class="text-lg sm:text-xl font-black text-[#4b3629] leading-relaxed mb-2">${data.orig}</p>
+              <p class="text-sm sm:text-base text-[#6d5240] font-bold">${data.plain}</p>
+            `;
+          }
+        });
+      });
+
+      // 3. 通用「想一想」與延伸問題點擊揭曉
+      document.querySelectorAll('[data-reveal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.reveal);
+          if (!target) return;
+          const isHidden = target.classList.toggle('hidden');
+          if (btn.textContent.includes('參考答案') || btn.textContent.includes('討論方向')) {
+            btn.textContent = isHidden ? '👀 顯示參考答案' : '🙈 先收起來';
+          }
+        });
+      });
+
+      // 4. 第 12 頁：隨堂快篩測驗互動
+      const QUIZ_EXPLAIN = {
+        0: '✅ 正解 B！依學生不同需求提供華語補救教學才是實質平等；A 散播假八卦與 C 半夜放鞭炮都侵犯他人權益了！',
+        1: '✅ 正解 C！統一發票能證明商家依法繳稅。A 女生可依意願志願從軍；B 國民教育「既是權利也是義務」。',
+        2: '✅ 正解 A！縣市政府（地方行政機關）負責在地設置行人優先區與改善人行道；市議會負責監督、法院負責審判。'
+      };
+
+      const quizCards = Array.from(document.querySelectorAll('.quiz-card'));
+      quizCards.forEach((card, qIdx) => {
+        const ans = card.dataset.answer;
+        const feedback = card.querySelector('.quiz-feedback');
+        const opts = card.querySelectorAll('.quiz-opt');
+
+        opts.forEach(opt => {
+          opt.addEventListener('click', () => {
+            opts.forEach(o => o.classList.remove('correct', 'wrong'));
+            if (opt.dataset.val === ans) {
+              opt.classList.add('correct');
+              feedback.className = 'quiz-feedback mt-3 p-2.5 rounded-xl bg-[#e6f5ed] border border-[#7ec49f] text-[#256847] text-xs sm:text-sm font-bold';
+              feedback.textContent = QUIZ_EXPLAIN[qIdx];
+            } else {
+              opt.classList.add('wrong');
+              feedback.className = 'quiz-feedback mt-3 p-2.5 rounded-xl bg-[#fdf0ee] border border-[#e56256] text-[#b5372d] text-xs sm:text-sm font-bold';
+              feedback.textContent = '❌ 再想想看喔！提示：回頭對照剛剛上課的紅線原則或分工表～';
+            }
+          });
+        });
+      });
+
+      document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+        quizCards.forEach(card => {
+          card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+          const fb = card.querySelector('.quiz-feedback');
+          fb.className = 'quiz-feedback hidden mt-3 p-2.5 rounded-xl text-xs sm:text-sm font-bold';
+          fb.textContent = '';
+        });
+      });
+
+      // 初始化
+      goToSlide(0);
+    })();
+  </script>
+</body>
+</html>
