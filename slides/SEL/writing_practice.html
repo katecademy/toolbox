@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>社會簡答題滿分攻略｜把「想法」寫成「具體做法」</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入與駕駛艙同步的字體：Noto Sans TC 與 Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       同步上課駕駛艙｜全站色彩、字體與圓角總控台
+       ========================================================================= */
+    :root {
+      /* 1. 底色與墨水字色 */
+      --bg-cream: #fcf6e8;
+      --paper-card: #fffdf8;
+      --paper-soft: #f6eedc;
+      --ink: #4b3629;
+      --ink-muted: #8a7262;
+
+      /* 2. 重點亮色 */
+      --yellow: #f7cf54;
+      --yellow-soft: #fef4cc;
+      --mint: #7ec49f;
+      --mint-deep: #256847;
+      --mint-soft: #eef8f2;
+      --coral: #e56256;
+      --coral-deep: #b8372c;
+      --coral-soft: #fdf0ee;
+      --blue: #6aaee0;
+      --blue-deep: #265f8c;
+      --blue-soft: #eff6fc;
+
+      /* 3. 字體設定 */
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Fredoka', 'Noto Sans TC', sans-serif;
+
+      /* 4. 邊框與陰影 */
+      --border-w: 2.5px;
+      --shadow-pill: 0 5px 0 rgba(75, 54, 41, 0.24);
+      --shadow-window: 8px 8px 0 rgba(75, 54, 41, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* 主投影片視窗框（呼應駕駛艙硬邊陰影與墨線） */
+    .slide-window {
+      background-color: var(--paper-card);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-window);
+    }
+
+    /* 互動按鈕立體壓感 */
+    .btn-pill {
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-pill);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .btn-pill:hover:not(:disabled) {
+      filter: brightness(1.03);
+    }
+    .btn-pill:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(75, 54, 41, 0.24);
+    }
+
+    /* 投影片切換轉場 */
+    .slide {
+      display: none;
+      height: 100%;
+      width: 100%;
+      animation: slideFadeIn 0.26s ease-out;
+    }
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 審題圈選關鍵字特效 */
+    .kw-context {
+      transition: all 0.25s ease;
+      padding: 0 2px;
+      border-radius: 6px;
+    }
+    .kw-core {
+      transition: all 0.25s ease;
+      padding: 0 4px;
+      border-radius: 8px;
+    }
+    .keywords-revealed .kw-context {
+      background-color: var(--yellow-soft);
+      border-bottom: 3px solid var(--yellow);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .keywords-revealed .kw-core {
+      background-color: var(--coral-soft);
+      color: var(--coral-deep);
+      font-weight: 900;
+      outline: 3px solid var(--coral);
+      outline-offset: 2px;
+      padding: 2px 8px;
+    }
+
+    /* 範例【一不＋一做】拆解標示特效 */
+    .part-no, .part-do {
+      transition: all 0.25s ease;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+    .formula-marked .part-no {
+      background-color: var(--coral-soft);
+      color: var(--coral-deep);
+      border-bottom: 3px solid var(--coral);
+      font-weight: 700;
+    }
+    .formula-marked .part-do {
+      background-color: var(--mint-soft);
+      color: var(--mint-deep);
+      border-bottom: 3px solid var(--mint);
+      font-weight: 700;
+    }
+
+    /* 教室大字模式縮放 */
+    body.large-text-mode .slide-content {
+      font-size: 1.12em;
+    }
+
+    /* 自訂暖色捲軸 */
+    .slide-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .slide-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .slide-scroll::-webkit-scrollbar-thumb {
+      background: rgba(75, 54, 41, 0.25);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 頂部進度條與課堂資訊列 ================= -->
+  <header class="w-full bg-[#4b3629] text-[#fffdf8] px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="px-2.5 py-1 rounded-lg bg-[#f7cf54] text-[#4b3629] text-xs sm:text-sm font-black tracking-wider shrink-0">
+        三年級社會科
+      </span>
+      <h1 id="header-slide-title" class="text-sm sm:text-base font-bold truncate text-[#fcf6e8]">
+        社會簡答題滿分攻略
+      </h1>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="page-counter" class="font-display text-xs sm:text-sm font-bold bg-[#fffdf8]/15 text-[#fef4cc] px-3 py-1 rounded-lg border border-[#fffdf8]/25">
+        1 / 8
+      </span>
+      <button id="btn-font" title="放大簡報文字" class="px-2.5 py-1 rounded-lg bg-[#fffdf8]/15 hover:bg-[#fffdf8]/25 text-[#fffdf8] text-xs sm:text-sm font-bold transition cursor-pointer">
+        A+
+      </button>
+      <button id="btn-fullscreen" title="全螢幕投影" class="px-2.5 py-1 rounded-lg bg-[#fffdf8]/15 hover:bg-[#fffdf8]/25 text-[#fffdf8] text-xs sm:text-sm font-bold transition cursor-pointer">
+        ⛶ 全螢幕
+      </button>
+    </div>
+  </header>
+
+  <!-- 細長進度條 -->
+  <div class="w-full h-1.5 bg-[#36251b] shrink-0">
+    <div id="progress-bar" class="h-full bg-[#f7cf54] transition-all duration-300" style="width: 12.5%;"></div>
+  </div>
+
+  <!-- ================= 主簡報舞台 ================= -->
+  <main id="slide-stage" class="flex-1 w-full bg-[#fcf6e8] overflow-hidden relative flex items-center justify-center p-3 sm:p-6">
+    <div class="slide-window w-full max-w-6xl h-full rounded-2xl overflow-hidden relative flex flex-col">
+
+      <!-- =================================================================
+           第 1 頁：封面與學習目標
+           ================================================================= -->
+      <section class="slide active flex-col justify-between bg-[#4b3629] text-[#fffdf8] p-6 sm:p-12 overflow-y-auto slide-scroll" data-title="封面與學習目標">
+        <div class="flex items-center justify-between border-b-2 border-[#fffdf8]/20 pb-4">
+          <span class="text-sm sm:text-base font-bold tracking-widest text-[#f7cf54]">
+            國小三年級社會科・素養簡答題作答攻略
+          </span>
+          <span class="text-xs sm:text-sm text-[#f6eedc]/80 font-medium">
+            審題方法 × 答題結構
+          </span>
+        </div>
+
+        <div class="my-auto py-6 sm:py-8">
+          <div class="inline-block px-4 py-1.5 rounded-xl bg-[#f7cf54] text-[#4b3629] font-black text-sm sm:text-base tracking-wider mb-5">
+            寫作技巧專題
+          </div>
+          <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-wide mb-4 text-[#fffdf8]">
+            社會簡答題滿分攻略
+          </h2>
+          <p class="text-xl sm:text-3xl font-bold text-[#fef4cc] mb-8 sm:mb-10">
+            把「想法」寫成「具體做法」
+          </p>
+
+          <!-- 本課核心目標卡片 -->
+          <div class="bg-[#fffdf8]/10 border-2 border-[#fffdf8]/20 rounded-2xl p-5 sm:p-7">
+            <h3 class="text-base sm:text-lg font-bold text-[#f7cf54] tracking-wider mb-4 flex items-center gap-2">
+              <span class="w-2.5 h-6 bg-[#f7cf54] rounded-sm inline-block"></span>
+              本課核心學習目標
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="bg-[#38271d] rounded-xl p-4 border-2 border-[#fffdf8]/15">
+                <div class="font-display text-[#f7cf54] font-bold text-lg mb-1">01 看懂題目</div>
+                <p class="text-sm sm:text-base text-[#fcf6e8] leading-relaxed">圈出題目真正的要求，分辨「想法」與「做法」。</p>
+              </div>
+              <div class="bg-[#38271d] rounded-xl p-4 border-2 border-[#fffdf8]/15">
+                <div class="font-display text-[#f7cf54] font-bold text-lg mb-1">02 避開地雷</div>
+                <p class="text-sm sm:text-base text-[#fcf6e8] leading-relaxed">認識三種最常見的失分寫法，不再白白被扣分。</p>
+              </div>
+              <div class="bg-[#38271d] rounded-xl p-4 border-2 border-[#fffdf8]/15">
+                <div class="font-display text-[#f7cf54] font-bold text-lg mb-1">03 套用公式</div>
+                <p class="text-sm sm:text-base text-[#fcf6e8] leading-relaxed">學會【一不＋一做】公式，穩穩寫出完整答案。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-xs sm:text-sm text-[#f6eedc]/75 flex justify-between items-center pt-3 border-t border-[#fffdf8]/15">
+          <span>提示：可使用鍵盤「←」「→」或點擊下方按鈕切換投影片</span>
+          <span class="font-bold text-[#f7cf54]">第 1 頁</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 2 頁：審題示範（原題拆解）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-10 overflow-y-auto slide-scroll slide-content" data-title="審題示範（原題拆解）">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#4b3629]/20 pb-4 mb-6">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] uppercase tracking-widest">STEP 1｜先看懂題目在問什麼</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">審題示範：原題拆解</h2>
+          </div>
+          <button id="btn-toggle-keywords" class="btn-pill px-4 py-2 rounded-xl bg-[#f7cf54] text-[#4b3629] font-black text-sm sm:text-base cursor-pointer">
+            🔍 圈出審題關鍵字
+          </button>
+        </div>
+
+        <div id="slide2-exam-box" class="flex-1 flex flex-col justify-center gap-6">
+          <!-- 原題展示框 -->
+          <div class="bg-[#f6eedc] border-[2.5px] border-[#4b3629] rounded-2xl p-6 sm:p-8">
+            <div class="inline-block px-3 py-1 rounded-lg bg-[#4b3629] text-[#fffdf8] text-xs sm:text-sm font-bold mb-4">
+              段考素養例題
+            </div>
+            <p class="text-xl sm:text-3xl font-medium text-[#4b3629] leading-loose tracking-wide">
+              「如果你的班上有同學帶了你沒看過的<span class="kw-context">異國午餐（例如：印尼烤肉串）</span>，或者班上有<span class="kw-context">男生同學非常喜歡穿裙子跳芭蕾舞</span>，請寫出一個『<span class="kw-context">尊重他人、避免歧視</span>』的<span class="kw-core">具體做法</span>。」
+            </p>
+          </div>
+
+          <!-- 審題重點解析 -->
+          <div id="slide2-analysis" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-[#fef4cc] border-2 border-[#4b3629]/25 border-l-8 border-l-[#f7cf54] rounded-xl p-5">
+              <div class="text-sm sm:text-base font-black text-[#4b3629] mb-1">📌 題目給的兩個情境</div>
+              <ul class="text-base sm:text-xl text-[#4b3629] font-bold space-y-1.5 list-disc list-inside">
+                <li>異國飲食文化（印尼烤肉串）</li>
+                <li>性別與興趣差異（男生穿裙子跳芭蕾舞）</li>
+              </ul>
+            </div>
+            <div class="bg-[#fdf0ee] border-2 border-[#4b3629]/25 border-l-8 border-l-[#e56256] rounded-xl p-5">
+              <div class="text-sm sm:text-base font-black text-[#b8372c] mb-1">🎯 題目真正的任務：「具體做法」</div>
+              <p class="text-base sm:text-xl text-[#4b3629] font-bold leading-relaxed">
+                不是問你的<span class="underline decoration-[#e56256] decoration-2">感想</span>，也不是要你<span class="underline decoration-[#e56256] decoration-2">喊口號</span>！<br>
+                你必須寫出「實際上要怎麼做」。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 3 頁：為什麼這題容易被扣分？（NG 答案體檢）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-10 overflow-y-auto slide-scroll slide-content" data-title="NG 答案體檢：常見失分地雷">
+        <div class="border-b-2 border-[#4b3629]/20 pb-4 mb-6">
+          <span class="font-display text-xs sm:text-sm font-bold text-[#b8372c] uppercase tracking-widest">STEP 2｜避開失分陷阱</span>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">為什麼這題容易被扣分？（NG 答案體檢）</h2>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+          <!-- 地雷 1 -->
+          <div class="bg-[#fdf0ee] border-[2.5px] border-[#e56256] rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-lg sm:text-xl font-black text-[#b8372c]">✕ 地雷一：直接抄題目</span>
+                <span class="px-3 py-1 rounded-full bg-[#e56256] text-[#fffdf8] text-xs sm:text-sm font-black">0 分</span>
+              </div>
+              <div class="bg-[#fffdf8] border-2 border-[#e56256]/40 rounded-xl p-4 mb-4">
+                <p class="text-xs font-bold text-[#8a7262] mb-1">常見 NG 寫法：</p>
+                <p class="text-lg sm:text-2xl font-black text-[#b8372c]">「我要尊重他」</p>
+                <p class="text-lg sm:text-2xl font-black text-[#b8372c] mt-1">「不要歧視他」</p>
+              </div>
+            </div>
+            <div class="bg-[#f6eedc] rounded-xl p-3.5 text-sm sm:text-base font-bold text-[#4b3629] leading-relaxed border border-[#4b3629]/15">
+              💡 扣分原因：<br>只是把題目上的字重抄一遍，完全沒有說出「要怎麼做」。
+            </div>
+          </div>
+
+          <!-- 地雷 2 -->
+          <div class="bg-[#fcf6e8] border-[2.5px] border-[#4b3629]/45 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-lg sm:text-xl font-black text-[#4b3629]">✕ 地雷二：太過空泛抽象</span>
+                <span class="px-3 py-1 rounded-full bg-[#4b3629] text-[#fffdf8] text-xs sm:text-sm font-black">扣分</span>
+              </div>
+              <div class="bg-[#fffdf8] border-2 border-[#4b3629]/25 rounded-xl p-4 mb-4">
+                <p class="text-xs font-bold text-[#8a7262] mb-1">常見 NG 寫法：</p>
+                <p class="text-lg sm:text-2xl font-black text-[#4b3629]">「大家都是好朋友」</p>
+                <p class="text-lg sm:text-2xl font-black text-[#4b3629] mt-1">「我們要相親相愛」</p>
+              </div>
+            </div>
+            <div class="bg-[#f6eedc] rounded-xl p-3.5 text-sm sm:text-base font-bold text-[#4b3629] leading-relaxed border border-[#4b3629]/15">
+              💡 扣分原因：<br>像在喊班級口號，改考卷的老師看不出你的「實際行為」。
+            </div>
+          </div>
+
+          <!-- 地雷 3 -->
+          <div class="bg-[#fef4cc]/70 border-[2.5px] border-[#d4a520] rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-lg sm:text-xl font-black text-[#4b3629]">△ 地雷三：只有消極拒絕</span>
+                <span class="px-3 py-1 rounded-full bg-[#f7cf54] text-[#4b3629] border border-[#4b3629]/30 text-xs sm:text-sm font-black">部分給分</span>
+              </div>
+              <div class="bg-[#fffdf8] border-2 border-[#d4a520]/45 rounded-xl p-4 mb-4">
+                <p class="text-xs font-bold text-[#8a7262] mb-1">常見 NG 寫法：</p>
+                <p class="text-lg sm:text-2xl font-black text-[#8c5a00]">「不要笑他」</p>
+                <p class="text-lg sm:text-2xl font-black text-[#8c5a00] mt-1">「不要罵他」</p>
+              </div>
+            </div>
+            <div class="bg-[#f6eedc] rounded-xl p-3.5 text-sm sm:text-base font-bold text-[#4b3629] leading-relaxed border border-[#4b3629]/15">
+              💡 扣分原因：<br>只寫了「不能做什麼」，少寫了「要改做什麼友善行動」。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 4 頁：解題核心心法——什麼是「具體」？
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-10 overflow-y-auto slide-scroll slide-content" data-title="解題核心心法：什麼是「具體」？">
+        <div class="border-b-2 border-[#4b3629]/20 pb-4 mb-6">
+          <span class="font-display text-xs sm:text-sm font-bold text-[#256847] uppercase tracking-widest">STEP 3｜核心觀念與滿分公式</span>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">解題核心心法：什麼是「具體」？</h2>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-center gap-6">
+          <!-- 翻譯機概念圖 -->
+          <div class="bg-[#f6eedc] border-2 border-[#4b3629]/25 rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-center">
+              <div class="px-6 py-4 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 text-[#8a7262] font-black text-xl sm:text-2xl">
+                抽象想法：「尊重」
+              </div>
+              <div class="text-2xl sm:text-3xl font-black text-[#4b3629]">
+                <span class="hidden md:inline">➔ 翻譯成 ➔</span>
+                <span class="md:hidden">⬇ 翻譯成 ⬇</span>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <div class="px-5 py-4 rounded-xl bg-[#eef8f2] border-[2.5px] border-[#7ec49f] text-[#256847] font-black text-lg sm:text-xl">
+                  👀 眼睛看得到的動作
+                </div>
+                <div class="px-5 py-4 rounded-xl bg-[#eff6fc] border-[2.5px] border-[#6aaee0] text-[#265f8c] font-black text-lg sm:text-xl">
+                  👂 耳朵聽得到的對話
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 滿分黃金公式 -->
+          <div class="bg-[#4b3629] text-[#fffdf8] rounded-2xl p-6 sm:p-8 border-[2.5px] border-[#4b3629]">
+            <div class="text-center mb-5">
+              <span class="inline-block px-4 py-1 rounded-full bg-[#f7cf54] text-[#4b3629] text-sm sm:text-base font-black tracking-wider mb-2">
+                滿分黃金公式
+              </span>
+              <h3 class="text-3xl sm:text-5xl font-black tracking-widest text-[#fffdf8]">
+                【 一不 <span class="text-[#f7cf54]">＋</span> 一做 】
+              </h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="bg-[#fffdf8] text-[#4b3629] rounded-xl p-5 border-t-8 border-[#e56256]">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="px-3 py-1 rounded-lg bg-[#e56256] text-[#fffdf8] font-black text-base sm:text-lg">一不</span>
+                  <span class="text-lg sm:text-xl font-black text-[#b8372c]">停止負面行為</span>
+                </div>
+                <p class="text-base sm:text-lg font-medium text-[#4b3629] leading-relaxed">
+                  先寫清楚自己「不做」什麼會傷害對方、讓對方難過的事。
+                </p>
+              </div>
+
+              <div class="bg-[#fffdf8] text-[#4b3629] rounded-xl p-5 border-t-8 border-[#7ec49f]">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="px-3 py-1 rounded-lg bg-[#256847] text-[#fffdf8] font-black text-base sm:text-lg">一做</span>
+                  <span class="text-lg sm:text-xl font-black text-[#256847]">具體正面行為</span>
+                </div>
+                <p class="text-base sm:text-lg font-medium text-[#4b3629] leading-relaxed">
+                  接著寫出自己「改做」什麼友善的動作，或是「說出」什麼禮貌的話。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 5 頁：萬用答題鷹架（救命句型）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-10 overflow-y-auto slide-scroll slide-content" data-title="萬用答題鷹架：兩組救命句型">
+        <div class="border-b-2 border-[#4b3629]/20 pb-4 mb-6">
+          <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] uppercase tracking-widest">STEP 4｜不知道怎麼開頭時直接套用</span>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">萬用答題鷹架（兩組救命句型）</h2>
+        </div>
+
+        <p class="text-base sm:text-xl font-bold text-[#8a7262] mb-6">
+          遇到「多元文化」或「性別尊重」的簡答題，直接把關鍵詞填進格子裡就能完成！
+        </p>
+
+        <div class="flex-1 flex flex-col justify-center gap-6">
+          <!-- 句型 A -->
+          <div class="bg-[#f6eedc] border-[2.5px] border-[#4b3629] rounded-2xl p-6 sm:p-8">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-lg bg-[#4b3629] text-[#f7cf54] font-black text-sm sm:text-base mb-4">
+              句型 A｜稱讚肯定法
+            </div>
+            <div class="text-2xl sm:text-4xl font-black text-[#4b3629] leading-loose flex flex-wrap items-center gap-y-3">
+              <span>我不會</span>
+              <span class="mx-2 px-4 py-1 rounded-xl bg-[#fdf0ee] border-2 border-dashed border-[#e56256] text-[#b8372c] text-lg sm:text-2xl">
+                ＿＿＿（負面行為）
+              </span>
+              <span>，我會稱讚他</span>
+              <span class="mx-2 px-4 py-1 rounded-xl bg-[#eef8f2] border-2 border-dashed border-[#7ec49f] text-[#256847] text-lg sm:text-2xl">
+                ＿＿＿＿＿＿（優點或具體表現）
+              </span>
+              <span>。</span>
+            </div>
+          </div>
+
+          <!-- 句型 B -->
+          <div class="bg-[#f6eedc] border-[2.5px] border-[#265f8c] rounded-2xl p-6 sm:p-8">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-lg bg-[#265f8c] text-[#fffdf8] font-black text-sm sm:text-base mb-4">
+              句型 B｜禮貌提問法
+            </div>
+            <div class="text-2xl sm:text-4xl font-black text-[#4b3629] leading-loose flex flex-wrap items-center gap-y-3">
+              <span>我不會</span>
+              <span class="mx-2 px-4 py-1 rounded-xl bg-[#fdf0ee] border-2 border-dashed border-[#e56256] text-[#b8372c] text-lg sm:text-2xl">
+                ＿＿＿（負面行為）
+              </span>
+              <span>，我會禮貌地問他</span>
+              <span class="mx-2 px-4 py-1 rounded-xl bg-[#eef8f2] border-2 border-dashed border-[#7ec49f] text-[#256847] text-lg sm:text-2xl">
+                ＿＿＿＿＿＿（好奇且友善的問題）
+              </span>
+              <span>。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 6 頁：原題實戰示範（分層範例對照）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-10 overflow-y-auto slide-scroll slide-content" data-title="原題實戰示範（分層範例對照）">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#4b3629]/20 pb-4 mb-5">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#256847] uppercase tracking-widest">STEP 5｜看懂基礎版與進階版怎麼寫</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">原題實戰示範（分層範例對照）</h2>
+          </div>
+          <button id="btn-mark-formula" class="btn-pill px-4 py-2 rounded-xl bg-[#7ec49f] text-[#4b3629] font-black text-sm sm:text-base cursor-pointer">
+            🖍️ 標示【一不＋一做】
+          </button>
+        </div>
+
+        <div id="slide6-examples" class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- 情境一 -->
+          <div class="bg-[#f6eedc] border-[2.5px] border-[#4b3629]/30 rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex items-center gap-2 pb-2 border-b-2 border-[#4b3629]/15">
+              <span class="px-3 py-1 rounded-lg bg-[#4b3629] text-[#f7cf54] text-sm font-black">情境一</span>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629]">異國午餐（印尼烤肉串）</h3>
+            </div>
+
+            <div class="bg-[#fffdf8] border-2 border-[#4b3629]/15 border-l-8 border-l-[#6aaee0] rounded-xl p-4 sm:p-5">
+              <div class="text-xs sm:text-sm font-black text-[#265f8c] mb-2">✔ 基礎達標版（簡潔清楚）</div>
+              <p class="text-lg sm:text-2xl font-medium text-[#4b3629] leading-relaxed">
+                <span class="part-no">不嘲笑他的食物</span>，<span class="part-do">會稱讚他的午餐看起來很好吃</span>。
+              </p>
+            </div>
+
+            <div class="bg-[#fffdf8] border-2 border-[#4b3629]/15 border-l-8 border-l-[#7ec49f] rounded-xl p-4 sm:p-5">
+              <div class="text-xs sm:text-sm font-black text-[#256847] mb-2">★ 進階滿分版（加入具體對話）</div>
+              <p class="text-lg sm:text-2xl font-medium text-[#4b3629] leading-relaxed">
+                <span class="part-no">不會說食物很奇怪</span>，反而<span class="part-do">會禮貌地問他：「這道菜叫什麼名字？味道怎麼樣？」</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- 情境二 -->
+          <div class="bg-[#f6eedc] border-[2.5px] border-[#4b3629]/30 rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex items-center gap-2 pb-2 border-b-2 border-[#4b3629]/15">
+              <span class="px-3 py-1 rounded-lg bg-[#4b3629] text-[#f7cf54] text-sm font-black">情境二</span>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629]">男生穿裙子跳芭蕾舞</h3>
+            </div>
+
+            <div class="bg-[#fffdf8] border-2 border-[#4b3629]/15 border-l-8 border-l-[#6aaee0] rounded-xl p-4 sm:p-5">
+              <div class="text-xs sm:text-sm font-black text-[#265f8c] mb-2">✔ 基礎達標版（簡潔清楚）</div>
+              <p class="text-lg sm:text-2xl font-medium text-[#4b3629] leading-relaxed">
+                <span class="part-no">不取笑他</span>，<span class="part-do">願意看他表演並幫他拍手</span>。
+              </p>
+            </div>
+
+            <div class="bg-[#fffdf8] border-2 border-[#4b3629]/15 border-l-8 border-l-[#7ec49f] rounded-xl p-4 sm:p-5">
+              <div class="text-xs sm:text-sm font-black text-[#256847] mb-2">★ 進階滿分版（加入動作＋稱讚）</div>
+              <p class="text-lg sm:text-2xl font-medium text-[#4b3629] leading-relaxed">
+                <span class="part-no">不會說男生不能穿裙子</span>，反而<span class="part-do">會幫他拍手加油，稱讚他跳舞很厲害</span>。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 7 頁：課堂即時演練（舉一反三，防死背）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-10 overflow-y-auto slide-scroll slide-content" data-title="課堂即時演練（舉一反三）">
+        <div class="border-b-2 border-[#4b3629]/20 pb-4 mb-6">
+          <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] uppercase tracking-widest">STEP 6｜換成新題目，你也寫得出來嗎？</span>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">課堂即時演練：套用【一不＋一做】</h2>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- 練習題 1 -->
+          <div class="bg-[#f6eedc] border-[2.5px] border-[#4b3629]/35 rounded-2xl p-6 flex flex-col justify-between gap-4">
+            <div>
+              <div class="inline-block px-3 py-1 rounded-lg bg-[#f7cf54] text-[#4b3629] border border-[#4b3629]/30 text-sm font-black mb-3">
+                練習題 1｜性別刻板印象
+              </div>
+              <p class="text-xl sm:text-2xl font-black text-[#4b3629] leading-relaxed mb-4">
+                班上有女生喜歡剪超短髮、下課喜歡玩機器人。
+              </p>
+              <p class="text-base sm:text-lg font-bold text-[#8a7262]">
+                請用【一不＋一做】，說出或寫出一個尊重她的具體做法：
+              </p>
+            </div>
+
+            <div>
+              <button type="button" class="toggle-hint-btn btn-pill w-full py-2.5 px-4 rounded-xl bg-[#fffdf8] text-[#4b3629] font-black text-sm sm:text-base cursor-pointer" data-target="hint-1">
+                💡 顯示老師參考方向
+              </button>
+              <div id="hint-1" class="hidden mt-3 p-4 rounded-xl bg-[#eef8f2] border-2 border-[#7ec49f] text-sm sm:text-base text-[#4b3629] leading-relaxed">
+                <span class="font-black text-[#b8372c]">一不：</span>不會笑她像男生、不說女生不能玩機器人。<br>
+                <span class="font-black text-[#256847]">一做：</span>稱讚她的短髮很俐落，或禮貌問她能不能一起組裝機器人。
+              </div>
+            </div>
+          </div>
+
+          <!-- 練習題 2 -->
+          <div class="bg-[#f6eedc] border-[2.5px] border-[#4b3629]/35 rounded-2xl p-6 flex flex-col justify-between gap-4">
+            <div>
+              <div class="inline-block px-3 py-1 rounded-lg bg-[#6aaee0] text-[#fffdf8] text-sm font-black mb-3">
+                練習題 2｜語言文化差異
+              </div>
+              <p class="text-xl sm:text-2xl font-black text-[#4b3629] leading-relaxed mb-4">
+                同學在家裡習慣講台語或原住民族語，在學校不小心說出口。
+              </p>
+              <p class="text-base sm:text-lg font-bold text-[#8a7262]">
+                請用【一不＋一做】，說出或寫出一個尊重他的具體做法：
+              </p>
+            </div>
+
+            <div>
+              <button type="button" class="toggle-hint-btn btn-pill w-full py-2.5 px-4 rounded-xl bg-[#fffdf8] text-[#4b3629] font-black text-sm sm:text-base cursor-pointer" data-target="hint-2">
+                💡 顯示老師參考方向
+              </button>
+              <div id="hint-2" class="hidden mt-3 p-4 rounded-xl bg-[#eef8f2] border-2 border-[#7ec49f] text-sm sm:text-base text-[#4b3629] leading-relaxed">
+                <span class="font-black text-[#b8372c]">一不：</span>不模仿嘲笑他的口音、不說聽不懂很奇怪。<br>
+                <span class="font-black text-[#256847]">一做：</span>禮貌地問他那句話是什麼意思，並稱讚他會講多種語言很厲害。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 8 頁：交卷前自我檢查清單（3 步驟）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-10 overflow-y-auto slide-scroll slide-content" data-title="交卷前自我檢查清單（3 步驟）">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#4b3629]/20 pb-4 mb-6">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] uppercase tracking-widest">FINAL CHECK｜考試必勝最後一關</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">交卷前自我檢查清單（3 步驟）</h2>
+          </div>
+          <button id="btn-reset-checks" class="px-3.5 py-2 rounded-xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629]/30 text-[#4b3629] font-bold text-xs sm:text-sm transition cursor-pointer">
+            ↺ 重設勾選
+          </button>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-center gap-4">
+          <!-- 檢查項目 1 -->
+          <button type="button" class="check-item w-full text-left p-5 sm:p-6 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc]/70 border-[2.5px] border-[#4b3629]/35 transition flex items-start gap-4 cursor-pointer">
+            <span class="check-box w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-[2.5px] border-[#4b3629] bg-[#fffdf8] flex items-center justify-center text-xl sm:text-2xl font-black text-[#fffdf8] shrink-0 mt-0.5">
+              ✓
+            </span>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-[#8a7262] mb-1">檢查步驟 1｜避開零分地雷</div>
+              <p class="text-xl sm:text-2xl font-black text-[#4b3629] leading-snug">
+                我有沒有不小心「只抄題目裡的字」？
+              </p>
+            </div>
+          </button>
+
+          <!-- 檢查項目 2 -->
+          <button type="button" class="check-item w-full text-left p-5 sm:p-6 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc]/70 border-[2.5px] border-[#4b3629]/35 transition flex items-start gap-4 cursor-pointer">
+            <span class="check-box w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-[2.5px] border-[#4b3629] bg-[#fffdf8] flex items-center justify-center text-xl sm:text-2xl font-black text-[#fffdf8] shrink-0 mt-0.5">
+              ✓
+            </span>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-[#8a7262] mb-1">檢查步驟 2｜確認夠不夠具體</div>
+              <p class="text-xl sm:text-2xl font-black text-[#4b3629] leading-snug">
+                我寫的答案，別人「看得到動作」或「聽得到對話」嗎？
+              </p>
+            </div>
+          </button>
+
+          <!-- 檢查項目 3 -->
+          <button type="button" class="check-item w-full text-left p-5 sm:p-6 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc]/70 border-[2.5px] border-[#4b3629]/35 transition flex items-start gap-4 cursor-pointer">
+            <span class="check-box w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-[2.5px] border-[#4b3629] bg-[#fffdf8] flex items-center justify-center text-xl sm:text-2xl font-black text-[#fffdf8] shrink-0 mt-0.5">
+              ✓
+            </span>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-[#8a7262] mb-1">檢查步驟 3｜核對滿分公式</div>
+              <p class="text-xl sm:text-2xl font-black text-[#4b3629] leading-snug">
+                我有沒有把「不做的事」和「要做的事」寫完整？
+              </p>
+              <p class="text-sm sm:text-base font-bold text-[#256847] mt-1.5">
+                ※ 貼心提醒：不會寫的國字可以寫注音，重點是句子要通順、意思要清楚！
+              </p>
+            </div>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= 底部導覽控制列 ================= -->
+  <footer class="w-full bg-[#4b3629] text-[#fffdf8] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
+    <button id="btn-prev" class="px-4 sm:px-5 py-2 rounded-xl bg-[#fffdf8]/15 hover:bg-[#fffdf8]/25 disabled:opacity-35 disabled:cursor-not-allowed font-bold text-sm sm:text-base transition cursor-pointer">
+      ◀ 上一頁
+    </button>
+
+    <!-- 頁碼快速跳轉圓點 -->
+    <div id="slide-dots" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1"></div>
+
+    <button id="btn-next" class="px-4 sm:px-5 py-2 rounded-xl bg-[#f7cf54] hover:brightness-105 text-[#4b3629] disabled:opacity-35 disabled:cursor-not-allowed font-black text-sm sm:text-base transition cursor-pointer">
+      下一頁 ▶
+    </button>
+  </footer>
+
+  <!-- ================= 簡報控制腳本 ================= -->
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      const elTitle = document.getElementById('header-slide-title');
+      const elCounter = document.getElementById('page-counter');
+      const elProgress = document.getElementById('progress-bar');
+      const elDots = document.getElementById('slide-dots');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnFont = document.getElementById('btn-font');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+
+      // 1. 建立底部頁碼按鈕
+      slides.forEach((slide, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'font-display w-8 h-8 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center';
+        dot.textContent = idx + 1;
+        dot.setAttribute('aria-label', `前往第 ${idx + 1} 頁`);
+        dot.addEventListener('click', () => goToSlide(idx));
+        elDots.appendChild(dot);
+      });
+
+      const dotButtons = Array.from(elDots.children);
+
+      // 2. 切換投影片核心函式
+      function goToSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        slides[currentIndex].classList.remove('active');
+        currentIndex = index;
+        slides[currentIndex].classList.add('active');
+        slides[currentIndex].scrollTop = 0;
+
+        // 更新頂部資訊與進度條
+        const title = slides[currentIndex].getAttribute('data-title') || '';
+        elTitle.textContent = title;
+        elCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+        elProgress.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+        // 更新按鈕狀態
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === totalSlides - 1;
+
+        // 更新頁碼指示燈（套用駕駛艙墨褐＋暖黃配色）
+        dotButtons.forEach((dot, i) => {
+          if (i === currentIndex) {
+            dot.className = 'font-display w-8 h-8 rounded-lg text-xs sm:text-sm font-black bg-[#f7cf54] text-[#4b3629] transition cursor-pointer flex items-center justify-center shadow';
+          } else {
+            dot.className = 'font-display w-8 h-8 rounded-lg text-xs sm:text-sm font-bold bg-[#fffdf8]/15 hover:bg-[#fffdf8]/25 text-[#f6eedc] transition cursor-pointer flex items-center justify-center';
+          }
+        });
+      }
+
+      btnPrev.addEventListener('click', () => goToSlide(currentIndex - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      // 3. 鍵盤左右鍵／空白鍵翻頁支援
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON' && e.key === ' ') return;
+          e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentIndex - 1);
+        } else if (e.key === 'Home') {
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          goToSlide(totalSlides - 1);
+        }
+      });
+
+      // 4. 觸控平板左右滑動翻頁支援
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const stage = document.getElementById('slide-stage');
+      stage.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goToSlide(currentIndex + 1);
+          else goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      // 5. 大字模式與全螢幕切換
+      let isLargeText = false;
+      btnFont.addEventListener('click', () => {
+        isLargeText = !isLargeText;
+        document.body.classList.toggle('large-text-mode', isLargeText);
+        btnFont.textContent = isLargeText ? 'A-' : 'A+';
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (err) {
+          // 部分內嵌環境不支援全螢幕時靜默略過
+        }
+      });
+
+      // 6. 第 2 頁：一鍵圈出審題關鍵字
+      const btnKeywords = document.getElementById('btn-toggle-keywords');
+      const slide2Box = document.getElementById('slide2-exam-box');
+      let kwRevealed = false;
+      btnKeywords.addEventListener('click', () => {
+        kwRevealed = !kwRevealed;
+        slide2Box.classList.toggle('keywords-revealed', kwRevealed);
+        btnKeywords.textContent = kwRevealed ? '↺ 還原原題' : '🔍 圈出審題關鍵字';
+      });
+
+      // 7. 第 6 頁：一鍵標示範例中的【一不＋一做】
+      const btnMarkFormula = document.getElementById('btn-mark-formula');
+      const slide6Box = document.getElementById('slide6-examples');
+      let formulaMarked = false;
+      btnMarkFormula.addEventListener('click', () => {
+        formulaMarked = !formulaMarked;
+        slide6Box.classList.toggle('formula-marked', formulaMarked);
+        btnMarkFormula.textContent = formulaMarked ? '↺ 隱藏公式標示' : '🖍️ 標示【一不＋一做】';
+      });
+
+      // 8. 第 7 頁：練習題參考方向展開／收合
+      document.querySelectorAll('.toggle-hint-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-target');
+          const hintBox = document.getElementById(targetId);
+          if (!hintBox) return;
+          const isHidden = hintBox.classList.toggle('hidden');
+          btn.textContent = isHidden ? '💡 顯示老師參考方向' : '▲ 隱藏參考方向';
+        });
+      });
+
+      // 9. 第 8 頁：交卷前自我檢查清單互動勾選
+      const checkItems = document.querySelectorAll('.check-item');
+      checkItems.forEach(item => {
+        item.addEventListener('click', () => {
+          const checked = item.classList.toggle('is-checked');
+          const box = item.querySelector('.check-box');
+          if (checked) {
+            item.classList.remove('bg-[#f6eedc]', 'border-[#4b3629]/35');
+            item.classList.add('bg-[#eef8f2]', 'border-[#7ec49f]');
+            box.classList.remove('bg-[#fffdf8]', 'border-[#4b3629]');
+            box.classList.add('bg-[#256847]', 'border-[#256847]');
+          } else {
+            item.classList.add('bg-[#f6eedc]', 'border-[#4b3629]/35');
+            item.classList.remove('bg-[#eef8f2]', 'border-[#7ec49f]');
+            box.classList.add('bg-[#fffdf8]', 'border-[#4b3629]');
+            box.classList.remove('bg-[#256847]', 'border-[#256847]');
+          }
+        });
+      });
+
+      document.getElementById('btn-reset-checks').addEventListener('click', () => {
+        checkItems.forEach(item => {
+          if (item.classList.contains('is-checked')) item.click();
+        });
+      });
+
+      // 初始化第一頁
+      goToSlide(0);
+    })();
+  </script>
+</body>
+</html>
