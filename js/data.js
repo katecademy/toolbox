@@ -69,7 +69,7 @@ const TOOLS_DATA = [
     status: 'ready'
   },
    {
-    id: 'child_rights_rpg',
+    id: 'child_rights_rpg_games',
     icon: '👧',
     title: '兒童權利',
     desc: '待補',
@@ -78,7 +78,7 @@ const TOOLS_DATA = [
     status: 'ready'
   },
    {
-    id: 'illiteracy_rpg',
+    id: 'illiteracy_rpg_games',
     icon: '📝',
     title: '文盲體驗',
     desc: '待補',
@@ -87,7 +87,7 @@ const TOOLS_DATA = [
     status: 'ready'
   },
    {
-    id: 'precipitation_types',
+    id: 'precipitation_types_games',
     icon: '☔️',
     title: '降雨製造機',
     desc: '三種主要降水類型互動動畫。',
@@ -96,7 +96,7 @@ const TOOLS_DATA = [
     status: 'ready'
   },
    {
-    id: 'stock_simulator_game',
+    id: 'stock_simulator_games',
     icon: '📈',
     title: '股票交易模擬器',
     desc: '待補',
@@ -106,7 +106,7 @@ const TOOLS_DATA = [
   },
    {
     id: 'social_norms_slides',
-    icon: '⚖️',
+    icon: '🎤',
     title: '簡報｜社會規範',
     desc: '說明待新增',
     url: './slides/civics/social_norms/',
@@ -114,17 +114,17 @@ const TOOLS_DATA = [
     status: 'ready'
   },
     {
-    id: 'respect_others',
-    icon: '⚖️',
-    title: '習作',
+    id: 'respect_unique_work_slides',
+    icon: '🎤',
+    title: '習作｜尊重他人題目',
     desc: '說明待新增',
     url: './slides/SEL/respect_unique_work/',
     tags: ['簡報', '公民'],
     status: 'ready'
   },
    {
-    id: 'privacy',
-    icon: '⚖️',
+    id: 'privacy_rights_slides',
+    icon: '🎤',
     title: '隱私',
     desc: '說明待新增',
     url: './slides/civics/privacy_rights/',
@@ -132,21 +132,12 @@ const TOOLS_DATA = [
     status: 'ready'
   },
     {
-    id: 'tribal_theater',
-    icon: '⚖️',
+    id: 'tribal_theater_slides',
+    icon: '🎤',
     title: '社會契約劇場',
     desc: '說明待新增',
     url: './slides/civics/tribal_theater/',
-    tags: ['簡報', '公民'],
-    status: 'ready'
-  },
-  {
-    id: 'classroom-point-gacha',
-    icon: '🎁',
-    title: '抽獎機',
-    desc: '集滿15點可抽獎，具備本機暫存功能，重新整理不消失。',
-    url: './tools/point_gacha/',
-    tags: ['抽籤', '集點', '抽獎', '積分'],
+    tags: ['簡報', '歷史', '公民'],
     status: 'ready'
   },
   {
