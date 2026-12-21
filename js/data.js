@@ -145,11 +145,19 @@ const TOOLS_DATA = [
     icon: '🎤',
     title: '寫問答題訣竅｜尊重',
     desc: '說明待新增',
-    url: './slides/SEL/writing_practice/index.html',
+    url: './slides/SEL/writing_practice/',
     tags: ['簡報', '歷史', '公民'],
     status: 'ready'
   },
-   
+   {
+    id: 'constitution_slides',
+    icon: '🎤',
+    title: '憲法',
+    desc: '說明待新增',
+    url: './slides/civics/constitution/',
+    tags: ['簡報', '歷史', '公民'],
+    status: 'ready'
+  },
   {
     id: 'coming-soon-slot',
     icon: '🛠️',
