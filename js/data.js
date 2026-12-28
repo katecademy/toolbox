@@ -131,6 +131,16 @@ const TOOLS_DATA = [
     tags: ['簡報', '公民'],
     status: 'ready'
   },
+     {
+    id: 'privacy_rights_slides',
+    icon: '🎤',
+    title: '隱私',
+    desc: '說明待新增',
+    url: './slides/SEL/bully/',
+    tags: ['簡報', '公民'],
+    status: 'ready'
+  },
+   
     {
     id: 'tribal_theater_slides',
     icon: '🎤',
