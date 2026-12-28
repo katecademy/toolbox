@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>這算不算「霸凌」？｜三年級人際與反霸凌課</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入駕駛艙指定字體：Noto Sans TC 與 Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- 載入 Font Awesome 圖示 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    /* =========================================================================
+       全站色彩、字體與圓角總控台（100% 對齊上課駕駛艙風格）
+       ========================================================================= */
+    :root {
+      --bg-cream: #fcf6e8;
+      --paper-card: #fffdf8;
+      --paper-soft: #f6eedc;
+      --ink: #4b3629;
+      --ink-muted: #8a7262;
+
+      --yellow: #f7cf54;
+      --yellow-soft: #fef4cc;
+      --mint: #7ec49f;
+      --mint-soft: #e6f5ed;
+      --coral: #e56256;
+      --coral-soft: #fdf0ee;
+      --blue: #6aaee0;
+      --blue-soft: #ebf5fc;
+
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Fredoka', 'Noto Sans TC', sans-serif;
+
+      --border-w: 2.5px;
+      --shadow-pill: 0 5px 0 rgba(75, 54, 41, 0.24);
+      --shadow-window: 8px 8px 0 rgba(75, 54, 41, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(rgba(75, 54, 41, 0.08) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* 主簡報紙卡舞台 */
+    .slide-window {
+      background-color: var(--paper-card);
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-window);
+    }
+
+    /* 駕駛艙硬邊按鈕 */
+    .btn-pill {
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-pill);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .btn-pill:hover:not(:disabled) {
+      filter: brightness(1.03);
+    }
+    .btn-pill:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(75, 54, 41, 0.24);
+    }
+    .btn-pill:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* 投影片切換動畫 */
+    .slide {
+      display: none;
+      animation: slideFadeIn 0.25s ease-out;
+    }
+    .slide.active {
+      display: flex;
+    }
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 大字投影模式 */
+    body.large-mode .slide-content {
+      font-size: 1.16em;
+    }
+
+    /* 細緻捲軸 */
+    .slide-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+    .slide-scroll::-webkit-scrollbar-track {
+      background: var(--paper-soft);
+      border-radius: 99px;
+    }
+    .slide-scroll::-webkit-scrollbar-thumb {
+      background: #c7b49e;
+      border-radius: 99px;
+    }
+
+    /* 四階段光譜卡片選中效果 */
+    .spectrum-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .spectrum-card.selected {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 0 rgba(75, 54, 41, 0.28);
+    }
+
+    /* 互動測驗選項 */
+    .quiz-opt {
+      transition: all 0.15s ease;
+    }
+    .quiz-opt:hover {
+      background-color: var(--yellow-soft);
+    }
+    .quiz-opt.correct {
+      background-color: var(--mint-soft);
+      border-color: #256847;
+      color: #1c4f36;
+    }
+    .quiz-opt.wrong {
+      background-color: var(--coral-soft);
+      border-color: var(--coral);
+      color: #9e2d24;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh] p-2 sm:p-4 md:p-5">
+
+  <!-- ==================== 頂部導覽與控場工具列 ==================== -->
+  <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 mb-3">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <span class="px-3 py-1 rounded-xl bg-[#4b3629] text-[#f7cf54] text-xs sm:text-sm font-black tracking-wider border-2 border-[#4b3629]">
+        三年級人際與反霸凌課
+      </span>
+      <span id="header-slide-title" class="text-sm sm:text-base font-black text-[#4b3629] hidden sm:inline">
+        這算不算「霸凌」？
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-toc" title="快速跳轉章節" class="btn-pill px-3 py-1.5 rounded-xl bg-[#fef4cc] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+        📑 目錄
+      </button>
+      <button id="btn-font-scale" title="切換大字投影模式" class="btn-pill px-3 py-1.5 rounded-xl bg-[#fffdf8] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+        A+ 放大
+      </button>
+      <button id="btn-fullscreen" title="切換全螢幕投影" class="btn-pill px-3 py-1.5 rounded-xl bg-[#fffdf8] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+        ⛶ 全螢幕
+      </button>
+      <span id="page-counter" class="font-display px-3 py-1.5 rounded-xl bg-[#4b3629] text-[#fffdf8] text-xs sm:text-sm font-bold tracking-wider">
+        1 / 12
+      </span>
+    </div>
+  </header>
+
+  <!-- ==================== 主簡報舞台容器 ==================== -->
+  <main class="w-full max-w-6xl mx-auto flex-1 flex flex-col">
+    <div id="slide-stage" class="slide-window relative flex-1 rounded-3xl overflow-hidden flex flex-col min-h-[540px] md:min-h-[600px]">
+
+      <!-- 頂部進度條 -->
+      <div class="w-full h-2.5 bg-[#f6eedc] border-b-2 border-[#4b3629]/20">
+        <div id="progress-bar" class="h-full bg-[#f7cf54] transition-all duration-300" style="width: 8.33%"></div>
+      </div>
+
+      <!-- =================================================================
+           第 1 頁：封面與學習地圖
+           ================================================================= -->
+      <section class="slide active flex-col justify-between p-6 sm:p-10 overflow-y-auto slide-scroll slide-content" data-title="封面：這算不算霸凌？">
+        <div class="flex items-center justify-between border-b-2 border-[#4b3629]/20 pb-3">
+          <span class="font-display text-xs sm:text-sm font-bold tracking-widest text-[#8a7262] uppercase">GRADE 3 • KINDNESS &amp; BOUNDARIES</span>
+          <span class="px-3 py-1 rounded-full bg-[#fef4cc] border-2 border-[#4b3629] text-xs font-black text-[#4b3629]">
+            友善校園小偵探
+          </span>
+        </div>
+
+        <div class="my-auto py-5">
+          <div class="inline-block px-4 py-1.5 rounded-xl bg-[#f7cf54] border-2 border-[#4b3629] text-[#4b3629] font-black text-sm sm:text-base mb-4">
+            🔍 三年級生活與人際課
+          </div>
+          <h1 class="text-4xl sm:text-6xl font-black text-[#4b3629] leading-tight tracking-tight mb-4">
+            這算不算<span class="text-[#b5382c] underline decoration-[#f7cf54] decoration-[8px] underline-offset-4">「霸凌」</span>？
+          </h1>
+          <p class="text-lg sm:text-2xl text-[#8a7262] font-bold mb-7 max-w-3xl leading-relaxed">
+            用生活裡常遇到的故事，分清楚：<strong>不小心</strong>、<strong>吵架衝突</strong>、<strong>不禮貌</strong>與<strong>真正的霸凌</strong>！
+          </p>
+
+          <!-- 四大單元快速跳轉卡 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <button data-jump="2" class="text-left p-4 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer">
+              <div class="font-display text-xs font-bold text-[#8a7262]">PART 1</div>
+              <div class="text-lg font-black text-[#4b3629] mt-1">🚦 四種狀況</div>
+              <p class="text-xs sm:text-sm text-[#8a7262] font-medium mt-1">不是每次生氣都叫霸凌</p>
+            </button>
+            <button data-jump="3" class="text-left p-4 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer">
+              <div class="font-display text-xs font-bold text-[#8a7262]">PART 2</div>
+              <div class="text-lg font-black text-[#4b3629] mt-1">📏 判斷三把尺</div>
+              <p class="text-xs sm:text-sm text-[#8a7262] font-medium mt-1">故意、重複、以強欺弱</p>
+            </button>
+            <button data-jump="4" class="text-left p-4 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer">
+              <div class="font-display text-xs font-bold text-[#8a7262]">PART 3</div>
+              <div class="text-lg font-black text-[#4b3629] mt-1">🕵️ 四大生活例子</div>
+              <p class="text-xs sm:text-sm text-[#8a7262] font-medium mt-1">碰撞、綽號、排擠、文具</p>
+            </button>
+            <button data-jump="10" class="text-left p-4 rounded-2xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer">
+              <div class="font-display text-xs font-bold text-[#8a7262]">PART 4</div>
+              <div class="text-lg font-black text-[#4b3629] mt-1">🛡️ 保護自己四步驟</div>
+              <p class="text-xs sm:text-sm text-[#8a7262] font-medium mt-1">遇到欺負怎麼勇敢求助</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#8a7262] font-bold pt-3 border-t-2 border-[#4b3629]/15">
+          <span>💡 老師小提示：點上方四張卡片可直接跳頁，或按鍵盤 ← / → 切換</span>
+          <span>支援滑鼠點擊與觸控滑動</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 2 頁：破冰提問——教室裡常聽到的這句話
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-10 overflow-y-auto slide-scroll slide-content" data-title="教室裡常聽到的這句話">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-6">
+          <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">WARM UP｜先來聊聊</span>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🗣️ 教室裡常聽到的這句話</h2>
+        </div>
+
+        <div class="flex-1 flex flex-col items-center justify-center text-center gap-6">
+          <div class="p-7 sm:p-10 rounded-3xl bg-[#fdf0ee] border-[3px] border-[#e56256] max-w-3xl w-full shadow-sm">
+            <p class="text-4xl sm:text-6xl font-black text-[#b5382c] leading-tight">
+              「老師，他霸凌我！」
+            </p>
+          </div>
+
+          <p class="text-xl sm:text-3xl font-black text-[#4b3629] max-w-2xl leading-relaxed">
+            只要有人讓你不開心、不小心碰到你，或是跟你吵架，<br class="hidden sm:inline">就叫做「霸凌」嗎？
+          </p>
+
+          <button data-reveal="warmup-note" class="btn-pill px-6 py-3 rounded-2xl bg-[#f7cf54] text-[#4b3629] font-black text-base sm:text-lg cursor-pointer">
+            💭 聽聽老師怎麼說
+          </button>
+
+          <div id="warmup-note" class="hidden max-w-2xl p-5 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] text-left text-base sm:text-lg font-bold text-[#4b3629] leading-relaxed">
+            🌟 <strong>「霸凌」是一個非常嚴重、會讓人每天都好害怕的詞！</strong><br>
+            如果把「不小心撞到」或「吵架」都喊成霸凌，我們反而會忘記怎麼解決小衝突，也可能不小心傷害到只是犯了小錯的同學喔！
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 3 頁：先分清楚四種不同狀況（可點擊互動光譜）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="先分清楚四種不同狀況">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 1｜情緒與衝突光譜</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🚦 先分清楚四種不同狀況</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#fef4cc] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#4b3629]">
+            👇 點選任一張卡片看詳細例子
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+          <button class="spectrum-card selected text-left p-5 rounded-2xl bg-[#e6f5ed] border-[2.5px] border-[#4b3629] cursor-pointer" data-spec="1">
+            <div class="w-12 h-12 rounded-2xl bg-[#7ec49f] border-2 border-[#4b3629] flex items-center justify-center font-display text-2xl font-bold text-[#4b3629] mb-3">1</div>
+            <div class="text-xl sm:text-2xl font-black text-[#256847]">不小心</div>
+            <p class="text-sm sm:text-base font-bold text-[#4b3629]/80 mt-1">沒有故意的小意外</p>
+          </button>
+
+          <button class="spectrum-card text-left p-5 rounded-2xl bg-[#ebf5fc] border-[2.5px] border-[#4b3629] cursor-pointer" data-spec="2">
+            <div class="w-12 h-12 rounded-2xl bg-[#6aaee0] border-2 border-[#4b3629] flex items-center justify-center font-display text-2xl font-bold text-[#4b3629] mb-3">2</div>
+            <div class="text-xl sm:text-2xl font-black text-[#255d87]">吵架衝突</div>
+            <p class="text-sm sm:text-base font-bold text-[#4b3629]/80 mt-1">兩邊意見不一樣</p>
+          </button>
+
+          <button class="spectrum-card text-left p-5 rounded-2xl bg-[#fef4cc] border-[2.5px] border-[#4b3629] cursor-pointer" data-spec="3">
+            <div class="w-12 h-12 rounded-2xl bg-[#f7cf54] border-2 border-[#4b3629] flex items-center justify-center font-display text-2xl font-bold text-[#4b3629] mb-3">3</div>
+            <div class="text-xl sm:text-2xl font-black text-[#8c5a00]">單次不禮貌</div>
+            <p class="text-sm sm:text-base font-bold text-[#4b3629]/80 mt-1">開過頭的壞玩笑</p>
+          </button>
+
+          <button class="spectrum-card text-left p-5 rounded-2xl bg-[#fdf0ee] border-[2.5px] border-[#4b3629] cursor-pointer" data-spec="4">
+            <div class="w-12 h-12 rounded-2xl bg-[#e56256] border-2 border-[#4b3629] flex items-center justify-center font-display text-2xl font-bold text-[#fffdf8] mb-3">4</div>
+            <div class="text-xl sm:text-2xl font-black text-[#b5382c]">真正霸凌</div>
+            <p class="text-sm sm:text-base font-bold text-[#4b3629]/80 mt-1">故意又一直欺負</p>
+          </button>
+        </div>
+
+        <!-- 互動說明白板 -->
+        <div id="spectrum-detail" class="mt-auto p-6 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] min-h-[165px] flex flex-col justify-center">
+          <div class="inline-block w-fit px-3 py-1 rounded-lg bg-[#7ec49f] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#4b3629] mb-2">
+            狀況 1｜不小心（不是霸凌）
+          </div>
+          <p class="text-lg sm:text-2xl font-black text-[#4b3629] mb-1">
+            例如：下課轉身太快，手肘不小心撞到後面同學的鼻子。
+          </p>
+          <p class="text-base sm:text-lg font-bold text-[#6e5646]">
+            👉 處理方式：趕快說「對不起，你有沒有怎麼樣？」，下次動作慢一點就好！
+          </p>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 4 頁：判斷霸凌的三把尺
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="判斷霸凌的三把尺">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">PART 2｜小偵探工具箱</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">📏 判斷霸凌的三把尺</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#fdf0ee] border-2 border-[#e56256] text-xs sm:text-sm font-black text-[#b5382c]">
+            通常同時符合這三點，才是霸凌！
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 flex-1 items-stretch mb-5">
+          <div class="p-6 rounded-2xl bg-[#fffdf8] border-[2.5px] border-[#4b3629] flex flex-col items-center text-center justify-center shadow-sm">
+            <div class="w-20 h-20 rounded-2xl bg-[#fdf0ee] border-2 border-[#e56256] flex items-center justify-center mb-4">
+              <i class="fa-solid fa-bullseye text-4xl text-[#e56256]"></i>
+            </div>
+            <span class="font-display text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54] mb-2">第一把尺</span>
+            <h3 class="text-2xl font-black text-[#4b3629] mb-2">是不是「故意」的？</h3>
+            <p class="text-base sm:text-lg font-bold text-[#8a7262] leading-relaxed">
+              不是手滑或不小心，而是<strong>存心想讓對方痛或難過</strong>，甚至看到對方哭還在笑。
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-[#fffdf8] border-[2.5px] border-[#4b3629] flex flex-col items-center text-center justify-center shadow-sm">
+            <div class="w-20 h-20 rounded-2xl bg-[#fef4cc] border-2 border-[#f7cf54] flex items-center justify-center mb-4">
+              <i class="fa-solid fa-repeat text-4xl text-[#8c5a00]"></i>
+            </div>
+            <span class="font-display text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54] mb-2">第二把尺</span>
+            <h3 class="text-2xl font-black text-[#4b3629] mb-2">有沒有「一直重複」？</h3>
+            <p class="text-base sm:text-lg font-bold text-[#8a7262] leading-relaxed">
+              不是只發生一次，而是<strong>今天、明天、這週、下週一直發生</strong>，說了不要還不停。
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-[#fffdf8] border-[2.5px] border-[#4b3629] flex flex-col items-center text-center justify-center shadow-sm">
+            <div class="w-20 h-20 rounded-2xl bg-[#ebf5fc] border-2 border-[#6aaee0] flex items-center justify-center mb-4">
+              <i class="fa-solid fa-scale-unbalanced text-4xl text-[#255d87]"></i>
+            </div>
+            <span class="font-display text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54] mb-2">第三把尺</span>
+            <h3 class="text-2xl font-black text-[#4b3629] mb-2">是不是「以強欺弱」？</h3>
+            <p class="text-base sm:text-lg font-bold text-[#8a7262] leading-relaxed">
+              像是<strong>好幾個人一起欺負一個人</strong>，或是高大、人氣高的人欺負比較膽小、不敢反抗的人。
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] text-sm sm:text-lg font-black text-[#4b3629] text-center">
+          💡 接下來，我們拿著這「三把尺」，一起來當小偵探看看 4 個校園真實故事吧！
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 5 頁：例子一——走廊上的碰撞（肢體）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="例子一：走廊上的碰撞">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">CASE 1｜肢體接觸比一比</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🏃 例子一：走廊上的碰撞</h2>
+          </div>
+          <button data-reveal="case1-judge" class="btn-pill px-4 py-2 rounded-xl bg-[#f7cf54] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+            🔎 揭曉偵探判定
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 items-stretch">
+          <!-- 故事 A -->
+          <div class="p-6 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-lg bg-[#4b3629] text-[#f7cf54] text-sm font-black mb-3">故事 A</span>
+              <ul class="space-y-3 text-lg sm:text-xl font-bold text-[#4b3629] leading-relaxed">
+                <li>• 下課鐘一響，阿明想衝去操場跑太快，不小心撞倒了小傑。</li>
+                <li>• 阿明嚇了一跳，立刻停下來扶小傑起身，一直說「對不起」。</li>
+                <li>• 之後阿明提醒自己走廊要慢慢走。</li>
+              </ul>
+            </div>
+            <div class="case1-res hidden mt-5 p-4 rounded-xl bg-[#e6f5ed] border-2 border-[#7ec49f] text-[#256847] font-black text-base sm:text-lg">
+              ✅ 不是霸凌：這是「不小心」！沒有故意、也沒有重複，而且有立刻道歉。
+            </div>
+          </div>
+
+          <!-- 故事 B -->
+          <div class="p-6 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-lg bg-[#e56256] text-white text-sm font-black mb-3">故事 B</span>
+              <ul class="space-y-3 text-lg sm:text-xl font-bold text-[#4b3629] leading-relaxed">
+                <li>• 只要小傑經過走廊，大雄和朋友就<strong>每天故意伸腳絆倒他</strong>。</li>
+                <li>• 看到小傑跌倒擦傷，大家還圍著哈哈大笑。</li>
+                <li>• 小傑拜託他們不要這樣，他們還是照樣做。</li>
+              </ul>
+            </div>
+            <div class="case1-res hidden mt-5 p-4 rounded-xl bg-[#fdf0ee] border-2 border-[#e56256] text-[#b5382c] font-black text-base sm:text-lg">
+              🚨 這是「肢體霸凌」！同時符合：故意傷害 ＋ 天天重複 ＋ 人多欺負一人！
+            </div>
+          </div>
+        </div>
+        <!-- 隱藏觸發錨點 -->
+        <div id="case1-judge" class="hidden"></div>
+      </section>
+
+      <!-- =================================================================
+           第 6 頁：例子二——說話與取綽號（言語）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="例子二：說話與取綽號">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">CASE 2｜說話方式比一比</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">💬 例子二：說話與取綽號</h2>
+          </div>
+          <button id="btn-reveal-table" class="btn-pill px-4 py-2 rounded-xl bg-[#f7cf54] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+            👀 顯示全部判定結果
+          </button>
+        </div>
+
+        <p class="text-sm sm:text-base font-bold text-[#8a7262] mb-4">
+          👇 先跟全班討論每一列發生的事，再點擊右邊的「？」按鈕揭曉答案！
+        </p>
+
+        <div class="flex-1 flex flex-col justify-center">
+          <div class="overflow-x-auto rounded-2xl border-[2.5px] border-[#4b3629] bg-[#fffdf8]">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#4b3629] text-[#f7cf54] text-base sm:text-xl">
+                  <th class="p-4 sm:p-5 w-[22%]">狀況類型</th>
+                  <th class="p-4 sm:p-5 w-[45%]">教室裡發生的真實樣子</th>
+                  <th class="p-4 sm:p-5 w-[33%]">算不算霸凌？（點我揭曉）</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y-2 divide-[#f6eedc] text-base sm:text-xl font-bold">
+                <tr>
+                  <td class="p-4 sm:p-5 text-[#255d87]">⚡ 吵架衝突</td>
+                  <td class="p-4 sm:p-5 text-[#4b3629]">體育課搶躲避球，兩個人一時生氣互相大聲罵了一句。</td>
+                  <td class="p-4 sm:p-5">
+                    <button class="tbl-reveal w-full text-left px-4 py-2.5 rounded-xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] text-[#4b3629] font-black cursor-pointer" data-answer="✅ 不算霸凌！是雙向衝突，雙方要冷靜下來道歉。" data-style="bg-[#e6f5ed] border-[#7ec49f] text-[#256847]">
+                      ❓ 點擊看判定
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-4 sm:p-5 text-[#8c5a00]">😬 單次壞玩笑</td>
+                  <td class="p-4 sm:p-5 text-[#4b3629]">看到同學剛剪新髮型，脫口笑了一次「好像西瓜喔」。</td>
+                  <td class="p-4 sm:p-5">
+                    <button class="tbl-reveal w-full text-left px-4 py-2.5 rounded-xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] text-[#4b3629] font-black cursor-pointer" data-answer="⚠️ 不算霸凌，但非常不禮貌！一定要道歉，以後不能再笑。" data-style="bg-[#fef4cc] border-[#f7cf54] text-[#8c5a00]">
+                      ❓ 點擊看判定
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-4 sm:p-5 text-[#b5382c]">🚨 言語霸凌</td>
+                  <td class="p-4 sm:p-5 text-[#4b3629]">知道同學不喜歡，還是<strong>天天故意叫他難聽綽號</strong>，還帶頭全班一起笑。</td>
+                  <td class="p-4 sm:p-5">
+                    <button class="tbl-reveal w-full text-left px-4 py-2.5 rounded-xl bg-[#f6eedc] hover:bg-[#fef4cc] border-2 border-[#4b3629] text-[#4b3629] font-black cursor-pointer" data-answer="🚨 算！這是「言語霸凌」（故意＋重複＋人多嘲笑）。" data-style="bg-[#fdf0ee] border-[#e56256] text-[#b5382c]">
+                      ❓ 點擊看判定
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 7 頁：例子三——下課不一起玩（關係霸凌）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="例子三：下課不一起玩">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">CASE 3｜交朋友的界線</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🤝 例子三：下課不一起玩</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#ebf5fc] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#255d87]">
+            這是最容易搞混的一題！
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-center">
+          <!-- 左側：溫暖手繪風 SVG 插圖（免外部圖檔，永不斷圖） -->
+          <div class="lg:col-span-5 p-4 rounded-3xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col items-center justify-center">
+            <svg viewBox="0 0 360 260" class="w-full max-w-[340px] h-auto" aria-label="下課時間同學互動示意圖">
+              <!-- 背景草地與太陽 -->
+              <rect x="0" y="0" width="360" height="260" rx="20" fill="#fffdf8"/>
+              <path d="M0 195 Q180 175 360 195 L360 260 L0 260 Z" fill="#e6f5ed"/>
+              <circle cx="305" cy="48" r="24" fill="#f7cf54" stroke="#4b3629" stroke-width="3"/>
+              <!-- 左邊三個圍在一起聊天的小孩 -->
+              <g transform="translate(55, 115)">
+                <circle cx="35" cy="30" r="22" fill="#ffe1c6" stroke="#4b3629" stroke-width="3"/>
+                <path d="M13 28 Q35 2 57 28" fill="#4b3629"/>
+                <circle cx="28" cy="30" r="2.5" fill="#4b3629"/><circle cx="42" cy="30" r="2.5" fill="#4b3629"/>
+                <path d="M29 40 Q35 45 41 40" stroke="#4b3629" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M14 55 Q35 50 56 55 L60 95 L10 95 Z" fill="#6aaee0" stroke="#4b3629" stroke-width="3"/>
+              </g>
+              <g transform="translate(120, 122)">
+                <circle cx="35" cy="30" r="22" fill="#ffe1c6" stroke="#4b3629" stroke-width="3"/>
+                <path d="M14 25 Q35 4 56 25" fill="#6e4427"/>
+                <circle cx="28" cy="30" r="2.5" fill="#4b3629"/><circle cx="42" cy="30" r="2.5" fill="#4b3629"/>
+                <path d="M29 40 Q35 45 41 40" stroke="#4b3629" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M14 55 Q35 50 56 55 L60 95 L10 95 Z" fill="#f7cf54" stroke="#4b3629" stroke-width="3"/>
+              </g>
+              <!-- 對話泡泡 -->
+              <rect x="60" y="52" width="145" height="44" rx="14" fill="#fef4cc" stroke="#4b3629" stroke-width="2.5"/>
+              <text x="132" y="79" text-anchor="middle" font-size="14" font-weight="900" fill="#4b3629">「不准跟他玩！」</text>
+              <!-- 右邊孤單低頭的小孩 -->
+              <g transform="translate(245, 128)">
+                <circle cx="35" cy="30" r="22" fill="#ffe1c6" stroke="#4b3629" stroke-width="3"/>
+                <path d="M13 26 Q35 2 57 26" fill="#4b3629"/>
+                <circle cx="28" cy="33" r="2.5" fill="#4b3629"/><circle cx="42" cy="33" r="2.5" fill="#4b3629"/>
+                <path d="M29 44 Q35 39 41 44" stroke="#4b3629" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M14 55 Q35 50 56 55 L60 95 L10 95 Z" fill="#e56256" stroke="#4b3629" stroke-width="3"/>
+              </g>
+            </svg>
+            <p class="text-xs sm:text-sm font-bold text-[#8a7262] mt-2 text-center">
+              即使沒有動手打人，故意孤立別人也會讓心裡非常痛！
+            </p>
+          </div>
+
+          <!-- 右側：兩種狀況對比 -->
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <div class="p-6 rounded-2xl bg-[#e6f5ed] border-[2.5px] border-[#4b3629]">
+              <div class="inline-block px-3 py-1 rounded-lg bg-[#7ec49f] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#4b3629] mb-2">
+                ⭕ 不是霸凌：正常交友選擇
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#256847] mb-2">今天想玩不同的遊戲</h3>
+              <p class="text-base sm:text-lg font-bold text-[#4b3629] leading-relaxed">
+                「我今天下課想去玩鬼抓人，不想畫畫，下次再跟你一起畫喔！」<br>
+                <span class="text-sm sm:text-base text-[#256847]">👉 每個人本來就可以自由選擇想玩什麼、跟誰玩，只要禮貌說明就不是霸凌。</span>
+              </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-[#fdf0ee] border-[2.5px] border-[#4b3629]">
+              <div class="inline-block px-3 py-1 rounded-lg bg-[#e56256] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-white mb-2">
+                🚨 這是「關係霸凌」（排擠孤立）
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#b5382c] mb-2">號召大家一起不理他</h3>
+              <p class="text-base sm:text-lg font-bold text-[#4b3629] leading-relaxed">
+                每天到處跟同學說：「<strong>你們都不准跟小華說話！誰跟他玩就是我的敵人！</strong>」<br>
+                <span class="text-sm sm:text-base text-[#b5382c]">👉 故意讓同學在班上一個朋友都沒有，這就是很傷人的關係霸凌！</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 8 頁：例子四——文具與作品不見了（物品破壞）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="例子四：文具與作品不見了">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#8a7262] tracking-widest">CASE 4｜動到別人東西比一比</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">✏️ 例子四：文具與作品不見了</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#fef4cc] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#4b3629]">
+            點每張卡看結論 👇
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 flex-1 items-stretch">
+          <!-- 卡 1 -->
+          <div class="p-6 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between text-center">
+            <div>
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-[#e6f5ed] border-2 border-[#4b3629] flex items-center justify-center mb-4">
+                <i class="fa-solid fa-eraser text-3xl text-[#256847]"></i>
+              </div>
+              <h3 class="text-2xl font-black text-[#4b3629] mb-2">拿錯橡皮擦</h3>
+              <p class="text-base sm:text-lg font-bold text-[#6e5646] leading-relaxed">
+                兩個人的橡皮擦長得一模一樣，放學收書包時不小心拿錯了，隔天趕快還給同學。
+              </p>
+            </div>
+            <div class="mt-5">
+              <button data-reveal="c4-a" class="w-full py-2.5 px-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629] font-black text-sm sm:text-base cursor-pointer hover:bg-[#fef4cc]">
+                🔍 查看判定
+              </button>
+              <div id="c4-a" class="hidden mt-2 p-3 rounded-xl bg-[#e6f5ed] border-2 border-[#7ec49f] text-[#256847] font-black text-sm sm:text-base">
+                ✅ 不是霸凌：只是「不小心拿錯」，還回去並說聲不好意思就好！
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡 2 -->
+          <div class="p-6 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between text-center">
+            <div>
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-[#fef4cc] border-2 border-[#4b3629] flex items-center justify-center mb-4">
+                <i class="fa-solid fa-pencil text-3xl text-[#8c5a00]"></i>
+              </div>
+              <h3 class="text-2xl font-black text-[#4b3629] mb-2">吵架揮掉鉛筆盒</h3>
+              <p class="text-base sm:text-lg font-bold text-[#6e5646] leading-relaxed">
+                因為座位越界吵架，一時氣過頭把對方的鉛筆盒掃到地上，冷靜後很後悔。
+              </p>
+            </div>
+            <div class="mt-5">
+              <button data-reveal="c4-b" class="w-full py-2.5 px-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629] font-black text-sm sm:text-base cursor-pointer hover:bg-[#fef4cc]">
+                🔍 查看判定
+              </button>
+              <div id="c4-b" class="hidden mt-2 p-3 rounded-xl bg-[#fef4cc] border-2 border-[#f7cf54] text-[#8c5a00] font-black text-sm sm:text-base">
+                ⚠️ 不算霸凌，但行為不對！屬於衝突失控，要立刻撿起來、道歉並賠禮。
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡 3 -->
+          <div class="p-6 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between text-center">
+            <div>
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-[#fdf0ee] border-2 border-[#4b3629] flex items-center justify-center mb-4">
+                <i class="fa-solid fa-trash-can text-3xl text-[#b5382c]"></i>
+              </div>
+              <h3 class="text-2xl font-black text-[#4b3629] mb-2">天天偷藏作業與考卷</h3>
+              <p class="text-base sm:text-lg font-bold text-[#6e5646] leading-relaxed">
+                每週故意把同一個人的聯絡簿藏進垃圾桶、把他的美勞作品撕破，害他一直被罵。
+              </p>
+            </div>
+            <div class="mt-5">
+              <button data-reveal="c4-c" class="w-full py-2.5 px-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629] font-black text-sm sm:text-base cursor-pointer hover:bg-[#fef4cc]">
+                🔍 查看判定
+              </button>
+              <div id="c4-c" class="hidden mt-2 p-3 rounded-xl bg-[#fdf0ee] border-2 border-[#e56256] text-[#b5382c] font-black text-sm sm:text-base">
+                🚨 這是霸凌！故意＋重複破壞或偷藏別人的財物，非常嚴重！
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 9 頁：小偵探實戰快篩 3 題（全班舉手投票互動）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="小偵探實戰快篩測驗">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#256847] tracking-widest">QUIZ TIME｜全班舉手投票</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🕵️ 小偵探實戰快篩 3 題</h2>
+          </div>
+          <button id="btn-reset-quiz" class="btn-pill px-4 py-1.5 rounded-xl bg-[#f6eedc] text-[#4b3629] text-xs sm:text-sm font-black cursor-pointer">
+            🔄 重設作答
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-1">
+          <!-- Q1 -->
+          <div class="quiz-card p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between" data-answer="B">
+            <div>
+              <span class="font-display text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54]">第 1 題</span>
+              <p class="text-base sm:text-lg font-black text-[#4b3629] mt-2 mb-3 leading-snug">
+                營養午餐排隊時，小宇為了早點盛湯插隊了，後面同學氣得大喊「你霸凌我！」。這算霸凌嗎？
+              </p>
+              <div class="space-y-2 text-sm sm:text-base font-bold">
+                <button class="quiz-opt w-full text-left p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="A">A. 算霸凌！因為他讓我很不開心</button>
+                <button class="quiz-opt w-full text-left p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="B">B. 不算霸凌，是不守規矩，要請他回去排隊</button>
+              </div>
+            </div>
+            <div class="quiz-feedback hidden mt-3 p-3 rounded-xl text-xs sm:text-sm font-bold"></div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="quiz-card p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between" data-answer="A">
+            <div>
+              <span class="font-display text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54]">第 2 題</span>
+              <p class="text-base sm:text-lg font-black text-[#4b3629] mt-2 mb-3 leading-snug">
+                三個同學這整個月每天中午都故意倒掉小安的湯，還威脅他「敢告訴老師就完蛋了」。這算霸凌嗎？
+              </p>
+              <div class="space-y-2 text-sm sm:text-base font-bold">
+                <button class="quiz-opt w-full text-left p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="A">A. 算霸凌！故意、重複又以多欺少</button>
+                <button class="quiz-opt w-full text-left p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="B">B. 不算霸凌，他們只是在跟小安開玩笑</button>
+              </div>
+            </div>
+            <div class="quiz-feedback hidden mt-3 p-3 rounded-xl text-xs sm:text-sm font-bold"></div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="quiz-card p-5 rounded-2xl bg-[#f6eedc] border-[2.5px] border-[#4b3629] flex flex-col justify-between" data-answer="B">
+            <div>
+              <span class="font-display text-xs font-black px-2.5 py-0.5 rounded-lg bg-[#4b3629] text-[#f7cf54]">第 3 題</span>
+              <p class="text-base sm:text-lg font-black text-[#4b3629] mt-2 mb-3 leading-snug">
+                小美把色鉛筆借給阿凱，阿凱回家忘記帶回來，隔天很不好意思地道歉說明天一定還。這算霸凌嗎？
+              </p>
+              <div class="space-y-2 text-sm sm:text-base font-bold">
+                <button class="quiz-opt w-full text-left p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="A">A. 算霸凌！因為他弄不見別人的文具</button>
+                <button class="quiz-opt w-full text-left p-3 rounded-xl bg-[#fffdf8] border-2 border-[#4b3629]/30 cursor-pointer" data-val="B">B. 不算霸凌，是忘記帶的小疏忽</button>
+              </div>
+            </div>
+            <div class="quiz-feedback hidden mt-3 p-3 rounded-xl text-xs sm:text-sm font-bold"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 10 頁：最重要的溫柔提醒（引言焦點頁）
+           ================================================================= -->
+      <section class="slide flex-col justify-center items-center text-center p-6 sm:p-12 overflow-y-auto slide-scroll slide-content bg-[#f6eedc]" data-title="最重要的溫柔提醒">
+        <div class="w-20 h-20 rounded-full bg-[#fdf0ee] border-[2.5px] border-[#4b3629] flex items-center justify-center mb-6">
+          <i class="fa-solid fa-heart text-4xl text-[#e56256]"></i>
+        </div>
+        <span class="px-4 py-1 rounded-full bg-[#4b3629] text-[#f7cf54] text-sm font-black mb-5">
+          給全班最重要的溫柔提醒
+        </span>
+        <blockquote class="text-3xl sm:text-5xl font-black text-[#4b3629] leading-snug max-w-4xl mb-6">
+          「不是霸凌」，<span class="text-[#b5382c]">不代表沒關係！</span><br>
+          只要弄痛別人或讓人難過，<br>都要真誠道歉、馬上改進。
+        </blockquote>
+        <p class="text-base sm:text-xl font-bold text-[#8a7262] max-w-2xl">
+          我們學習分辨霸凌，不是要替不禮貌找藉口，而是要學會用對的方法解決問題！
+        </p>
+      </section>
+
+      <!-- =================================================================
+           第 11 頁：遇到欺負或霸凌怎麼辦？（保護自己四步驟）
+           ================================================================= -->
+      <section class="slide flex-col p-6 sm:p-9 overflow-y-auto slide-scroll slide-content" data-title="遇到欺負或霸凌怎麼辦？">
+        <div class="border-b-2 border-[#4b3629]/20 pb-3 mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-display text-xs sm:text-sm font-bold text-[#256847] tracking-widest">PART 4｜保護自己四步驟</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-[#4b3629] mt-1">🛡️ 遇到欺負或霸凌怎麼辦？</h2>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-[#e6f5ed] border-2 border-[#4b3629] text-xs sm:text-sm font-black text-[#256847]">
+            千萬不要一個人默默忍耐！
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#fef4cc] border-[2.5px] border-[#4b3629] flex items-start gap-4">
+            <div class="w-12 h-12 shrink-0 rounded-2xl bg-[#f7cf54] border-2 border-[#4b3629] flex items-center justify-center font-display text-2xl font-bold">1</div>
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629] mb-1">✋ 勇敢說「不」</h3>
+              <p class="text-base sm:text-lg font-bold text-[#6e5646] leading-relaxed">
+                看著對方清楚說出：「<strong>我不喜歡你這樣做，請停下來！</strong>」
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#ebf5fc] border-[2.5px] border-[#4b3629] flex items-start gap-4">
+            <div class="w-12 h-12 shrink-0 rounded-2xl bg-[#6aaee0] border-2 border-[#4b3629] flex items-center justify-center font-display text-2xl font-bold">2</div>
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629] mb-1">🚶 馬上離開現場</h3>
+              <p class="text-base sm:text-lg font-bold text-[#6e5646] leading-relaxed">
+                不要跟對方硬碰硬，趕快走到<strong>人多或老師看得到</strong>的安全地方。
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#e6f5ed] border-[2.5px] border-[#4b3629] flex items-start gap-4">
+            <div class="w-12 h-12 shrink-0 rounded-2xl bg-[#7ec49f] border-2 border-[#4b3629] flex items-center justify-center font-display text-2xl font-bold">3</div>
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629] mb-1">🗣️ 立刻告訴大人</h3>
+              <p class="text-base sm:text-lg font-bold text-[#6e5646] leading-relaxed">
+                告訴老師、爸媽或輔導室！記住：<strong>這不是愛告狀，而是勇敢保護自己！</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-[#fdf0ee] border-[2.5px] border-[#4b3629] flex items-start gap-4">
+            <div class="w-12 h-12 shrink-0 rounded-2xl bg-[#e56256] text-white border-2 border-[#4b3629] flex items-center justify-center font-display text-2xl font-bold">4</div>
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black text-[#4b3629] mb-1">🤝 伸出溫暖援手</h3>
+              <p class="text-base sm:text-lg font-bold text-[#6e5646] leading-relaxed">
+                如果你看到同學被欺負，<strong>不要跟著起鬨嘲笑</strong>，快陪他離開或幫忙找老師！
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           第 12 頁：結尾——班級守護公約
+           ================================================================= -->
+      <section class="slide flex-col justify-center items-center text-center p-6 sm:p-12 overflow-y-auto slide-scroll slide-content bg-[#4b3629]" data-title="班級守護公約">
+        <span class="px-4 py-1.5 rounded-full bg-[#f7cf54] text-[#4b3629] text-sm sm:text-base font-black mb-5">
+          ✨ 我們的班級守護公約 ✨
+        </span>
+        <h2 class="text-4xl sm:text-6xl font-black text-[#fffdf8] leading-tight mb-5">
+          不亂貼標籤，也不當旁觀者
+        </h2>
+        <p class="text-xl sm:text-2xl font-bold text-[#f6eedc] max-w-2xl leading-relaxed mb-8">
+          小衝突好好溝通道歉，遇到真正的欺負立刻找老師，<br>一起守護最溫暖、最安全的三年級教室！
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button data-jump="0" class="btn-pill px-6 py-3 rounded-2xl bg-[#f7cf54] text-[#4b3629] font-black text-base cursor-pointer">
+            🏠 回到封面
+          </button>
+          <button data-jump="8" class="btn-pill px-6 py-3 rounded-2xl bg-[#fffdf8] text-[#4b3629] font-black text-base cursor-pointer">
+            🕵️ 再玩一次快篩測驗
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== 底部換頁與進度點 ==================== -->
+    <footer class="w-full flex items-center justify-between gap-3 mt-3.5 px-1">
+      <button id="btn-prev" class="btn-pill px-5 py-2.5 rounded-2xl bg-[#fffdf8] text-[#4b3629] font-black text-sm sm:text-base cursor-pointer">
+        ◀ 上一頁
+      </button>
+
+      <div id="slide-dots" class="hidden sm:flex items-center gap-1.5 flex-wrap justify-center"></div>
+
+      <button id="btn-next" class="btn-pill px-5 py-2.5 rounded-2xl bg-[#f7cf54] text-[#4b3629] font-black text-sm sm:text-base cursor-pointer">
+        下一頁 ▶
+      </button>
+    </footer>
+  </main>
+
+  <!-- ==================== 目錄快速跳轉彈窗 ==================== -->
+  <div id="toc-modal" class="hidden fixed inset-0 z-50 bg-[#4b3629]/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="slide-window w-full max-w-2xl max-h-[85dvh] rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-6 py-4 bg-[#4b3629] text-[#f7cf54] flex items-center justify-between">
+        <h3 class="text-lg sm:text-xl font-black">📑 簡報目錄（點選直接跳頁）</h3>
+        <button id="btn-toc-close" class="w-9 h-9 rounded-xl bg-[#fffdf8]/15 hover:bg-[#fffdf8]/25 text-white font-black cursor-pointer">✕</button>
+      </div>
+      <div id="toc-list" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#fcf6e8]"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 互動控制腳本 ==================== -->
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      const elCounter = document.getElementById('page-counter');
+      const elTitle = document.getElementById('header-slide-title');
+      const elProgress = document.getElementById('progress-bar');
+      const elDots = document.getElementById('slide-dots');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const tocModal = document.getElementById('toc-modal');
+      const tocList = document.getElementById('toc-list');
+
+      // 1. 建立底部圓點與目錄清單
+      slides.forEach((slide, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'w-3 h-3 rounded-full border-2 border-[#4b3629] transition-all cursor-pointer';
+        dot.title = `第 ${idx + 1} 頁：${slide.dataset.title}`;
+        dot.addEventListener('click', () => goToSlide(idx));
+        elDots.appendChild(dot);
+
+        const tocBtn = document.createElement('button');
+        tocBtn.className = 'text-left p-3 rounded-xl bg-[#fffdf8] hover:bg-[#fef4cc] border-2 border-[#4b3629] transition cursor-pointer flex items-center justify-between gap-2';
+        tocBtn.innerHTML = `
+          <div>
+            <div class="font-display text-xs font-bold text-[#8a7262]">P.${idx + 1}</div>
+            <div class="text-sm font-black text-[#4b3629]">${slide.dataset.title}</div>
+          </div>
+          <span class="text-[#8a7262] font-black">➜</span>
+        `;
+        tocBtn.addEventListener('click', () => {
+          goToSlide(idx);
+          tocModal.classList.add('hidden');
+        });
+        tocList.appendChild(tocBtn);
+      });
+
+      function goToSlide(index) {
+        if (index < 0 || index >= totalSlides) return;
+        slides[currentIndex].classList.remove('active');
+        currentIndex = index;
+        const activeSlide = slides[currentIndex];
+        activeSlide.classList.add('active');
+        activeSlide.scrollTop = 0;
+
+        elCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+        elTitle.textContent = activeSlide.dataset.title || '';
+        elProgress.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === totalSlides - 1;
+
+        Array.from(elDots.children).forEach((dot, i) => {
+          if (i === currentIndex) {
+            dot.className = 'w-7 h-3 rounded-full bg-[#4b3629] border-2 border-[#4b3629] transition-all cursor-pointer';
+          } else {
+            dot.className = 'w-3 h-3 rounded-full bg-[#f6eedc] hover:bg-[#f7cf54] border-2 border-[#4b3629] transition-all cursor-pointer';
+          }
+        });
+      }
+
+      btnPrev.addEventListener('click', () => goToSlide(currentIndex - 1));
+      btnNext.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      // 快速跳頁按鈕
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = parseInt(btn.dataset.jump, 10);
+          if (!isNaN(target)) goToSlide(target);
+        });
+      });
+
+      // 目錄視窗控制
+      document.getElementById('btn-toc').addEventListener('click', () => tocModal.classList.remove('hidden'));
+      document.getElementById('btn-toc-close').addEventListener('click', () => tocModal.classList.add('hidden'));
+      tocModal.addEventListener('click', (e) => {
+        if (e.target === tocModal) tocModal.classList.add('hidden');
+      });
+
+      // 鍵盤換頁
+      window.addEventListener('keydown', (e) => {
+        if (!tocModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') tocModal.classList.add('hidden');
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') goToSlide(currentIndex + 1);
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') goToSlide(currentIndex - 1);
+      });
+
+      // 行動裝置左右滑動換頁
+      let touchStartX = 0;
+      const stage = document.getElementById('slide-stage');
+      stage.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 65) {
+          if (diff < 0) goToSlide(currentIndex + 1);
+          else goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      // 大字投影模式切換
+      const btnFont = document.getElementById('btn-font-scale');
+      btnFont.addEventListener('click', () => {
+        document.body.classList.toggle('large-mode');
+        const isLarge = document.body.classList.contains('large-mode');
+        btnFont.textContent = isLarge ? 'A- 還原' : 'A+ 放大';
+      });
+
+      // 全螢幕切換
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (err) { /* iFrame 環境靜默忽略 */ }
+      });
+
+      // 2. 第 3 頁：四種狀況互動切換
+      const SPEC_DATA = {
+        1: {
+          badge: '狀況 1｜不小心（不是霸凌）',
+          badgeStyle: 'bg-[#7ec49f] text-[#4b3629]',
+          example: '例如：下課轉身太快，手肘不小心撞到後面同學的鼻子。',
+          tip: '👉 處理方式：趕快說「對不起，你有沒有怎麼樣？」，下次動作慢一點就好！'
+        },
+        2: {
+          badge: '狀況 2｜吵架衝突（不是霸凌）',
+          badgeStyle: 'bg-[#6aaee0] text-[#4b3629]',
+          example: '例如：分組討論或玩遊戲時意見不合，兩個人互相生氣吵起來。',
+          tip: '👉 處理方式：兩邊都有情緒！先深呼吸冷靜，輪流說出想法、各退一步或找老師協調。'
+        },
+        3: {
+          badge: '狀況 3｜單次不禮貌（不是霸凌，但也不對！）',
+          badgeStyle: 'bg-[#f7cf54] text-[#4b3629]',
+          example: '例如：一時衝動笑別人畫畫很醜，或講了一句傷人的壞玩笑。',
+          tip: '👉 處理方式：雖然不是天天發生的霸凌，但已經傷害到人了，一定要真誠道歉並改正！'
+        },
+        4: {
+          badge: '狀況 4｜真正霸凌（非常嚴重！）',
+          badgeStyle: 'bg-[#e56256] text-white',
+          example: '例如：這幾個禮拜每天故意絆倒同一人、取難聽綽號，或叫全班不准跟他說話。',
+          tip: '👉 處理方式：千萬不能忍耐！馬上勇敢說不、離開現場，立刻告訴老師和爸媽！'
+        }
+      };
+
+      const specDetail = document.getElementById('spectrum-detail');
+      document.querySelectorAll('.spectrum-card').forEach(card => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.spectrum-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          const d = SPEC_DATA[card.dataset.spec];
+          if (d) {
+            specDetail.innerHTML = `
+              <div class="inline-block w-fit px-3 py-1 rounded-lg ${d.badgeStyle} border-2 border-[#4b3629] text-xs sm:text-sm font-black mb-2">${d.badge}</div>
+              <p class="text-lg sm:text-2xl font-black text-[#4b3629] mb-1">${d.example}</p>
+              <p class="text-base sm:text-lg font-bold text-[#6e5646]">${d.tip}</p>
+            `;
+          }
+        });
+      });
+
+      // 3. 通用點擊揭曉（含第 5 頁雙欄同步揭曉）
+      document.querySelectorAll('[data-reveal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.reveal;
+          if (id === 'case1-judge') {
+            const items = document.querySelectorAll('.case1-res');
+            const willShow = items[0].classList.contains('hidden');
+            items.forEach(el => el.classList.toggle('hidden', !willShow));
+            btn.textContent = willShow ? '🙈 先收起來' : '🔎 揭曉偵探判定';
+            return;
+          }
+          const target = document.getElementById(id);
+          if (target) target.classList.toggle('hidden');
+        });
+      });
+
+      // 4. 第 6 頁：表格逐列點擊揭曉與一鍵全開
+      const tblButtons = Array.from(document.querySelectorAll('.tbl-reveal'));
+      function revealTableBtn(btn) {
+        btn.textContent = btn.dataset.answer;
+        btn.className = `tbl-reveal w-full text-left px-4 py-2.5 rounded-xl border-2 font-black cursor-pointer ${btn.dataset.style}`;
+        btn.dataset.revealed = 'true';
+      }
+      tblButtons.forEach(btn => {
+        btn.addEventListener('click', () => revealTableBtn(btn));
+      });
+      document.getElementById('btn-reveal-table').addEventListener('click', () => {
+        tblButtons.forEach(revealTableBtn);
+      });
+
+      // 5. 第 9 頁：小偵探快篩測驗互動
+      const QUIZ_EXPLAIN = {
+        0: '✅ 答對了！插隊是不守規矩，不是霸凌。遇到這種事可以禮貌提醒「請排隊喔」，不亂喊霸凌！',
+        1: '✅ 答對了！「每天故意＋三個人欺負一個人＋威脅不准說」完全符合霸凌三把尺，一定要立刻告訴老師！',
+        2: '✅ 答對了！阿凱不是故意的、也沒有重複欺負人，只是小迷糊忘記帶，提醒他明天帶來就好。'
+      };
+
+      const quizCards = Array.from(document.querySelectorAll('.quiz-card'));
+      quizCards.forEach((card, qIdx) => {
+        const ans = card.dataset.answer;
+        const feedback = card.querySelector('.quiz-feedback');
+        const opts = card.querySelectorAll('.quiz-opt');
+
+        opts.forEach(opt => {
+          opt.addEventListener('click', () => {
+            opts.forEach(o => o.classList.remove('correct', 'wrong'));
+            if (opt.dataset.val === ans) {
+              opt.classList.add('correct');
+              feedback.className = 'quiz-feedback mt-3 p-3 rounded-xl bg-[#e6f5ed] border-2 border-[#7ec49f] text-[#256847] text-xs sm:text-sm font-bold';
+              feedback.textContent = QUIZ_EXPLAIN[qIdx];
+            } else {
+              opt.classList.add('wrong');
+              feedback.className = 'quiz-feedback mt-3 p-3 rounded-xl bg-[#fdf0ee] border-2 border-[#e56256] text-[#b5382c] text-xs sm:text-sm font-bold';
+              feedback.textContent = '❌ 再拿出「霸凌三把尺」量量看：是故意的嗎？有一直重複嗎？是以強欺弱嗎？';
+            }
+          });
+        });
+      });
+
+      document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+        quizCards.forEach(card => {
+          card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+          const fb = card.querySelector('.quiz-feedback');
+          fb.className = 'quiz-feedback hidden mt-3 p-3 rounded-xl text-xs sm:text-sm font-bold';
+          fb.textContent = '';
+        });
+      });
+
+      // 初始化
+      goToSlide(0);
+    })();
+  </script>
+</body>
+</html>
